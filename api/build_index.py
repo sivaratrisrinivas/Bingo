@@ -12,22 +12,27 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from index import BM25Index
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("documents", help="documents.jsonl written by ingest/ingest.py")
-    ap.add_argument("output", help="output path, for example bm25_index.json.gz")
-    args = ap.parse_args()
+def build(documents: str | Path, output: str | Path) -> int:
     docs = []
-    with open(args.documents, encoding="utf-8") as f:
+    with open(documents, encoding="utf-8") as f:
         for line in f:
             if line.strip():
                 d = json.loads(line)
                 d["id"] = d.get("id") or d["qid"]
                 docs.append(d)
     index = BM25Index.build(docs)
-    index.to_json_gz(args.output)
+    index.to_json_gz(output)
+    return len(docs)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("documents", help="documents.jsonl written by ingest/ingest.py")
+    ap.add_argument("output", help="output path, for example bm25_index.json.gz")
+    args = ap.parse_args()
+    n = build(args.documents, args.output)
     size = Path(args.output).stat().st_size
-    print(f"indexed {len(docs)} films, wrote {args.output} ({size} bytes)")
+    print(f"indexed {n} films, wrote {args.output} ({size} bytes)")
 
 
 if __name__ == "__main__":

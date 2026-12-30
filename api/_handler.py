@@ -1,0 +1,73 @@
+"""Shared HTTP plumbing for the Vercel Python functions."""
+
+from __future__ import annotations
+
+import json
+import sys
+from http.server import BaseHTTPRequestHandler
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+
+from service import ApiError
+from store import PostgresStore
+from tracing import Tracer
+
+MAX_BODY = 8_000
+_STORE = None
+_TRACER = None
+
+
+def get_store():
+    global _STORE
+    if _STORE is None:
+        _STORE = PostgresStore()
+    return _STORE
+
+
+def get_tracer():
+    global _TRACER
+    if _TRACER is None:
+        _TRACER = Tracer()
+    return _TRACER
+
+
+def make_handler(route):
+    class Handler(BaseHTTPRequestHandler):
+        def _send(self, status: int, payload: dict) -> None:
+            data = json.dumps(payload, ensure_ascii=False).encode()
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def do_POST(self) -> None:
+            try:
+                length = int(self.headers.get("Content-Length") or 0)
+                if length > MAX_BODY:
+                    raise ApiError(413, "That request is too large.")
+                raw = self.rfile.read(length) if length else b"{}"
+                try:
+                    body = json.loads(raw.decode("utf-8") or "{}")
+                except (UnicodeDecodeError, json.JSONDecodeError):
+                    raise ApiError(400, "The request body must be JSON.") from None
+                if not isinstance(body, dict):
+                    raise ApiError(400, "The request body must be a JSON object.")
+                status, payload = route(get_store(), body, self.headers, get_tracer())
+                self._send(status, payload)
+            except ApiError as e:
+                self._send(e.status, {"error": e.message})
+            except Exception:  # noqa: BLE001
+                self._send(500, {"error": "Something went wrong. Please try again."})
+
+        def do_GET(self) -> None:
+            self._send(405, {"error": "Use POST."})
+
+        def log_message(self, format, *args) -> None:
+            return
+
+    return Handler

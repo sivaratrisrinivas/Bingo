@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "functions": {
+    "api/search.py": { "maxDuration": 15 },
+    "api/feedback.py": { "maxDuration": 10 }
+  }
+}
