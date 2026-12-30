@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 // In local development the Python functions run separately, for example:
 //   uv run python -m api.dev_server
-// On Vercel, api/search.py and api/feedback.py are deployed as Python functions.
+// On Vercel, vercel.json routes both paths to the Python service in api/wsgi.py.
 const pythonOrigin = process.env.BINGO_PYTHON_ORIGIN;
 
 const nextConfig: NextConfig = {

@@ -1,0 +1,103 @@
+"""WSGI entrypoint for the Python backend service on Vercel.
+
+Vercel Services sends /api/search and /api/feedback here with the original path.
+The BaseHTTPRequestHandler files api/search.py and api/feedback.py stay for local dev.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+
+from _handler import MAX_BODY, get_store, get_tracer
+from service import ApiError, run_feedback, run_search
+
+
+class Headers:
+    def __init__(self, environ: dict) -> None:
+        self._headers = {}
+        for key, value in environ.items():
+            if key.startswith("HTTP_"):
+                name = key[5:].replace("_", "-").lower()
+                self._headers[name] = value
+        if environ.get("CONTENT_TYPE"):
+            self._headers["content-type"] = environ["CONTENT_TYPE"]
+
+    def get(self, key, default=None):
+        return self._headers.get(key.lower(), default)
+
+
+def _read_body(environ: dict) -> bytes:
+    try:
+        length = int(environ.get("CONTENT_LENGTH") or 0)
+    except (TypeError, ValueError):
+        length = 0
+    if length > MAX_BODY:
+        raise ApiError(413, "That request is too large.")
+    if length <= 0:
+        return b"{}"
+    return environ["wsgi.input"].read(length)
+
+
+def _json_body(raw: bytes) -> dict:
+    try:
+        body = json.loads(raw.decode("utf-8") or "{}")
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        raise ApiError(400, "The request body must be JSON.") from None
+    if not isinstance(body, dict):
+        raise ApiError(400, "The request body must be a JSON object.")
+    return body
+
+
+def _respond(start_response, status: int, payload: dict):
+    data = json.dumps(payload, ensure_ascii=False).encode()
+    reason = {
+        200: "OK",
+        400: "Bad Request",
+        404: "Not Found",
+        405: "Method Not Allowed",
+        413: "Payload Too Large",
+        429: "Too Many Requests",
+        500: "Internal Server Error",
+        503: "Service Unavailable",
+    }.get(status, "OK")
+    start_response(
+        f"{status} {reason}",
+        [
+            ("Content-Type", "application/json; charset=utf-8"),
+            ("Cache-Control", "no-store"),
+            ("Content-Length", str(len(data))),
+        ],
+    )
+    return [data]
+
+
+def app(environ, start_response):
+    path = (environ.get("PATH_INFO") or "").split("?")[0].rstrip("/") or "/"
+    method = (environ.get("REQUEST_METHOD") or "GET").upper()
+    routes = {
+        "/api/search": "search",
+        "/api/feedback": "feedback",
+    }
+    route = routes.get(path)
+    if route is None:
+        return _respond(start_response, 404, {"error": "Not found."})
+    if method != "POST":
+        return _respond(start_response, 405, {"error": "Use POST."})
+    try:
+        body = _json_body(_read_body(environ))
+        headers = Headers(environ)
+        if route == "search":
+            status, payload = run_search(get_store(), body, headers, tracer=get_tracer())
+        else:
+            status, payload = run_feedback(get_store(), body)
+        return _respond(start_response, status, payload)
+    except ApiError as e:
+        return _respond(start_response, e.status, {"error": e.message})
+    except Exception:  # noqa: BLE001
+        return _respond(start_response, 500, {"error": "Something went wrong. Please try again."})

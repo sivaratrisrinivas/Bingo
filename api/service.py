@@ -20,7 +20,7 @@ if str(HERE) not in sys.path:
 from index import BM25Index, hybrid_search
 from privacy import client_ip, hash_ip, normalize_query, redact
 
-PIPELINE_VERSION = "m1-hybrid-1"
+PIPELINE_VERSION = "m1-hybrid-2"
 EMBED_MODEL = "@cf/baai/bge-m3"
 MAX_QUERY_CHARS = 600
 RESULT_LIMIT = 5
@@ -155,8 +155,8 @@ def run_search(store, body: dict, headers, embed_query=None, tracer=None) -> tup
         payload = dict(cached)
         mode = payload.get("mode", "hybrid")
         fallback = None
-        bm25_ids = payload.get("bm25_ids", [])
-        vector_ids = payload.get("vector_ids", [])
+        bm25_ids = list(payload.get("bm25_ids", []))
+        vector_ids = list(payload.get("vector_ids", []))
     else:
         embed = embed_query or cloudflare_embed_query
         vectors = _StoreVectors(store)
@@ -176,13 +176,15 @@ def run_search(store, body: dict, headers, embed_query=None, tracer=None) -> tup
         movies = store.movies(ids)
         if not movies:
             movies = {i: index.movies.get(i, {}) for i in ids}
+        # Candidate lists are kept in the cache so a cached response logs the same candidates.
+        bm25_ids = [str(i) for i in out["bm25_ids"]]
+        vector_ids = [str(i) for i in out["vector_ids"]]
         payload = {
             "mode": mode,
             "results": [card(movies.get(r["id"], r.get("movie", {})), r) for r in out["results"]],
-            "bm25_ids": [],
-            "vector_ids": [],
+            "bm25_ids": bm25_ids,
+            "vector_ids": vector_ids,
         }
-        bm25_ids, vector_ids = [], []
         if fallback is None:
             try:
                 store.cache_put(key, "search", payload, CACHE_TTL, CACHE_MAX_BYTES)

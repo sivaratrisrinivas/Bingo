@@ -1,3 +1,4 @@
+import json
 import sys
 import uuid
 from datetime import timedelta
@@ -241,3 +242,84 @@ def test_ui_copy_has_privacy_and_attribution():
     assert "None of these" in page
     assert "\u2014" not in page
     assert "—" not in page
+
+
+def test_candidate_ids_are_logged_and_kept_on_cache_hits(tmp_path):
+    store = make_store(tmp_path)
+    _, first = service.run_search(
+        store, {"query": "notes on his body memories", "visitor_id": "v1"}, HEADERS, embed_ok
+    )
+    assert first["cache_hit"] is False
+    assert "bm25_ids" not in first
+    assert "vector_ids" not in first
+    rows = list(store.searches.values())
+    assert len(rows) == 1
+    assert rows[0]["bm25_ids"]
+    assert rows[0]["vector_ids"]
+    cached = next(iter(store.cache.values()))["value"]
+    assert cached["bm25_ids"] == rows[0]["bm25_ids"]
+    assert cached["vector_ids"] == rows[0]["vector_ids"]
+
+    _, second = service.run_search(
+        store, {"query": "notes on his body memories", "visitor_id": "v2"}, HEADERS, embed_ok
+    )
+    assert second["cache_hit"] is True
+    rows = list(store.searches.values())
+    assert len(rows) == 2
+    hit = next(r for r in rows if r["cache_hit"])
+    miss = next(r for r in rows if not r["cache_hit"])
+    assert hit["bm25_ids"] == miss["bm25_ids"]
+    assert hit["vector_ids"] == miss["vector_ids"]
+    assert hit["bm25_ids"]
+    assert hit["vector_ids"]
+
+
+def test_bm25_fallback_logs_bm25_candidates_and_no_vector_candidates(tmp_path):
+    store = make_store(tmp_path)
+    _, body = service.run_search(store, {"query": "bear honey", "visitor_id": "v1"}, HEADERS, embed_fail)
+    assert body["mode"] == "bm25"
+    row = next(iter(store.searches.values()))
+    assert row["bm25_ids"]
+    assert row["vector_ids"] == []
+
+
+def test_wsgi_routes_search_and_feedback(tmp_path, monkeypatch):
+    import io
+    from wsgiref.util import setup_testing_defaults
+
+    import wsgi
+
+    store = make_store(tmp_path)
+    monkeypatch.setattr(wsgi, "get_store", lambda: store)
+    monkeypatch.setattr(wsgi, "get_tracer", lambda: None)
+    monkeypatch.setattr(service, "cloudflare_embed_query", embed_ok)
+
+    def call(path, method="POST", payload=None):
+        raw = json.dumps(payload or {}).encode()
+        environ = {}
+        setup_testing_defaults(environ)
+        environ["PATH_INFO"] = path
+        environ["REQUEST_METHOD"] = method
+        environ["CONTENT_LENGTH"] = str(len(raw))
+        environ["wsgi.input"] = io.BytesIO(raw)
+        environ["HTTP_X_FORWARDED_FOR"] = "203.0.113.9"
+        captured = {}
+
+        def start_response(status, headers):
+            captured["status"] = status
+            captured["headers"] = headers
+
+        body = b"".join(wsgi.app(environ, start_response))
+        return captured["status"], json.loads(body.decode())
+
+    status, body = call("/api/search", payload={"query": "bear honey", "visitor_id": "v1"})
+    assert status.startswith("200")
+    assert body["results"]
+    status, body = call("/api/search", method="GET")
+    assert status.startswith("405")
+    search_id = next(iter(store.searches))
+    status, body = call("/api/feedback", payload={"search_id": search_id, "kind": "none_of_these"})
+    assert status.startswith("200")
+    assert len(store.feedback) == 1
+    status, body = call("/api/unknown", payload={})
+    assert status.startswith("404")

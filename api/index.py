@@ -197,5 +197,7 @@ def hybrid_search(
         "vector_error": vector_error,
         "bm25_candidates": len(bm25_results),
         "vector_candidates": len(vector_results),
+        "bm25_ids": [r["id"] for r in bm25_results],
+        "vector_ids": [r["id"] for r in vector_results],
         "results": results,
     }

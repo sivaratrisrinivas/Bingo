@@ -32,6 +32,14 @@ jobs:
         run: uv run pytest -q
       - name: Known-item regression gate (BM25)
         run: uv run python eval/known_item/run_known_item.py --configs bm25 --check
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install web dependencies
+        run: npm ci
+      - name: Build Next.js
+        run: npm run build
       - name: Full known-item eval (manual)
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.full }}
         run: uv run python eval/known_item/run_known_item.py --check --output eval/known_item/results.json
