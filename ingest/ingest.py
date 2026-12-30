@@ -69,6 +69,28 @@ INDIAN_LANGUAGES.pop("Q58635x")
 INDIA = "Q668"
 FILM = "Q11424"
 
+# The reserved Indian slots are split across language buckets so the catalog is not mostly
+# Hindi. Shares are of the Indian quota. Within a bucket, films are taken by sitelink count.
+INDIAN_BUCKETS = {
+    "Telugu": ["Q8097"],
+    "Hindi": ["Q1568"],
+    "Tamil": ["Q5885"],
+    "Malayalam": ["Q36236"],
+    "Kannada": ["Q33673"],
+    "other Indian languages": [],  # filled below with the remaining Indian languages
+}
+NAMED_BUCKET_LANGS = {q for name, ids in INDIAN_BUCKETS.items() for q in ids}
+INDIAN_BUCKETS["other Indian languages"] = [q for q in INDIAN_LANGUAGES if q not in NAMED_BUCKET_LANGS]
+INDIAN_BUCKET_SHARES = {
+    "Telugu": 0.18,
+    "Hindi": 0.22,
+    "Tamil": 0.18,
+    "Malayalam": 0.16,
+    "Kannada": 0.14,
+    "other Indian languages": 0.12,
+}
+SELECTION_VERSION = 2
+
 
 def now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
@@ -159,34 +181,74 @@ def global_candidates(client: WikimediaClient, out: Path, need: int) -> list[dic
     return rows
 
 
-def indian_candidates(client: WikimediaClient, out: Path, need: int) -> list[dict]:
-    cache = out / "candidates_indian.json"
+BUCKET_QUERY = """
+SELECT ?film ?sitelinks ?article WHERE {
+  ?film wdt:P31 wd:Q11424; wdt:P495 wd:Q668; wikibase:sitelinks ?sitelinks.
+  ?film wdt:P364 ?l . VALUES ?l { %s }
+  %s
+  ?article schema:about ?film; schema:isPartOf <https://en.wikipedia.org/>.
+}
+ORDER BY DESC(?sitelinks)
+LIMIT %d
+"""
+
+
+def bucket_targets(quota: int) -> dict[str, int]:
+    targets = {name: int(quota * share) for name, share in INDIAN_BUCKET_SHARES.items()}
+    # Give rounding leftovers to the largest buckets first, in a fixed order.
+    order = sorted(INDIAN_BUCKET_SHARES, key=lambda n: (-INDIAN_BUCKET_SHARES[n], n))
+    i = 0
+    while sum(targets.values()) < quota:
+        targets[order[i % len(order)]] += 1
+        i += 1
+    return targets
+
+
+def indian_bucket_candidates(client: WikimediaClient, out: Path, quota: int) -> dict[str, list[dict]]:
+    cache = out / "candidates_indian_buckets.json"
     cached = read_json(cache, None)
-    if cached and len(cached["rows"]) >= need:
-        return cached["rows"]
-    langs = " ".join(f"wd:{q}" for q in INDIAN_LANGUAGES)
-    rows = sparql_rows(client, INDIAN_QUERY % (langs, max(need * 4, 4000)))
-    print(f"indian candidates (country India or Indian original language): {len(rows)}", flush=True)
-    write_json(cache, {"rows": rows})
-    return rows
+    need = max(quota, 50)
+    if cached and all(len(cached.get(name, [])) >= min(need, cached.get("_limit", 0)) for name in INDIAN_BUCKETS):
+        return {name: cached[name] for name in INDIAN_BUCKETS}
+    result = {}
+    limit = max(quota * 2, 600)
+    for name, langs in INDIAN_BUCKETS.items():
+        values = " ".join(f"wd:{q}" for q in langs)
+        exclude = ""
+        if name == "other Indian languages":
+            named = " ".join(f"wd:{q}" for q in sorted(NAMED_BUCKET_LANGS))
+            exclude = f"FILTER NOT EXISTS {{ ?film wdt:P364 ?named . VALUES ?named {{ {named} }} }}"
+        rows = sparql_rows(client, BUCKET_QUERY % (values, exclude, limit))
+        print(f"indian bucket {name}: {len(rows)} candidates", flush=True)
+        result[name] = rows
+    write_json(cache, {**result, "_limit": limit})
+    return result
 
 
 def stage_select(client: WikimediaClient, out: Path, total: int, indian_quota: int) -> dict:
     path = out / "selection.json"
     sel = read_json(path, None)
-    if sel and sel["total"] == total and sel["indian_quota"] == indian_quota:
+    if sel and sel["total"] == total and sel["indian_quota"] == indian_quota and sel.get("version") == SELECTION_VERSION:
         return sel
+    if sel and (sel.get("indian_kept") or sel.get("global_kept")):
+        raise SystemExit(
+            "selection.json was built by an older selection method and already has fetched films. "
+            "Use a new output folder instead of mixing selections."
+        )
     # Over-select so films skipped later (no plot, disambiguation) can be replaced.
     g = global_candidates(client, out, int(total * 1.5))
-    ind = indian_candidates(client, out, int(indian_quota * 2.5))
+    buckets = indian_bucket_candidates(client, out, indian_quota)
     sel = {
+        "version": SELECTION_VERSION,
         "created": now(),
         "total": total,
         "indian_quota": indian_quota,
+        "bucket_targets": bucket_targets(indian_quota),
         "global": g,
-        "indian": ind,
+        "indian_buckets": buckets,
         "checked": {},  # qid -> "kept" | skip reason
         "indian_kept": [],
+        "indian_bucket_kept": {name: [] for name in INDIAN_BUCKETS},
         "global_kept": [],
     }
     write_json(path, sel)
@@ -225,6 +287,23 @@ def claim_year(entity: dict) -> int | None:
             if precision >= 9:
                 years.append(int(m.group(2)))
     return min(years) if years else None
+
+
+def indian_bucket(entity: dict) -> str | None:
+    """Bucket for an Indian film: the first named southern or Hindi language it lists, else other."""
+    if not is_indian(entity):
+        return None
+    langs = claim_ids(entity, "P364")
+    # Wikidata lists the main language first in most cases, so use the first Indian language.
+    # A Hindi film that also lists Tamil, such as Chennai Express, stays in the Hindi bucket.
+    for lang in langs:
+        if lang not in INDIAN_LANGUAGES:
+            continue
+        for name in ("Telugu", "Tamil", "Malayalam", "Kannada", "Hindi"):
+            if lang in INDIAN_BUCKETS[name]:
+                return name
+        return "other Indian languages"
+    return "other Indian languages"
 
 
 def is_indian(entity: dict) -> bool:
@@ -467,48 +546,65 @@ def stage_fetch(client: WikimediaClient, out: Path) -> dict:
     sel = read_json(out / "selection.json", None)
     if not sel:
         raise SystemExit("run select first")
+    if sel.get("version") != SELECTION_VERSION:
+        raise SystemExit("selection.json uses an older selection method; use a new output folder")
     films_path = out / "films.jsonl"
     films = {f["qid"]: f for f in read_jsonl(films_path)}
     labels = read_json(out / "labels.json", {})
     checked: dict = sel["checked"]
     indian_kept: list = sel["indian_kept"]
+    bucket_kept: dict = sel["indian_bucket_kept"]
     global_kept: list = sel["global_kept"]
-    total, quota = sel["total"], sel["indian_quota"]
+    total = sel["total"]
 
     def save():
         write_jsonl(films_path, list(films.values()))
         write_json(out / "labels.json", labels)
         write_json(out / "selection.json", sel)
 
-    def fill(queue: list[dict], kept: list, target: int, source: str) -> None:
+    def consider(c: dict, source: str) -> bool:
+        """Whether a candidate still needs checking for this source."""
+        if c["qid"] in indian_kept or c["qid"] in global_kept:
+            return False
+        status = checked.get(c["qid"])
+        if status is None:
+            return True
+        # A film passed over only because it did not fit an Indian bucket can still enter
+        # through the global list. Content skips (no plot and so on) stay skipped.
+        return source == "global" and status.startswith("not an Indian")
+
+    def fill(queue: list[dict], kept: list, target: int, source: str, bucket: str | None = None) -> None:
         i = 0
         pending: list[dict] = []
+        mismatched: set[str] = set()
         while len(kept) < target:
             while len(pending) < 20 and i < len(queue):
                 c = queue[i]
                 i += 1
-                if c["qid"] in checked:
+                if c["qid"] in mismatched:
                     continue
-                if c["qid"] in kept or c["qid"] in indian_kept:
-                    continue
-                status = checked.get(c["qid"])
-                # Content skips (no plot and so on) stay skipped. A film passed over only because
-                # it was not an Indian-language film can still enter through the global list.
-                if status is not None and not (source == "global" and status.startswith("not an Indian")):
-                    continue
-                pending.append(c)
+                if consider(c, source) and all(c["qid"] != x["qid"] for x in pending):
+                    pending.append(c)
             if not pending:
                 if i >= len(queue):
-                    print(f"{source}: candidate list exhausted with {len(kept)} kept", flush=True)
+                    print(f"{source}{':' + bucket if bucket else ''}: candidates exhausted at {len(kept)}/{target}", flush=True)
                     return
                 continue
             ids = [c["qid"] for c in pending]
             entities = fetch_entities(client, ids)
-            # Decide which pages to fetch and collect label ids.
             wanted = []
             for c in pending:
                 e = entities.get(c["qid"], {"missing": ""})
-                if source == "indian" and "missing" not in e and not is_indian(e):
+                if source == "indian" and bucket is not None and "missing" not in e:
+                    actual = indian_bucket(e)
+                    if actual is None:
+                        checked[c["qid"]] = "not an Indian film (no Indian original language, or made outside India)"
+                        continue
+                    if actual != bucket:
+                        # Count a multilingual film only in its own bucket, which comes later or earlier.
+                        mismatched.add(c["qid"])
+                        continue
+                if source == "indian" and bucket is None and "missing" not in e and not is_indian(e):
                     checked[c["qid"]] = "not an Indian film (no Indian original language, or made outside India)"
                     continue
                 wanted.append(c)
@@ -530,14 +626,31 @@ def stage_fetch(client: WikimediaClient, out: Path) -> dict:
                     checked[c["qid"]] = reason
                     continue
                 rec["sitelinks"] = c["sitelinks"]
+                rec["indian_bucket"] = indian_bucket(e) if is_indian(e) else None
                 films[c["qid"]] = rec
                 checked[c["qid"]] = "kept"
                 kept.append(c["qid"])
-            pending = [c for c in pending if c["qid"] not in checked]
+                if source == "indian" and kept is not indian_kept:
+                    indian_kept.append(c["qid"])
+            done = {c["qid"] for c in pending if c["qid"] in checked}
+            pending = [c for c in pending if c["qid"] not in done and c["qid"] not in mismatched]
             save()
-            print(f"{source}: kept {len(kept)}/{target}, checked {len(checked)}", flush=True)
+            print(f"{source}{':' + bucket if bucket else ''}: kept {len(kept)}/{target}, checked {len(checked)}", flush=True)
 
-    fill(sel["indian"], indian_kept, quota, "indian")
+    for bucket, target in sel["bucket_targets"].items():
+        kept_here = bucket_kept[bucket]
+        fill(sel["indian_buckets"][bucket], kept_here, target, "indian", bucket)
+    # If some buckets ran dry, top up the Indian quota from the other buckets by sitelinks.
+    if len(indian_kept) < sel["indian_quota"]:
+        rest = []
+        seen = set()
+        for rows in sel["indian_buckets"].values():
+            for c in rows:
+                if c["qid"] not in seen:
+                    seen.add(c["qid"])
+                    rest.append(c)
+        rest.sort(key=lambda r: (-r["sitelinks"], int(r["qid"][1:])))
+        fill(rest, indian_kept, sel["indian_quota"], "indian", None)
     # Indian films already kept are not counted again in the global list.
     fill(sel["global"], global_kept, total - len(indian_kept), "global")
     save()
@@ -727,6 +840,11 @@ def summarize(out: Path) -> dict:
         "films_kept_global": len(sel.get("global_kept", [])),
         "films_kept_marked_indian": sum(1 for f in films if f["indian"]),
         "indian_kept_by_language": dict(lang_counter.most_common()),
+        "indian_quota_by_bucket": {k: len(v) for k, v in sel.get("indian_bucket_kept", {}).items()},
+        "indian_bucket_targets": sel.get("bucket_targets", {}),
+        "all_kept_indian_films_by_bucket": dict(
+            Counter(f.get("indian_bucket") or "unknown" for f in films if f.get("indian")).most_common()
+        ),
         "skipped": sum(reasons.values()),
         "skipped_by_reason": dict(reasons.most_common()),
         "chunks": len(chunks),
