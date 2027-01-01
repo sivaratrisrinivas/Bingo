@@ -12,7 +12,7 @@ The reserved Indian slots are split into language buckets, so the Indian part of
 
 ## Database
 
-Bingo uses schema `bingo` in a shared Supabase project. The migration is `supabase/migrations/0001_bingo_schema.sql`. It creates all tables, indexes and functions in `bingo`, and uses `extensions.halfvec` for vectors. It does not create the schema, because the app role cannot create schemas, and it does not touch other schemas.
+Bingo uses schema `bingo` in a shared Supabase project. The initial migration is `supabase/migrations/0001_bingo_schema.sql`. It creates all tables, indexes and functions in `bingo`, and uses `extensions.halfvec` for vectors. It does not create the schema, because the app role cannot create schemas, and it does not touch other schemas.
 
 Row level security is enabled and forced on every table. The only policy on each table is for the server role that runs the migration. The `anon` and `authenticated` roles have no access to the schema.
 
@@ -78,4 +78,33 @@ On 2 January 2027, all 9,748 chunks were embedded with `@cf/baai/bge-m3` (1,024 
 
 Vector search is exact. After the load, `ANALYZE` was run on `bingo.movie_chunks`, and an exact search over all 9,748 chunks took about 100 ms inside the database, so there is no HNSW index yet.
 
-Before deploying, run the Python functions in Mumbai (`bom1`), near the Supabase database in ap-south-1. The local checks made more than ten sequential database queries per search, and each round trip took about 190 ms. Most of the end-to-end time went to those queries.
+## Search latency
+
+Apply `supabase/migrations/0002_bingo_search_roundtrips.sql` before running this version of the search API. It is also applied by `scripts/load_catalog.py --migrate`.
+
+An uncached hybrid search makes two database calls before responding:
+
+1. `bingo.begin_search` checks the rate limits, reads the catalog version and looks up the cache.
+2. `bingo.search_with_details` runs the vector search and returns movie details for both the vector and BM25 candidates.
+
+A cache hit needs only the first call. A cold instance loads the BM25 index once and keeps it in memory. The index is transferred in binary form. For an uncached search, the query embedding is requested in parallel with loading and searching the BM25 index.
+
+After the result is ready, `bingo.finish_search` writes the cache and the search log in one background call. The HTTP response does not wait for this write. The server finishes the write after sending the response, before ending the invocation. Feedback waits for a pending log if it has not been written yet.
+
+Database connections are pooled within each process, because the HTTP server can handle different requests on different threads.
+
+`vercel.json` sets the function region to Mumbai (`bom1`), near the Supabase database in ap-south-1.
+
+### Local measurements
+
+Measured on 2 January 2027 (IST) through the local HTTP server against the live database, with the result cache cleared before each measurement. Each cold measurement started a new process. Process startup itself is not included in the request time.
+
+| Query | Previous cold or warm | New cold | New warm |
+| --- | --- | --- | --- |
+| 1 | 8,521.5 ms (cold) | 5,118.9 ms | 989.6 ms |
+| 2 | 4,611.0 ms (warm) | 11,509.7 ms | 1,078.5 ms |
+| 3 | 4,264.1 ms (warm) | 9,245.5 ms | 1,459.2 ms |
+| 4 | 4,366.6 ms (warm) | 5,376.8 ms | 1,110.6 ms (retry) |
+| 5 | 4,241.9 ms (warm) | 5,202.9 ms | 1,328.2 ms |
+
+The first warm run of query 4 took 6,516.9 ms and fell back to BM25 because the Cloudflare embedding request timed out. The retry returned hybrid results. Some cold runs were slower than before because downloading the index and running the vector query varied between requests.

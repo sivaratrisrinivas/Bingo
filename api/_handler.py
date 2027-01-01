@@ -11,6 +11,7 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
+import background
 from service import ApiError
 from store import PostgresStore
 from tracing import Tracer
@@ -44,8 +45,14 @@ def make_handler(route):
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             self.wfile.write(data)
+            self.wfile.flush()
 
         def do_POST(self) -> None:
+            with background.collect() as writes:
+                self._post()
+            background.wait_for(writes)
+
+        def _post(self) -> None:
             try:
                 length = int(self.headers.get("Content-Length") or 0)
                 if length > MAX_BODY:

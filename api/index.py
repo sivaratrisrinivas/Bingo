@@ -16,6 +16,7 @@ import json
 import math
 import os
 import sys
+from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
 from typing import Protocol
@@ -104,6 +105,14 @@ class BM25Index:
     def from_json_gz(cls, path: str | Path) -> BM25Index:
         with gzip.open(path, "rt", encoding="utf-8") as f:
             payload = json.load(f)
+        return cls._from_payload(payload)
+
+    @classmethod
+    def from_gzip_bytes(cls, data: bytes) -> BM25Index:
+        return cls._from_payload(json.loads(gzip.decompress(data).decode("utf-8")))
+
+    @classmethod
+    def _from_payload(cls, payload: dict) -> BM25Index:
         if payload.get("format") != INDEX_FORMAT_VERSION:
             raise ValueError("unsupported BM25 index format")
         self = cls()
@@ -117,10 +126,17 @@ class BM25Index:
             idx.docmap[d] = {**m, "description": m.get("intro_preview", "")}
         for d, n in payload["doc_lengths"].items():
             idx.doc_lengths[key(d)] = n
+        postings = idx.index
+        term_frequencies = idx.term_frequencies
         for d, tf in payload["term_frequencies"].items():
-            idx.term_frequencies[key(d)].update(tf)
+            doc_id = key(d)
+            term_frequencies[doc_id] = Counter(tf)
             for term in tf:
-                idx.index[term].add(key(d))
+                posting = postings.get(term)
+                if posting is None:
+                    postings[term] = {doc_id}
+                else:
+                    posting.add(doc_id)
         self.movies = {key(k): v for k, v in payload["movies"].items()}
         idx._avg_doc_length = None
         return self
@@ -179,7 +195,12 @@ def hybrid_search(
     vector_error = None
     if vectors is not None and embed_query is not None:
         try:
-            vector_results = vectors.search(embed_query(query), candidates)
+            query_vector = embed_query(query)
+            combined = getattr(vectors, "search_combined", None)
+            if combined is not None:
+                vector_results = combined(query_vector, candidates, [str(r["id"]) for r in bm25_results])
+            else:
+                vector_results = vectors.search(query_vector, candidates)
             mode = "hybrid"
         except Exception as e:  # noqa: BLE001  embeddings down: fall back to keyword results
             vector_error = type(e).__name__

@@ -12,7 +12,10 @@
       "functions": {
         "api/wsgi.py": {
           "maxDuration": 15,
-          "excludeFiles": "{node_modules/**,.next/**,tests/**,eval/**,ingest/**,docs/**,data/**,web/**,supabase/**,scripts/**}"
+          "excludeFiles": "{node_modules/**,.next/**,tests/**,eval/**,ingest/**,docs/**,data/**,web/**,supabase/**,scripts/**}",
+          "regions": [
+            "bom1"
+          ]
         }
       }
     }
@@ -36,5 +39,8 @@
         "service": "frontend"
       }
     }
+  ],
+  "regions": [
+    "bom1"
   ]
 }

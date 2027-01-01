@@ -21,32 +21,90 @@ class PostgresStore:
         self.dsn = dsn or os.environ.get("SUPABASE_DB_URL")
         if not self.dsn:
             raise RuntimeError("SUPABASE_DB_URL is not set")
-        self._local = threading.local()
+        # Vercel and the local HTTP server can use a new thread for each request.
+        # Share idle connections across those threads instead of reconnecting.
+        self._lock = threading.Lock()
+        self._idle: list = []
 
-    def _conn(self):
+    def _acquire(self):
         import psycopg
 
-        conn = getattr(self._local, "conn", None)
-        if conn is None or conn.closed:
-            # Transaction pooler: no server-side prepared statements.
-            conn = psycopg.connect(self.dsn, prepare_threshold=None, connect_timeout=10, autocommit=True)
-            self._local.conn = conn
-        return conn
+        while True:
+            with self._lock:
+                conn = self._idle.pop() if self._idle else None
+            if conn is None:
+                break
+            if not conn.closed:
+                return conn
+        # Transaction pooler: no server-side prepared statements.
+        return psycopg.connect(self.dsn, prepare_threshold=None, connect_timeout=10, autocommit=True)
 
-    def _query(self, sql: str, params=()) -> list[tuple]:
-        with self._conn().cursor() as cur:
-            cur.execute(sql, params)
-            if cur.description is None:
-                return []
-            return cur.fetchall()
+    def _release(self, conn, discard: bool = False) -> None:
+        if discard or conn.closed:
+            conn.close()
+            return
+        with self._lock:
+            if len(self._idle) < 3:
+                self._idle.append(conn)
+                return
+        conn.close()
+
+    def _query(self, sql: str, params=(), binary: bool = False) -> list[tuple]:
+        conn = self._acquire()
+        discard = False
+        try:
+            with (conn.cursor(binary=True) if binary else conn.cursor()) as cur:
+                cur.execute(sql, params)
+                if cur.description is None:
+                    return []
+                return cur.fetchall()
+        except BaseException as e:
+            import psycopg
+
+            if isinstance(e, (psycopg.OperationalError, psycopg.InterfaceError)) or not isinstance(e, Exception):
+                discard = True
+            raise
+        finally:
+            self._release(conn, discard)
 
     def load_bm25_bytes(self) -> bytes | None:
-        rows = self._query("SELECT content FROM bingo.artifacts WHERE name = %s", (BM25_ARTIFACT,))
+        rows = self._query("SELECT content FROM bingo.artifacts WHERE name = %s", (BM25_ARTIFACT,), binary=True)
         return bytes(rows[0][0]) if rows else None
 
     def corpus_version(self) -> str:
         rows = self._query("SELECT corpus_version FROM bingo.artifacts WHERE name = %s", (BM25_ARTIFACT,))
         return (rows[0][0] if rows and rows[0][0] else "unknown")
+
+    def begin_search(self, query_digest: str, context: str, visitor_id: str, ip_hash: str,
+                     minute: datetime, day: datetime, per_minute: int, per_day: int,
+                     global_daily: int) -> dict:
+        rows = self._query(
+            "SELECT bingo.begin_search(%s, %s, %s, %s, %s, %s, %s, %s, %s)",
+            (query_digest, context, visitor_id, ip_hash, minute, day, per_minute, per_day, global_daily),
+        )
+        value = rows[0][0]
+        return value if isinstance(value, dict) else json.loads(value)
+
+    def search_with_details(self, vector: list[float], limit: int, extra_ids: list[str]) -> dict:
+        literal = "[" + ",".join(repr(float(x)) for x in vector) + "]"
+        rows = self._query(
+            "SELECT bingo.search_with_details(%s::extensions.halfvec, %s, %s::text[])",
+            (literal, limit, [str(i) for i in extra_ids]),
+        )
+        value = rows[0][0]
+        return value if isinstance(value, dict) else json.loads(value)
+
+    def finish_search(self, row: dict, cache_key: str | None, cache_value: dict | None,
+                      ttl: timedelta, max_bytes: int, index_sha: str | None) -> None:
+        payload = json.dumps(cache_value, ensure_ascii=False) if cache_key is not None else None
+        self._query(
+            "SELECT bingo.finish_search(%s::jsonb, %s, %s::jsonb, %s, %s, %s, %s)",
+            (
+                json.dumps(row, ensure_ascii=False), cache_key, payload,
+                len(payload.encode()) if payload is not None else 0,
+                int(ttl.total_seconds()), max_bytes, index_sha,
+            ),
+        )
 
     def vector_search(self, vector: list[float], limit: int) -> list[dict]:
         literal = "[" + ",".join(repr(float(x)) for x in vector) + "]"
