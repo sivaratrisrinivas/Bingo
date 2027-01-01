@@ -134,8 +134,13 @@ def main() -> int:
         rows = []
         for j, a in enumerate(batch):
             q = got.get(a["qid"])
-            if q is None and isinstance(arr, list) and len(arr) == len(batch) and isinstance(arr[j], dict):
-                q = (arr[j].get("query") or "").strip() or None
+            if q is None and isinstance(arr, list) and len(arr) == len(batch):
+                item = arr[j]
+                if isinstance(item, dict):
+                    v = item.get("query")
+                    q = v.strip() or None if isinstance(v, str) else None
+                elif isinstance(item, str):
+                    q = item.strip() or None
             if q:
                 rows.append({"qid": a["qid"], "round": args.round, "query": q, "batch_size": len(batch)})
         append_jsonl(Path(args.out), rows)

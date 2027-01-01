@@ -16,7 +16,7 @@ import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-WORK = Path(os.environ.get("BINGO_M2_WORK", "/workspace/bingo-m2-work"))
+WORK = Path(os.environ.get("BINGO_M2_WORK", str(HERE / "work")))
 DATA = Path(os.environ.get("BINGO_DATA", "/workspace/bingo-data/full"))
 
 CLUES = [
