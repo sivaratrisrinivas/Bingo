@@ -72,6 +72,7 @@ _groq_failures = 0
 _groq_blocked_until = 0.0
 _groq_tripped = False
 _groq_probe_in_flight = False
+_groq_probe_token: object | None = None
 _anthropic_blocked_until = 0.0
 _cache: OrderedDict[str, dict] = OrderedDict()
 _CACHE_MAX = 256
@@ -88,12 +89,13 @@ _opener = urllib.request.build_opener(_NoRedirect())
 def reset_state() -> None:
     """Reset in-process breaker and cache state (used in tests)."""
     global _groq_failures, _groq_blocked_until, _anthropic_blocked_until
-    global _groq_tripped, _groq_probe_in_flight
+    global _groq_tripped, _groq_probe_in_flight, _groq_probe_token
     with _lock:
         _groq_failures = 0
         _groq_blocked_until = 0.0
         _groq_tripped = False
         _groq_probe_in_flight = False
+        _groq_probe_token = None
         _anthropic_blocked_until = 0.0
         _cache.clear()
 
@@ -132,45 +134,57 @@ def fallback(reason: str, *, text: str | None = FALLBACK, elapsed_ms: int = 0) -
     }
 
 
+def _acquire_groq() -> tuple[bool, object | None]:
+    """Return (allowed, probe token). Only a half-open probe gets a token."""
+    global _groq_probe_in_flight, _groq_probe_token
+    with _lock:
+        if not _groq_tripped:
+            return True, None
+        if time.monotonic() < _groq_blocked_until:
+            return False, None
+        if _groq_probe_in_flight:
+            return False, None
+        _groq_probe_in_flight = True
+        _groq_probe_token = object()
+        return True, _groq_probe_token
+
+
 def _groq_acquire() -> bool:
     """Return True if this request may call Groq.
 
     Closed: allowed. Open: refused until the cooldown ends. Half-open (cooldown ended):
     only one probe per instance is allowed at a time.
     """
-    global _groq_probe_in_flight
-    with _lock:
-        if not _groq_tripped:
-            return True
-        if time.monotonic() < _groq_blocked_until:
-            return False
-        if _groq_probe_in_flight:
-            return False
-        _groq_probe_in_flight = True
-        return True
+    return _acquire_groq()[0]
 
 
-def _groq_release_probe() -> None:
-    """Give back a half-open probe slot when no Groq call was made."""
-    global _groq_probe_in_flight
+def _groq_release_probe(token: object | None) -> None:
+    """Release the half-open probe only if this request still owns it."""
+    global _groq_probe_in_flight, _groq_probe_token
+    if token is None:
+        return
     with _lock:
-        _groq_probe_in_flight = False
+        if _groq_probe_token is token:
+            _groq_probe_in_flight = False
+            _groq_probe_token = None
 
 
 def _record_groq_success() -> None:
-    global _groq_failures, _groq_blocked_until, _groq_tripped, _groq_probe_in_flight
+    global _groq_failures, _groq_blocked_until, _groq_tripped, _groq_probe_in_flight, _groq_probe_token
     with _lock:
         _groq_failures = 0
         _groq_blocked_until = 0.0
         _groq_tripped = False
         _groq_probe_in_flight = False
+        _groq_probe_token = None
 
 
 def _record_groq_failure(rate_limited: bool = False) -> bool:
     """Record a Groq failure. A 429, a failed probe, or 3 failures in a row open the circuit."""
-    global _groq_failures, _groq_blocked_until, _groq_tripped, _groq_probe_in_flight
+    global _groq_failures, _groq_blocked_until, _groq_tripped, _groq_probe_in_flight, _groq_probe_token
     with _lock:
         _groq_probe_in_flight = False
+        _groq_probe_token = None
         _groq_failures += 1
         if rate_limited or _groq_tripped or _groq_failures >= GROQ_BREAKER_THRESHOLD:
             _groq_tripped = True
@@ -373,43 +387,41 @@ def explain(store, body: dict, top_movie: dict | None, started: float | None = N
             counted = True
             return True
 
-        groq_allowed = False
         if groq_key:
-            if not _groq_acquire():
+            acquired, probe_token = _acquire_groq()
+            if not acquired:
                 last_reason = "groq_circuit_open"
             else:
-                remaining = deadline - time.monotonic()
-                if remaining < 0.2:
-                    _groq_release_probe()
-                    last_reason = "deadline"
-                elif not count_daily():
-                    _groq_release_probe()
-                    return fallback("daily_cap", elapsed_ms=elapsed())
-                else:
-                    groq_allowed = True
-
-        if groq_allowed:
-            try:
-                text, in_tok, out_tok = _groq(groq_key, prompt, min(GROQ_TIMEOUT, remaining))
-                _record_groq_success()
-                billed, list_cost = compute_cost("groq", GROQ_MODEL, in_tok, out_tok)
-                result = {
-                    "explanation": text,
-                    "explanation_source": "groq",
-                    "explanation_model": GROQ_MODEL,
-                    "explanation_input_tokens": in_tok,
-                    "explanation_output_tokens": out_tok,
-                    "explanation_cost_usd": billed,
-                    "explanation_list_cost_usd": list_cost,
-                    "explanation_price_version": PRICE_TABLE_VERSION,
-                    "explanation_fallback_reason": None,
-                    "explanation_ms": elapsed(),
-                }
-            except Exception as e:  # noqa: BLE001
-                _log_failure("groq", e)
-                limited = isinstance(e, urllib.error.HTTPError) and e.code == 429
-                _record_groq_failure(rate_limited=limited)
-                last_reason = _failure_reason("groq", e)
+                try:
+                    remaining = deadline - time.monotonic()
+                    if remaining < 0.2:
+                        last_reason = "deadline"
+                    elif not count_daily():
+                        return fallback("daily_cap", elapsed_ms=elapsed())
+                    else:
+                        try:
+                            text, in_tok, out_tok = _groq(groq_key, prompt, min(GROQ_TIMEOUT, remaining))
+                            _record_groq_success()
+                            billed, list_cost = compute_cost("groq", GROQ_MODEL, in_tok, out_tok)
+                            result = {
+                                "explanation": text,
+                                "explanation_source": "groq",
+                                "explanation_model": GROQ_MODEL,
+                                "explanation_input_tokens": in_tok,
+                                "explanation_output_tokens": out_tok,
+                                "explanation_cost_usd": billed,
+                                "explanation_list_cost_usd": list_cost,
+                                "explanation_price_version": PRICE_TABLE_VERSION,
+                                "explanation_fallback_reason": None,
+                                "explanation_ms": elapsed(),
+                            }
+                        except Exception as e:  # noqa: BLE001
+                            _log_failure("groq", e)
+                            limited = isinstance(e, urllib.error.HTTPError) and e.code == 429
+                            _record_groq_failure(rate_limited=limited)
+                            last_reason = _failure_reason("groq", e)
+                finally:
+                    _groq_release_probe(probe_token)
 
         if result is None and anthropic_key:
             remaining = deadline - time.monotonic()
@@ -495,11 +507,14 @@ def run_explain(store, body: dict, headers, tracer=None) -> tuple[int, dict]:
             "explanation_source": existing,
             "explanation_fallback_reason": row.get("explanation_fallback_reason"),
         })
-    if existing == "pending":
+    if existing == "pending" and not row.get("explanation_claim_stale"):
         return 200, _public_response(search_id, fallback("already_requested"))
 
     # Per-IP and per-visitor limits, applied only to verified searches.
     salt = os.environ.get("IP_HASH_SALT")
+    if not salt:
+        log.warning("Explanation rate limit check failed: IP_HASH_SALT is missing")
+        return 200, _public_response(search_id, fallback("rate_limit_unavailable"))
     if salt:
         try:
             ip_hash = hash_ip(client_ip(headers), salt)
@@ -522,29 +537,38 @@ def run_explain(store, body: dict, headers, tracer=None) -> tuple[int, dict]:
         claimed = store.claim_search_explanation(search_id)
     except Exception as e:  # noqa: BLE001
         log.warning("Explanation claim failed: %s", type(e).__name__)
-        claimed = False
-    if not claimed:
+        claimed = None
+    if claimed is None:
         return 200, _public_response(search_id, fallback("already_requested"))
 
-    query = str(row["query_text"])
-    result_ids = row.get("result_ids") or []
-    top_movie = None
-    if result_ids:
-        top_id = str(result_ids[0])
-        try:
-            top_movie = store.movies([top_id]).get(top_id)
-        except Exception:  # noqa: BLE001
-            top_movie = None
-        if top_movie is not None:
-            top_movie = {**top_movie, "id": top_id}
+    try:
+        query = str(row["query_text"])
+        result_ids = row.get("result_ids") or []
+        top_movie = None
+        if result_ids:
+            top_id = str(result_ids[0])
+            try:
+                top_movie = store.movies([top_id]).get(top_id)
+            except Exception:  # noqa: BLE001
+                top_movie = None
+            if top_movie is not None:
+                top_movie = {**top_movie, "id": top_id}
 
-    meta = explain(store, {"query": query, "opt_out": False}, top_movie, started=started)
+        meta = explain(store, {"query": query, "opt_out": False}, top_movie, started=started)
+    except Exception as e:  # noqa: BLE001
+        log.warning("Explanation failed after claiming search: %s", type(e).__name__)
+        meta = fallback("explanation_failed")
 
+    claim_time = claimed
     if isinstance(store, PostgresStore):
-        background.submit(lambda: store.update_search_explanation(search_id, meta))
+        try:
+            background.submit(lambda: store.update_search_explanation(search_id, meta, claim_time))
+        except Exception as e:  # noqa: BLE001
+            log.warning("Explanation log scheduling failed: %s", type(e).__name__)
+            store.update_search_explanation(search_id, fallback("log_write_failed"), claim_time)
     else:
         try:
-            store.update_search_explanation(search_id, meta)
+            store.update_search_explanation(search_id, meta, claim_time)
         except Exception as e:  # noqa: BLE001
             log.warning("Explanation log write failed: %s", type(e).__name__)
 

@@ -84,7 +84,8 @@ for f in supabase/migrations/0001_bingo_schema.sql \
          supabase/migrations/0002_bingo_search_roundtrips.sql \
          supabase/migrations/0003_bingo_review_fixes.sql \
          supabase/migrations/0004_bingo_review_fixes_2.sql \
-         supabase/migrations/0005_bingo_explanations.sql; do
+         supabase/migrations/0005_bingo_explanations.sql \
+         supabase/migrations/0006_bingo_explanation_claims.sql; do
   psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f "$f"
 done
 ```

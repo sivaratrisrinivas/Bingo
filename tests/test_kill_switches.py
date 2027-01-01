@@ -251,10 +251,13 @@ def test_kill_db_write_guard_skips_writes_without_error(tmp_path, monkeypatch):
     # DB size 500 > limit 100 -> log_writes_allowed is False.
     assert pg.log_writes_allowed() is False
 
-    # update_search_explanation must be a no-op (no UPDATE query issued).
+    # The generated explanation is not stored. Only a pending claim is closed with a fallback.
     sid = str(uuid.uuid4())
-    pg.update_search_explanation(sid, explain.fallback("no_api_key"))
-    assert not any("UPDATE bingo.searches" in q for q in queries)
+    pg.update_search_explanation(sid, {**explain.fallback("no_api_key"), "explanation": "Generated private text"})
+    updates = [q for q in queries if "UPDATE bingo.searches" in q]
+    assert len(updates) == 1
+    assert updates[0].startswith("UPDATE bingo.searches SET explanation = NULL, explanation_source = 'retrieval'")
+    assert "explanation_source = 'pending'" in updates[0]
 
     # Feedback on an unlogged search returns 200 saved=False, never an error.
     st, fb = service.run_feedback(
