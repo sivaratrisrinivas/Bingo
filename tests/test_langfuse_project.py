@@ -118,3 +118,37 @@ def test_lookup_failure_does_not_raise(monkeypatch):
 
     monkeypatch.setattr(tracing.urllib.request, "urlopen", fake)
     _tracer()._send({"resourceSpans": []})
+
+
+def test_failed_project_lookup_expires_after_60_seconds(monkeypatch):
+    monkeypatch.delenv("LANGFUSE_PROJECT_ID", raising=False)
+    clock = {"now": 1000.0}
+    monkeypatch.setattr(tracing.time, "monotonic", lambda: clock["now"])
+    calls = {"projects": 0}
+    state = {"fail": True}
+
+    def fake(req, timeout=3):
+        if req.full_url.endswith("/api/public/projects"):
+            calls["projects"] += 1
+            if state["fail"]:
+                raise urllib.error.HTTPError(req.full_url, 503, "Unavailable", {}, io.BytesIO(b"{}"))
+            return _Resp({"data": [{"id": "proj-bingo", "name": "bingo"}]})
+        calls.setdefault("headers", []).append(req.get_header("Langfuse-project-id"))
+        return _Resp({})
+
+    monkeypatch.setattr(tracing.urllib.request, "urlopen", fake)
+    tracer = _tracer()
+    tracer._send({"resourceSpans": []})
+    tracer._send({"resourceSpans": []})
+    assert calls["projects"] == 1
+    clock["now"] += 59
+    tracer._send({"resourceSpans": []})
+    assert calls["projects"] == 1
+    clock["now"] += 2
+    state["fail"] = False
+    tracer._send({"resourceSpans": []})
+    assert calls["projects"] == 2
+    tracer._send({"resourceSpans": []})
+    assert calls["projects"] == 2
+    assert calls["headers"][-1] == "proj-bingo"
+    assert calls["headers"][0] is None

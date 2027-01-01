@@ -23,7 +23,9 @@ import background
 log = logging.getLogger(__name__)
 _warned_missing_keys = False
 _project_lock = threading.Lock()
-_project_cache: dict[tuple[str, str], str | None] = {}
+_project_cache: dict[tuple[str, str], str] = {}
+_project_failed_at: dict[tuple[str, str], float] = {}
+PROJECT_LOOKUP_RETRY_SECONDS = 60.0
 _project_warned: set[tuple[str, str]] = set()
 
 
@@ -32,6 +34,7 @@ def reset_project_cache() -> None:
     """Clear the per-instance project id cache. Used by tests."""
     with _project_lock:
         _project_cache.clear()
+        _project_failed_at.clear()
         _project_warned.clear()
 
 
@@ -118,19 +121,26 @@ class Tracer:
 
 
     def _project_id(self) -> str | None:
-        """Project id for the langfuse-project-id header. Resolved once per instance."""
+        """Project id for the langfuse-project-id header. Successes stay cached; failures expire after 60 seconds."""
         configured = (os.environ.get("LANGFUSE_PROJECT_ID") or "").strip()
         if configured:
             return configured
         cache_key = (self.base_url, self.public_key or "")
         with _project_lock:
-            if cache_key in _project_cache:
-                return _project_cache[cache_key]
+            cached = _project_cache.get(cache_key)
+            if cached:
+                return cached
+            failed_at = _project_failed_at.get(cache_key)
+            if failed_at is not None and time.monotonic() - failed_at < PROJECT_LOOKUP_RETRY_SECONDS:
+                return None
             project_id, status = self._lookup_project_id()
-            _project_cache[cache_key] = project_id
-            if project_id is None:
-                _warn_project_lookup(cache_key, status)
-            return project_id
+            if project_id:
+                _project_cache[cache_key] = project_id
+                _project_failed_at.pop(cache_key, None)
+                return project_id
+            _project_failed_at[cache_key] = time.monotonic()
+            _warn_project_lookup(cache_key, status)
+            return None
 
     def _lookup_project_id(self) -> tuple[str | None, int | None]:
         try:

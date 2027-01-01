@@ -6,6 +6,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import threading
 import time
 import urllib.error
@@ -333,11 +334,22 @@ def explanation_context(query: str, movie: dict) -> dict:
     }
 
 
+
+def _strip_markdown(text: str) -> str:
+    """Remove Markdown emphasis and heading delimiters, keeping literal *, _, and #."""
+    text = re.sub(r"(^|\s)#{1,6}\s+", r"\1", text)
+    text = re.sub(r"\*\*(.+?)\*\*", r"\1", text)
+    text = re.sub(r"__(.+?)__", r"\1", text)
+    text = re.sub(r"(?<![\w*])\*(?!\s)([^*]+?)(?<!\s)\*(?![\w*])", r"\1", text)
+    text = re.sub(r"(?<![\w_])_(?!\s)([^_]+?)(?<!\s)_(?![\w_])", r"\1", text)
+    return text
+
+
 def _clean(text) -> str:
     if not isinstance(text, str) or not text.strip():
         raise ValueError("empty explanation")
     text = " ".join(text.split())
-    text = text.replace("*", "").replace("_", "").replace("#", "")
+    text = _strip_markdown(text)
     text = " ".join(text.split())
     if not text:
         raise ValueError("empty explanation")
@@ -654,7 +666,8 @@ def run_explain(store, body: dict, headers, tracer=None) -> tuple[int, dict]:
                 top_movie = {**top_movie, "id": top_id}
                 try:
                     top_movie["chunks"] = store.movie_chunks(top_id)
-                except Exception:  # noqa: BLE001
+                except Exception as e:  # noqa: BLE001
+                    log.warning("Explanation chunk lookup failed: %s", type(e).__name__)
                     top_movie["chunks"] = []
 
         meta = explain(store, {"query": query, "opt_out": False}, top_movie, started=started)

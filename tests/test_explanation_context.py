@@ -39,7 +39,7 @@ def test_context_falls_back_to_intro_when_chunks_missing():
 
 
 def test_clean_strips_markdown_marks():
-    assert explain._clean("The movie *Memento* uses _notes_ and #tags.") == "The movie Memento uses notes and tags."
+    assert explain._clean("The movie *Memento* uses _notes_.") == "The movie Memento uses notes."
 
 
 def test_prompt_version_is_recorded():
@@ -47,3 +47,9 @@ def test_prompt_version_is_recorded():
     assert explain.RECORDED_VERSION == "2027-01-02/explain-v2"
     assert "may not fit" in explain.SYSTEM
     assert "specific details" in explain.SYSTEM
+
+def test_clean_keeps_literal_stars_and_hashes():
+    assert explain._clean("M*A*S*H is the #1 choice.") == "M*A*S*H is the #1 choice."
+    assert explain._clean("Thunderbolts* matches the memory.") == "Thunderbolts* matches the memory."
+    assert explain._clean("The movie *Memento* uses **notes** and _tattoos_.") == "The movie Memento uses notes and tattoos."
+    assert explain._clean("# Match\nMemento follows a man with memory loss.") == "Match Memento follows a man with memory loss."
