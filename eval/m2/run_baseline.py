@@ -370,6 +370,16 @@ def main() -> int:
                     raise RuntimeError(f"hybrid search fell back to BM25 for {cid}")
                 ranked_rows = h["results"]
             ranked = [r["id"] for r in ranked_rows]
+            top_score = round(score_of(ranked_rows[0]), 6) if ranked_rows else None
+            if mode == "hybrid" and ranked_rows:
+                # The app rounds displayed scores to 3 decimals; use the exact RRF score here.
+                top = ranked[0]
+                top_score = 0.0
+                if top in bm25_ids:
+                    top_score += 1 / (61 + bm25_ids.index(top))
+                if top in vector_ids:
+                    top_score += 1 / (61 + vector_ids.index(top))
+                top_score = round(top_score, 6)
             relevant = set(c["relevant_ids"])
             row = {"case_id": cid, "answerable": c["answerable"], **{k: c.get(k) for k in SLICES}}
             if c["answerable"]:
@@ -378,7 +388,7 @@ def main() -> int:
             traces.append({"case_id": cid, "split": args.split, "mode": mode, "query": c["query"],
                            "relevant_ids": c["relevant_ids"], "ranked_ids": ranked[:DEPTH],
                            "bm25_ids": bm25_ids, "vector_ids": vector_ids,
-                           "top_score": round(score_of(ranked_rows[0]), 6) if ranked_rows else None,
+                           "top_score": top_score,
                            "rank_of_first_relevant": rank_of_first(ranked[:DEPTH], relevant) if relevant else None})
         results["modes"][mode] = {"status": "run", "seconds": round(time.time() - t1, 2),
                                   "overall": aggregate(rows), "slices": slices(rows),

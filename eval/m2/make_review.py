@@ -11,8 +11,9 @@ Plan, Eval design section 2:
 
 Flags used here:
 - regenerated: the first generated query was rejected by a filter and rewritten.
-- bm25_miss@5: BM25 did not put the proposed movie in the top 5. Disagreement between
-  retrievers needs the semantic run, which waits for embeddings; rerun this script after that.
+- bm25_miss@5: BM25 did not put the proposed movie in the top 5.
+- retriever_disagreement@5: BM25, semantic and hybrid differ on whether the proposed movie is in the top 5.
+- retriever_disagreement@1: BM25 and semantic return different first films, and exactly one of them is the proposed movie.
 - adversarial: sequel, prequel or remake case.
 """
 
@@ -35,10 +36,35 @@ def main() -> int:
     films = {f["qid"]: f for f in load_jsonl(DATA / "films.jsonl")}
     cases = load_jsonl(HERE / "dev.jsonl") + load_jsonl(HERE / "test.jsonl")
     traces = {}
+    all_traces = {}
     for split in ("dev", "test"):
         for t in load_jsonl(WORK / f"traces_{split}.jsonl"):
+            all_traces.setdefault(t["case_id"], {})[t["mode"]] = t
             if t["mode"] == "bm25":
                 traces[t["case_id"]] = t
+
+    def disagreement(c):
+        """True when retrievers differ on whether the proposed film is in the top 5."""
+        if not c["answerable"]:
+            return False
+        by_mode = all_traces.get(c["case_id"], {})
+        hits = {
+            t["rank_of_first_relevant"] is not None and t["rank_of_first_relevant"] <= 5
+            for t in by_mode.values()
+        }
+        return len(hits) > 1
+
+    def top1_disagreement(c):
+        """True when BM25 and semantic return different first films and one of them is not the proposed film."""
+        if not c["answerable"]:
+            return False
+        by_mode = all_traces.get(c["case_id"], {})
+        if "bm25" not in by_mode or "semantic" not in by_mode:
+            return False
+        b = by_mode["bm25"]["ranked_ids"][:1]
+        v = by_mode["semantic"]["ranked_ids"][:1]
+        target = c["relevant_ids"][:1]
+        return b != v and (b == target or v == target)
 
     flagged = set()
     for c in cases:
@@ -48,6 +74,8 @@ def main() -> int:
         # Cases rewritten after a filter rejection passed the filters afterwards, so they are
         # not flagged here; they stay eligible for the random sample.
         if not c["answerable"] or c.get("adversarial"):
+            flagged.add(c["case_id"])
+        elif disagreement(c) or top1_disagreement(c):
             flagged.add(c["case_id"])
         elif t and (t["rank_of_first_relevant"] is None or t["rank_of_first_relevant"] > 5):
             flagged.add(c["case_id"])
@@ -65,6 +93,10 @@ def main() -> int:
             flags.append("adversarial")
         if c["answerable"] and t and (t["rank_of_first_relevant"] is None or t["rank_of_first_relevant"] > 5):
             flags.append("bm25_miss@5")
+        if disagreement(c):
+            flags.append("retriever_disagreement@5")
+        elif top1_disagreement(c):
+            flags.append("retriever_disagreement@1")
         if c["split"] == "dev":
             review = "yes: all dev cases"
         elif c["case_id"] in flagged:
@@ -86,6 +118,20 @@ def main() -> int:
             rank = t["rank_of_first_relevant"] or "not in top 50"
         else:
             rank = ""
+        other_top = {}
+        for mode in ("semantic", "hybrid"):
+            mt = all_traces.get(c["case_id"], {}).get(mode)
+            shown = []
+            if mt:
+                for i, qid in enumerate(mt["ranked_ids"][:5], 1):
+                    m = films.get(qid, {})
+                    mark = "*" if qid == target else ""
+                    shown.append(f"{i}. {m.get('title', qid)} ({m.get('year')}) [{qid}]{mark}")
+            other_top[mode + "_top5"] = " | ".join(shown)
+            if mt and c["answerable"]:
+                other_top[mode + "_rank_of_proposed"] = mt["rank_of_first_relevant"] or "not in top 50"
+            else:
+                other_top[mode + "_rank_of_proposed"] = ""
         rows.append({
             "case_id": c["case_id"],
             "split": c["split"],
@@ -100,6 +146,7 @@ def main() -> int:
             "related_films": "; ".join(related),
             "bm25_rank_of_proposed": rank,
             "bm25_top5": " | ".join(top),
+            **other_top,
             "flags": ", ".join(flags),
             "clue": c.get("clue", ""),
             "memory_error": c.get("error", ""),
@@ -186,6 +233,10 @@ function render(){
   el.innerHTML = head + '<div class="q">' + esc(r.query) + '</div>' + movie
    + '<div class="meta">BM25 rank of proposed: ' + esc(r.bm25_rank_of_proposed) + '</div>'
    + '<div class="meta">BM25 top 5 (* marks the proposed movie): ' + esc(r.bm25_top5) + '</div>'
+   + '<div class=meta>Semantic rank of proposed: ' + esc(r.semantic_rank_of_proposed) + '</div>'
+   + '<div class=meta>Semantic top 5: ' + esc(r.semantic_top5) + '</div>'
+   + '<div class=meta>Hybrid rank of proposed: ' + esc(r.hybrid_rank_of_proposed) + '</div>'
+   + '<div class=meta>Hybrid top 5: ' + esc(r.hybrid_top5) + '</div>'
    + '<p><button class="keep" onclick="decide(\'keep\')">Keep (k)</button><button class="edit" onclick="decide(\'edit\')">Edit (e)</button><button class="reject" onclick="decide(\'reject\')">Reject (r)</button> <strong>' + esc(d.decision || "not decided") + '</strong></p>'
    + '<label>Edited query (only if you chose edit)<input type="text" id="edited" value="' + esc(d.edited_query || "") + '"></label>'
    + '<label>Other movies that are also correct (Wikidata ids or titles, comma separated)<input type="text" id="others" value="' + esc(d.other_correct_movie_ids || "") + '"></label>'
