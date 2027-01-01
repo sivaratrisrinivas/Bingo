@@ -29,8 +29,12 @@ const EXAMPLES = [
 
 // Some browsers block localStorage. Keep the values in memory when that happens.
 const memoryStore: Record<string, string> = {};
+const memoryOnly = new Set<string>();
 
 function readStored(key: string): string | null {
+  if (memoryOnly.has(key)) {
+    return memoryStore[key] ?? null;
+  }
   try {
     return localStorage.getItem(key);
   } catch {
@@ -42,8 +46,10 @@ function writeStored(key: string, value: string) {
   memoryStore[key] = value;
   try {
     localStorage.setItem(key, value);
+    memoryOnly.delete(key);
   } catch {
-    // Ignore. The in-memory value is used instead.
+    // The stored value may be out of date, so use memory until a write succeeds.
+    memoryOnly.add(key);
   }
 }
 

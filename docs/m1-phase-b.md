@@ -33,7 +33,7 @@ The loader reads `SUPABASE_DB_URL`. It connects with `prepare_threshold=None`, w
 - `POST /api/search` with JSON `{query, visitor_id, opt_out, ref}`.
 - `POST /api/feedback` with JSON `{search_id, kind, movie_id, picked_title}`. Kinds: `this_is_the_one`, `none_of_these`, `picked_movie`.
 
-Search checks rate limits (10 per minute and 50 per day per visitor and per daily salted IP hash, plus a global daily cap), reads the exact cache, runs BM25 and vector search, and fuses them with RRF. If the embedding call or vector search fails, it returns BM25 results and does not cache them. It writes one row to `bingo.searches`, with emails, phone numbers and key-like strings redacted, and sends a Langfuse trace in the background.
+Search checks rate limits (10 per minute and 50 per day per visitor and per daily salted IP hash, plus a global daily cap of 1,000 searches), reads the exact cache, runs BM25 and vector search, and fuses them with RRF. If the embedding call or vector search fails, it returns BM25 results and does not cache them. It writes one row to `bingo.searches`, with emails, phone numbers and key-like strings redacted, and sends a Langfuse trace in the background.
 
 ## Web app
 
@@ -111,7 +111,7 @@ The first warm run of query 4 took 6,516.9 ms and fell back to BM25 because the 
 
 ## Review fixes
 
-`supabase/migrations/0003_bingo_review_fixes.sql` changes the search functions. Apply it before running this version.
+Migrations `supabase/migrations/0003_bingo_review_fixes.sql` and `supabase/migrations/0004_bingo_review_fixes_2.sql` change the search functions. Apply them before running this version.
 
 - Search checks the IP limits before it creates visitor counters.
 - A catalog revision changes whenever films, chunks, vectors or artifacts change. The revision is part of the cache key, and a finished search stores its result only if the revision is unchanged.
@@ -119,3 +119,15 @@ The first warm run of query 4 took 6,516.9 ms and fell back to BM25 because the 
 - Search logs and feedback older than 30 days, and counters older than 2 days, are deleted by the background write of a search, at most once an hour.
 - IPv6 clients are grouped by their /64 prefix before the IP is hashed.
 - Traces are sent to Langfuse as OTLP spans at `/api/public/otel/v1/traces`.
+
+## Limits and storage
+
+- Bingo allows 1,000 searches per day in total. Set `BINGO_GLOBAL_DAILY_SEARCHES` to change this limit.
+- Search logs and feedback are kept for 30 days.
+- If the database is larger than 400 MB (419,430,400 bytes), Bingo stops saving search logs and feedback. Search itself still works. Set `BINGO_DB_WRITE_LIMIT_BYTES` to change the threshold. Each instance checks the database size at most once a minute.
+- Langfuse traces are sent on a separate background thread pool from database writes.
+- Feedback writes carry a unique request id, so retrying after a lost database connection does not save the same feedback twice.
+
+## Open item for M4
+
+RRF scores are rounded to three decimals in `cli/lib/rrf.py`, which can create ties. Ranking has not been changed, because the evaluation baselines were measured with the current behavior.

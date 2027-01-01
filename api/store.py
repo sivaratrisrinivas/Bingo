@@ -7,10 +7,36 @@ import json
 import os
 import threading
 import time
+import uuid
 from datetime import UTC, datetime, timedelta
 
 BM25_ARTIFACT = "bm25_index.json.gz"
 MAX_IDLE_SECONDS = 60
+DB_SIZE_CHECK_SECONDS = 60
+DEFAULT_DB_WRITE_LIMIT_BYTES = 400 * 1024 * 1024
+
+
+def positive_env(name: str, default: int) -> int:
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return default
+    try:
+        value = int(raw)
+    except ValueError:
+        raise ValueError(f"{name} must be a whole number of bytes or requests") from None
+    if value < 0:
+        raise ValueError(f"{name} must not be negative")
+    return value
+
+
+def _connection_lost(error: BaseException, conn, psycopg) -> bool:
+    if not isinstance(error, (psycopg.OperationalError, psycopg.InterfaceError)):
+        return False
+    state = getattr(error, "sqlstate", None)
+    if state:
+        # 08000-class errors are connection failures. 57P01, 57P02, 57P03 and 57P05 end the session.
+        return state.startswith("08") and state != "08007" or state in {"57P01", "57P02", "57P03", "57P05"}
+    return bool(conn.closed)
 
 
 def _now() -> datetime:
@@ -26,6 +52,9 @@ class PostgresStore:
         # Share idle connections across those threads instead of reconnecting.
         self._lock = threading.Lock()
         self._idle: list = []  # (connection, released_at)
+        self._size_lock = threading.Lock()
+        self._size_checked_at: float | None = None
+        self._skip_logs = False
 
     def _connect(self):
         import psycopg
@@ -68,10 +97,10 @@ class PostgresStore:
                         return []
                     return cur.fetchall()
             except BaseException as e:
-                lost = isinstance(e, (psycopg.OperationalError, psycopg.InterfaceError))
-                if lost or not isinstance(e, Exception):
+                lost = _connection_lost(e, conn, psycopg)
+                if lost or conn.closed or not isinstance(e, Exception):
                     discard = True
-                # A reused connection may have been closed by the server. Retry once on a new one.
+                # Retry only when a reused connection was actually lost, never for canceled queries.
                 if attempt == 0 and reused and lost:
                     continue
                 raise
@@ -106,18 +135,45 @@ class PostgresStore:
         value = rows[0][0]
         return value if isinstance(value, dict) else json.loads(value)
 
+    def _claim_size_check(self) -> bool:
+        now = time.monotonic()
+        with self._size_lock:
+            if self._size_checked_at is None or now - self._size_checked_at >= DB_SIZE_CHECK_SECONDS:
+                self._size_checked_at = now
+                return True
+            return False
+
+    def _record_size(self, size, limit: int) -> None:
+        if size is not None:
+            with self._size_lock:
+                self._skip_logs = int(size) > limit
+
+    def log_writes_allowed(self) -> bool:
+        """Stop storing search logs and feedback when the database is too large. Search itself continues."""
+        limit = positive_env("BINGO_DB_WRITE_LIMIT_BYTES", DEFAULT_DB_WRITE_LIMIT_BYTES)
+        if self._claim_size_check():
+            rows = self._query("SELECT pg_database_size(current_database())")
+            self._record_size(rows[0][0], limit)
+        return not self._skip_logs
+
     def finish_search(self, row: dict, cache_key: str | None, cache_value: dict | None,
                       ttl: timedelta, max_bytes: int, index_sha: str | None,
                       catalog_revision: str | None = None) -> None:
         payload = json.dumps(cache_value, ensure_ascii=False) if cache_key is not None else None
-        self._query(
-            "SELECT bingo.finish_search(%s::jsonb, %s, %s::jsonb, %s, %s, %s, %s, %s)",
+        limit = positive_env("BINGO_DB_WRITE_LIMIT_BYTES", DEFAULT_DB_WRITE_LIMIT_BYTES)
+        check = self._claim_size_check()
+        # The size check rides along with this background write, so it adds no database round trip.
+        rows = self._query(
+            "SELECT bingo.finish_search(%s::jsonb, %s, %s::jsonb, %s, %s, %s, %s, %s, %s, %s, %s)",
             (
                 json.dumps(row, ensure_ascii=False), cache_key, payload,
                 len(payload.encode()) if payload is not None else 0,
                 int(ttl.total_seconds()), max_bytes, index_sha, catalog_revision,
+                not self._skip_logs, check, limit,
             ),
         )
+        if check and rows:
+            self._record_size(rows[0][0], limit)
 
     def vector_search(self, vector: list[float], limit: int) -> list[dict]:
         literal = "[" + ",".join(repr(float(x)) for x in vector) + "]"
@@ -186,6 +242,8 @@ class PostgresStore:
             "pipeline_version", "mode", "bm25_ids", "vector_ids", "result_ids", "cache_hit", "fallback", "error",
             "embedding_model", "latency_ms", "embedding_ms", "retrieval_ms", "result_count",
         ]
+        if not self.log_writes_allowed():
+            return
         values = [row.get(c) for c in cols]
         placeholders = ", ".join(["%s"] * len(cols))
         self._query(
@@ -197,17 +255,26 @@ class PostgresStore:
         return bool(self._query("SELECT 1 FROM bingo.searches WHERE id = %s", (search_id,)))
 
     def save_feedback(self, search_id: str, kind: str, movie_qid: str | None, picked_title: str | None) -> None:
+        if not self.log_writes_allowed():
+            return
+        request_id = uuid.uuid4()
         self._query(
-            "INSERT INTO bingo.feedback (search_id, kind, movie_qid, picked_title) VALUES (%s, %s, %s, %s)",
-            (search_id, kind, movie_qid, picked_title),
+            "INSERT INTO bingo.feedback (search_id, kind, movie_qid, picked_title, request_id) "
+            "VALUES (%s, %s, %s, %s, %s) ON CONFLICT (request_id) DO NOTHING",
+            (search_id, kind, movie_qid, picked_title, request_id),
         )
 
     def save_feedback_limited(self, search_id: str, kind: str, movie_qid: str | None, picked_title: str | None,
                               ip_hash: str, minute: datetime, day: datetime, per_minute: int, per_day: int,
                               max_per_search: int) -> str:
+        if not self.log_writes_allowed():
+            return "skipped"
+        # The same id is reused if the query is retried after a lost connection.
+        request_id = uuid.uuid4()
         rows = self._query(
-            "SELECT bingo.save_feedback(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
-            (search_id, kind, movie_qid, picked_title, ip_hash, minute, day, per_minute, per_day, max_per_search),
+            "SELECT bingo.save_feedback(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+            (search_id, kind, movie_qid, picked_title, ip_hash, minute, day, per_minute, per_day,
+             max_per_search, request_id),
         )
         return rows[0][0]
 

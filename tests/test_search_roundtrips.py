@@ -208,6 +208,7 @@ def test_database_connections_are_reused_across_threads(monkeypatch):
 
         def execute(self, sql, params):
             if sql == "disconnect" and getattr(self.conn, "dead", False):
+                self.conn.closed = True
                 raise psycopg.OperationalError("lost")
             if sql == "invalid":
                 raise psycopg.ProgrammingError("invalid")

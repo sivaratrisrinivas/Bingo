@@ -19,9 +19,10 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 import background
+from build_index import encode_wikipedia_url
 from index import BM25Index, hybrid_search
 from privacy import client_ip, hash_ip, normalize_query, redact
-from store import PostgresStore
+from store import PostgresStore, positive_env
 
 PIPELINE_VERSION = "m1-hybrid-2"
 EMBED_MODEL = "@cf/baai/bge-m3"
@@ -29,7 +30,8 @@ MAX_QUERY_CHARS = 600
 RESULT_LIMIT = 5
 PER_MINUTE = 10
 PER_DAY = 50
-GLOBAL_DAILY_SEARCHES = 5000
+DEFAULT_GLOBAL_DAILY_SEARCHES = 1000
+GLOBAL_DAILY_SEARCHES = DEFAULT_GLOBAL_DAILY_SEARCHES
 CACHE_TTL = timedelta(days=7)
 CACHE_MAX_BYTES = 30 * 1024 * 1024
 FEEDBACK_KINDS = {"this_is_the_one", "none_of_these", "picked_movie"}
@@ -123,12 +125,16 @@ def check_limits(store, visitor_id: str, ip_hash: str) -> None:
             raise ApiError(429, "Too many searches. Please wait a minute and try again.")
         if store.bump("search_day", subject, day) > PER_DAY:
             raise ApiError(429, "Daily search limit reached. Please come back tomorrow.")
-    if store.bump("search_day", "global", day) > GLOBAL_DAILY_SEARCHES:
+    if store.bump("search_day", "global", day) > global_daily_searches():
         raise ApiError(429, "Bingo is busy today. Please come back tomorrow.")
 
 
+def global_daily_searches() -> int:
+    return positive_env("BINGO_GLOBAL_DAILY_SEARCHES", GLOBAL_DAILY_SEARCHES)
+
+
 def card(movie: dict, result: dict) -> dict:
-    intro = movie.get("intro") or ""
+    intro = movie.get("intro") or movie.get("intro_preview") or ""
     return {
         "id": result["id"],
         "title": movie.get("title") or result.get("title") or "",
@@ -137,7 +143,7 @@ def card(movie: dict, result: dict) -> dict:
         "directors": movie.get("directors") or [],
         "cast": movie.get("cast") or [],
         "intro": intro,
-        "wikipedia_url": movie.get("wikipedia_url"),
+        "wikipedia_url": encode_wikipedia_url(movie["wikipedia_url"]) if movie.get("wikipedia_url") else movie.get("wikipedia_url"),
     }
 
 
@@ -165,7 +171,7 @@ def run_search(store, body: dict, headers, embed_query=None, tracer=None) -> tup
         begin = store.begin_search(
             query_digest(query), cache_context(), visitor_id, ip_hash,
             _window(now, "minute"), _window(now, "day"),
-            PER_MINUTE, PER_DAY, GLOBAL_DAILY_SEARCHES,
+            PER_MINUTE, PER_DAY, global_daily_searches(),
         )
         limit_error = begin.get("limit")
         if limit_error in ("minute", "day"):
@@ -366,6 +372,9 @@ def run_feedback(store, body: dict, headers=None) -> tuple[int, dict]:
             background.flush()
             found = store.search_exists(str(search_id))
         if not found:
+            # The search log is not stored while the database is over its size limit.
+            if isinstance(store, PostgresStore) and not store.log_writes_allowed():
+                return 200, {"ok": True, "saved": False, "matches": []}
             raise ApiError(404, "That search was not found.")
     movie_qid = body.get("movie_id")
     picked_title = body.get("picked_title")
@@ -392,4 +401,6 @@ def run_feedback(store, body: dict, headers=None) -> tuple[int, dict]:
     matches = []
     if kind in ("none_of_these", "picked_movie") and picked_title:
         matches = store.find_movies_by_title(picked_title)
+    if outcome == "skipped":
+        return 200, {"ok": True, "saved": False, "matches": matches}
     return 200, {"ok": True, "matches": matches}

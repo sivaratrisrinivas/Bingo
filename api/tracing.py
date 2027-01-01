@@ -78,7 +78,7 @@ class Tracer:
                 }
             ]
         }
-        background.submit(lambda: self._send(payload))
+        background.submit(lambda: self._send(payload), tracing=True)
 
     def _send(self, payload: dict) -> None:
         try:

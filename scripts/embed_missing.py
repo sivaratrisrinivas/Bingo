@@ -230,10 +230,8 @@ def save_metadata(conn, run: dict, changed: bool) -> dict:
             (METADATA, content, hashlib.sha256(content).hexdigest(), len(content),
              versions[0] if len(versions) == 1 else None),
         )
-        if changed or run["status"] == "completed" or previous.get("cache_invalidated") is False:
-            # Also clear the cache if an earlier run wrote vectors but stopped before this step.
+        if changed:
             conn.execute("DELETE FROM bingo.cache WHERE kind = 'search'")
-        meta["cache_invalidated"] = True
     return meta
 
 
@@ -353,9 +351,12 @@ def main() -> int:
                 code = 1
                 print(f"Stopped: {safe(type(e).__name__ + ': ' + str(e))}", file=sys.stderr, flush=True)
 
-        if run["requests"] or args.limit == 0:
+        # Each changed batch already clears the cache in the same transaction.
+        if run["written"] or run["requests"]:
             meta = save_metadata(conn, run, changed=bool(run["written"]))
             print(json.dumps({"run": run, "metadata": meta}, indent=1), flush=True)
+        elif args.limit == 0:
+            print(json.dumps({"run": run}, indent=1), flush=True)
         else:
             print(json.dumps({"run": run, "counts": counts(conn)}, indent=1), flush=True)
     finally:

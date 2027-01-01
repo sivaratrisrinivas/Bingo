@@ -20,7 +20,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "api"))
 
+sys.path.append(str(ROOT / "ingest"))
 from build_index import build as build_bm25
+
+from ingest import wikipedia_url
 
 
 def read_jsonl(path: Path) -> list[dict]:
@@ -61,7 +64,8 @@ def movie_values(f: dict, corpus_version: str) -> list:
     return [
         f["qid"], f["title"], f.get("alt_titles") or [], f.get("year"), f.get("languages") or [],
         f.get("countries") or [], f.get("directors") or [], f.get("cast") or [], f["intro"],
-        f.get("intro_first_paragraph"), f["plot"], f["wikipedia_title"], f["wikipedia_url"],
+        f.get("intro_first_paragraph"), f["plot"], f["wikipedia_title"],
+        wikipedia_url(f["wikipedia_title"]) if f.get("wikipedia_title") else f["wikipedia_url"],
         f.get("wikipedia_revid"), f.get("wikidata_revid"), f.get("sitelinks"), bool(f.get("indian")),
         f.get("indian_bucket"), f.get("selection_source"), corpus_version,
     ]

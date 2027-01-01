@@ -18,7 +18,7 @@ from contextlib import contextmanager
 log = logging.getLogger(__name__)
 
 _lock = threading.Lock()
-_executor: ThreadPoolExecutor | None = None
+_executors: dict[str, ThreadPoolExecutor] = {}
 _pending: set[Future] = set()
 _request: contextvars.ContextVar[list[Future] | None] = contextvars.ContextVar("bingo_request_writes", default=None)
 
@@ -28,8 +28,7 @@ def _done(future: Future) -> None:
         _pending.discard(future)
 
 
-def submit(fn: Callable[[], None]) -> Future:
-    global _executor
+def submit(fn: Callable[[], None], *, tracing: bool = False) -> Future:
 
     def run() -> None:
         try:
@@ -38,10 +37,13 @@ def submit(fn: Callable[[], None]) -> Future:
             log.warning("Background search write failed: %s", type(e).__name__)
 
     with _lock:
-        if _executor is None:
-            _executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="bingo-writes")
-        future = _executor.submit(run)
-        _pending.add(future)
+        # Slow tracing must not hold up database writes.
+        name = "bingo-traces" if tracing else "bingo-writes"
+        if name not in _executors:
+            _executors[name] = ThreadPoolExecutor(max_workers=2 if tracing else 1, thread_name_prefix=name)
+        future = _executors[name].submit(run)
+        if not tracing:
+            _pending.add(future)
         current = _request.get()
         if current is not None:
             current.append(future)

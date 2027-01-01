@@ -25,7 +25,7 @@ import time
 from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
-from urllib.parse import unquote
+from urllib.parse import quote, unquote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from wikimedia import WIKIDATA_API, WIKIPEDIA_API, WikimediaClient
@@ -514,6 +514,21 @@ def words(text: str) -> list[str]:
 # ---------------------------------------------------------------- fetch stage
 
 
+# Characters that are valid in a URL path. Unicode letters are kept readable; browsers encode them.
+_WIKIPEDIA_SAFE = set("/:@!$&'()*+,;=-._~")
+
+
+def wikipedia_url(title: str) -> str:
+    """Build an article URL, encoding characters such as ? and % that would change the address."""
+    chars = []
+    for ch in title.replace(" ", "_"):
+        if (ch.isascii() and ch.isalnum()) or ch in _WIKIPEDIA_SAFE or (not ch.isascii() and ch.isprintable()):
+            chars.append(ch)
+        else:
+            chars.append(quote(ch, safe=""))
+    return "https://en.wikipedia.org/wiki/" + "".join(chars)
+
+
 def build_record(qid_: str, entity: dict, page: dict, labels: dict, source: str) -> tuple[dict | None, str | None]:
     if "missing" in entity:
         return None, "wikidata item missing"
@@ -551,7 +566,7 @@ def build_record(qid_: str, entity: dict, page: dict, labels: dict, source: str)
         "wikipedia_title": title,
         "wikipedia_pageid": page.get("pageid"),
         "wikipedia_revid": page.get("revid"),
-        "wikipedia_url": "https://en.wikipedia.org/wiki/" + title.replace(" ", "_"),
+        "wikipedia_url": wikipedia_url(title),
         "title": display,
         "alt_titles": alt_titles,
         "year": claim_year(entity),

@@ -5,11 +5,22 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from index import BM25Index
+
+
+def encode_wikipedia_url(url: str) -> str:
+    """Encode a stored article URL that was created before ingestion encoded titles."""
+    prefix = "https://en.wikipedia.org/wiki/"
+    if not url.startswith(prefix):
+        return url
+    rest = url[len(prefix):].replace(" ", "_").replace("?", "%3F").replace("#", "%23")
+    rest = re.sub(r"%(?![0-9A-Fa-f]{2})", "%25", rest)
+    return prefix + rest
 
 
 def build(documents: str | Path, output: str | Path) -> int:
@@ -19,6 +30,8 @@ def build(documents: str | Path, output: str | Path) -> int:
             if line.strip():
                 d = json.loads(line)
                 d["id"] = d.get("id") or d["qid"]
+                if d.get("wikipedia_url"):
+                    d["wikipedia_url"] = encode_wikipedia_url(d["wikipedia_url"])
                 docs.append(d)
     index = BM25Index.build(docs)
     index.to_json_gz(output)
