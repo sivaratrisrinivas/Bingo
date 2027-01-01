@@ -1,0 +1,278 @@
+{
+ "starter": [
+  {
+   "n": 1,
+   "clue": "one scene or image",
+   "error": "accurate but paraphrased",
+   "style": "one casual sentence",
+   "origin": "plan starter set"
+  },
+  {
+   "n": 2,
+   "clue": "one scene or image",
+   "error": "wrong year or country",
+   "style": "long personal story",
+   "origin": "plan starter set"
+  },
+  {
+   "n": 3,
+   "clue": "plot gist",
+   "error": "accurate but paraphrased",
+   "style": "very short fragments",
+   "origin": "plan starter set"
+  },
+  {
+   "n": 4,
+   "clue": "plot gist",
+   "error": "details mixed up with another film",
+   "style": "one casual sentence",
+   "origin": "plan starter set"
+  },
+  {
+   "n": 5,
+   "clue": "character relationship",
+   "error": "wrong actor",
+   "style": "one casual sentence",
+   "origin": "plan starter set"
+  },
+  {
+   "n": 6,
+   "clue": "character relationship",
+   "error": "accurate but paraphrased",
+   "style": "long personal story",
+   "origin": "plan starter set"
+  },
+  {
+   "n": 7,
+   "clue": "actor or language",
+   "error": "misspelled distinctive word",
+   "style": "very short fragments",
+   "origin": "plan starter set"
+  },
+  {
+   "n": 8,
+   "clue": "actor or language",
+   "error": "wrong year or country",
+   "style": "Hinglish or another mix",
+   "origin": "plan starter set"
+  },
+  {
+   "n": 9,
+   "clue": "misremembered dialogue",
+   "error": "accurate but paraphrased",
+   "style": "one casual sentence",
+   "origin": "plan starter set"
+  },
+  {
+   "n": 10,
+   "clue": "misremembered dialogue",
+   "error": "details mixed up with another film",
+   "style": "very short fragments",
+   "origin": "plan starter set"
+  },
+  {
+   "n": 11,
+   "clue": "comparison to another film",
+   "error": "accurate but paraphrased",
+   "style": "long personal story",
+   "origin": "plan starter set"
+  },
+  {
+   "n": 12,
+   "clue": "comparison to another film",
+   "error": "wrong actor",
+   "style": "Hinglish or another mix",
+   "origin": "plan starter set"
+  },
+  {
+   "n": 13,
+   "clue": "one scene or image",
+   "error": "misspelled distinctive word",
+   "style": "Hinglish or another mix",
+   "origin": "plan starter set"
+  },
+  {
+   "n": 14,
+   "clue": "plot gist",
+   "error": "wrong year or country",
+   "style": "one casual sentence",
+   "origin": "plan starter set"
+  },
+  {
+   "n": 15,
+   "clue": "plot gist",
+   "error": "accurate but paraphrased",
+   "style": "Hinglish or another mix",
+   "origin": "plan starter set"
+  },
+  {
+   "n": 16,
+   "clue": "character relationship",
+   "error": "details mixed up with another film",
+   "style": "very short fragments",
+   "origin": "plan starter set"
+  },
+  {
+   "n": 17,
+   "clue": "actor or language",
+   "error": "accurate but paraphrased",
+   "style": "long personal story",
+   "origin": "plan starter set"
+  },
+  {
+   "n": 18,
+   "clue": "one scene or image",
+   "error": "details mixed up with another film",
+   "style": "very short fragments",
+   "origin": "plan starter set"
+  },
+  {
+   "n": 19,
+   "clue": "plot gist",
+   "error": "wrong actor",
+   "style": "long personal story",
+   "origin": "plan starter set"
+  },
+  {
+   "n": 20,
+   "clue": "comparison to another film",
+   "error": "wrong year or country",
+   "style": "one casual sentence",
+   "origin": "plan starter set"
+  }
+ ],
+ "llm": [
+  {
+   "clue": "one scene or image",
+   "error": "misspelled distinctive word",
+   "style": "very short fragments",
+   "origin": "LLM"
+  },
+  {
+   "clue": "one scene or image",
+   "error": "wrong actor",
+   "style": "very short fragments",
+   "origin": "LLM"
+  },
+  {
+   "clue": "one scene or image",
+   "error": "accurate but paraphrased",
+   "style": "long personal story",
+   "origin": "LLM"
+  },
+  {
+   "clue": "one scene or image",
+   "error": "wrong year or country",
+   "style": "Hinglish or another mix",
+   "origin": "LLM"
+  },
+  {
+   "clue": "one scene or image",
+   "error": "details mixed up with another film",
+   "style": "one casual sentence",
+   "origin": "LLM"
+  },
+  {
+   "clue": "plot gist",
+   "error": "misspelled distinctive word",
+   "style": "one casual sentence",
+   "origin": "LLM"
+  },
+  {
+   "clue": "plot gist",
+   "error": "wrong actor",
+   "style": "Hinglish or another mix",
+   "origin": "LLM"
+  },
+  {
+   "clue": "plot gist",
+   "error": "accurate but paraphrased",
+   "style": "long personal story",
+   "origin": "LLM"
+  },
+  {
+   "clue": "plot gist",
+   "error": "wrong year or country",
+   "style": "very short fragments",
+   "origin": "LLM"
+  },
+  {
+   "clue": "plot gist",
+   "error": "details mixed up with another film",
+   "style": "long personal story",
+   "origin": "LLM"
+  },
+  {
+   "clue": "character relationship",
+   "error": "misspelled distinctive word",
+   "style": "one casual sentence",
+   "origin": "LLM"
+  },
+  {
+   "clue": "character relationship",
+   "error": "wrong year or country",
+   "style": "very short fragments",
+   "origin": "LLM"
+  },
+  {
+   "clue": "character relationship",
+   "error": "accurate but paraphrased",
+   "style": "Hinglish or another mix",
+   "origin": "LLM"
+  },
+  {
+   "clue": "character relationship",
+   "error": "wrong actor",
+   "style": "long personal story",
+   "origin": "LLM"
+  },
+  {
+   "clue": "character relationship",
+   "error": "details mixed up with another film",
+   "style": "Hinglish or another mix",
+   "origin": "LLM"
+  },
+  {
+   "clue": "actor or language",
+   "error": "misspelled distinctive word",
+   "style": "one casual sentence",
+   "origin": "LLM"
+  },
+  {
+   "clue": "actor or language",
+   "error": "wrong actor",
+   "style": "very short fragments",
+   "origin": "LLM"
+  },
+  {
+   "clue": "actor or language",
+   "error": "details mixed up with another film",
+   "style": "one casual sentence",
+   "origin": "LLM"
+  },
+  {
+   "clue": "misremembered dialogue",
+   "error": "misspelled distinctive word",
+   "style": "Hinglish or another mix",
+   "origin": "LLM"
+  },
+  {
+   "clue": "misremembered dialogue",
+   "error": "wrong actor",
+   "style": "very short fragments",
+   "origin": "LLM"
+  },
+  {
+   "clue": "misremembered dialogue",
+   "error": "accurate but paraphrased",
+   "style": "long personal story",
+   "origin": "LLM"
+  },
+  {
+   "clue": "misremembered dialogue",
+   "error": "wrong year or country",
+   "style": "one casual sentence",
+   "origin": "LLM"
+  }
+ ]
+}
