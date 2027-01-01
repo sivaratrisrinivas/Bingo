@@ -20,6 +20,7 @@ import uuid
 import background
 
 log = logging.getLogger(__name__)
+_warned_missing_keys = False
 
 
 def _attr(key: str, value) -> dict:
@@ -27,6 +28,8 @@ def _attr(key: str, value) -> dict:
         return {"key": key, "value": {"boolValue": value}}
     if isinstance(value, int):
         return {"key": key, "value": {"intValue": str(value)}}
+    if isinstance(value, float):
+        return {"key": key, "value": {"doubleValue": value}}
     if not isinstance(value, str):
         value = json.dumps(value, ensure_ascii=False)
     return {"key": key, "value": {"stringValue": value}}
@@ -38,6 +41,16 @@ class Tracer:
         self.secret_key = secret_key if secret_key is not None else os.environ.get("LANGFUSE_SECRET_KEY")
         self.base_url = (base_url or os.environ.get("LANGFUSE_BASE_URL") or "https://cloud.langfuse.com").rstrip("/")
         self.enabled = bool(self.public_key and self.secret_key)
+        if not self.enabled:
+            global _warned_missing_keys
+            if not _warned_missing_keys:
+                _warned_missing_keys = True
+                missing = []
+                if not self.public_key:
+                    missing.append("LANGFUSE_PUBLIC_KEY")
+                if not self.secret_key:
+                    missing.append("LANGFUSE_SECRET_KEY")
+                log.warning("Langfuse tracing disabled at startup: missing %s", ", ".join(missing))
 
     def trace(self, name: str, trace_id: str, metadata: dict, input_data=None, output_data=None) -> None:
         if not self.enabled:

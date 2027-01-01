@@ -13,12 +13,15 @@ from __future__ import annotations
 
 import gzip
 import json
+import logging
 import math
 import os
 import sys
 from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
+
+log = logging.getLogger(__name__)
 from typing import Protocol
 
 HERE = Path(__file__).resolve().parent
@@ -207,6 +210,11 @@ def hybrid_search(
             mode = "hybrid"
         except Exception as e:  # noqa: BLE001  embeddings down: fall back to keyword results
             vector_error = type(e).__name__
+            status = getattr(e, "code", None)
+            if isinstance(status, int):
+                log.warning("Embedding search failed, falling back to BM25: %s HTTP %d", vector_error, status)
+            else:
+                log.warning("Embedding search failed, falling back to BM25: %s", vector_error)
     fusion = fusion_mode(fusion)
     if mode == "hybrid":
         if fusion == FUSION_EQUAL:

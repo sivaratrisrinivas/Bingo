@@ -254,6 +254,36 @@ class PostgresStore:
     def search_exists(self, search_id: str) -> bool:
         return bool(self._query("SELECT 1 FROM bingo.searches WHERE id = %s", (search_id,)))
 
+    def search_opt_out(self, search_id: str) -> bool:
+        rows = self._query("SELECT text_logging_opt_out FROM bingo.searches WHERE id = %s", (search_id,))
+        return bool(rows and rows[0][0])
+
+    def update_search_explanation(self, search_id: str, meta: dict) -> None:
+        if not self.log_writes_allowed():
+            return
+        self._query(
+            "UPDATE bingo.searches SET "
+            "explanation = %s, explanation_source = %s, explanation_model = %s, "
+            "explanation_input_tokens = %s, explanation_output_tokens = %s, "
+            "explanation_cost_usd = %s, explanation_list_cost_usd = %s, "
+            "explanation_price_version = %s, explanation_fallback_reason = %s, "
+            "explanation_ms = %s "
+            "WHERE id = %s",
+            (
+                meta.get("explanation"),
+                meta.get("explanation_source"),
+                meta.get("explanation_model"),
+                meta.get("explanation_input_tokens"),
+                meta.get("explanation_output_tokens"),
+                meta.get("explanation_cost_usd"),
+                meta.get("explanation_list_cost_usd"),
+                meta.get("explanation_price_version"),
+                meta.get("explanation_fallback_reason"),
+                meta.get("explanation_ms"),
+                search_id,
+            ),
+        )
+
     def save_feedback(self, search_id: str, kind: str, movie_qid: str | None, picked_title: str | None) -> None:
         if not self.log_writes_allowed():
             return
@@ -357,6 +387,25 @@ class MemoryStore:
 
     def search_exists(self, search_id):
         return search_id in self.searches
+
+    def search_opt_out(self, search_id):
+        row = self.searches.get(search_id)
+        return bool(row and row.get("text_logging_opt_out"))
+
+    def update_search_explanation(self, search_id, meta):
+        if search_id in self.searches:
+            self.searches[search_id].update({
+                "explanation": meta.get("explanation"),
+                "explanation_source": meta.get("explanation_source"),
+                "explanation_model": meta.get("explanation_model"),
+                "explanation_input_tokens": meta.get("explanation_input_tokens"),
+                "explanation_output_tokens": meta.get("explanation_output_tokens"),
+                "explanation_cost_usd": meta.get("explanation_cost_usd"),
+                "explanation_list_cost_usd": meta.get("explanation_list_cost_usd"),
+                "explanation_price_version": meta.get("explanation_price_version"),
+                "explanation_fallback_reason": meta.get("explanation_fallback_reason"),
+                "explanation_ms": meta.get("explanation_ms"),
+            })
 
     def save_feedback(self, search_id, kind, movie_qid, picked_title):
         self.feedback.append(
