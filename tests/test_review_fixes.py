@@ -12,14 +12,15 @@ from privacy import hash_ip, rate_limit_ip
 from test_phase_b import HEADERS, make_store
 
 
-def search_id(store):
+def search_id(store, monkeypatch):
+    monkeypatch.setenv("IP_HASH_SALT", "test-salt")
     _, body = service.run_search(store, {"query": "bear honey", "visitor_id": "v1"}, HEADERS, lambda _t: [1.0, 0.0])
     return body["search_id"]
 
 
-def test_feedback_is_capped_per_search(tmp_path):
+def test_feedback_is_capped_per_search(tmp_path, monkeypatch):
     store = make_store(tmp_path)
-    sid = search_id(store)
+    sid = search_id(store, monkeypatch)
     for _ in range(service.FEEDBACK_PER_SEARCH):
         assert service.run_feedback(store, {"search_id": sid, "kind": "none_of_these"}, HEADERS)[0] == 200
     with pytest.raises(service.ApiError) as err:
@@ -28,15 +29,15 @@ def test_feedback_is_capped_per_search(tmp_path):
     assert len(store.feedback) == service.FEEDBACK_PER_SEARCH
 
 
-def test_feedback_is_limited_per_ip(tmp_path):
+def test_feedback_is_limited_per_ip(tmp_path, monkeypatch):
     store = make_store(tmp_path)
-    sid = search_id(store)
+    sid = search_id(store, monkeypatch)
     for i in range(service.FEEDBACK_PER_MINUTE):
         # Spread feedback across searches so the per-search cap is not the limit hit first.
         if i and i % service.FEEDBACK_PER_SEARCH == 0:
-            sid = search_id(store)
+            sid = search_id(store, monkeypatch)
         service.run_feedback(store, {"search_id": sid, "kind": "none_of_these"}, HEADERS)
-    sid = search_id(store)
+    sid = search_id(store, monkeypatch)
     with pytest.raises(service.ApiError) as err:
         service.run_feedback(store, {"search_id": sid, "kind": "none_of_these"}, HEADERS)
     assert err.value.status == 429
