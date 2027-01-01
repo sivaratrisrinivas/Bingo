@@ -1,0 +1,500 @@
+{
+ "split": "dev",
+ "recomputed_lists_equal_saved_traces": {
+  "bm25": 130,
+  "semantic": 130
+ },
+ "systems": {
+  "bm25": {
+   "n": 120,
+   "recall@5": 0.8417,
+   "hits@5": 101,
+   "recall@20": 0.9083,
+   "hits@20": 109,
+   "recall@50": 0.95,
+   "hits@50": 114,
+   "mrr@10": 0.7521,
+   "comparison_hits@5": 7,
+   "comparison_n": 13
+  },
+  "semantic": {
+   "n": 120,
+   "recall@5": 0.6083,
+   "hits@5": 73,
+   "recall@20": 0.775,
+   "hits@20": 93,
+   "recall@50": 0.8583,
+   "hits@50": 103,
+   "mrr@10": 0.4946,
+   "comparison_hits@5": 7,
+   "comparison_n": 13
+  },
+  "equal_rrf_app": {
+   "n": 120,
+   "recall@5": 0.8417,
+   "hits@5": 101,
+   "recall@20": 0.9417,
+   "hits@20": 113,
+   "recall@50": 0.9583,
+   "hits@50": 115,
+   "mrr@10": 0.7355,
+   "comparison_hits@5": 8,
+   "comparison_n": 13
+  },
+  "weighted_rrf": {
+   "n": 120,
+   "recall@5": 0.8833,
+   "hits@5": 106,
+   "recall@20": 0.9083,
+   "hits@20": 109,
+   "recall@50": 0.95,
+   "hits@50": 114,
+   "mrr@10": 0.7723,
+   "comparison_hits@5": 7,
+   "comparison_n": 13
+  },
+  "weighted_rrf_demote_named_drop": {
+   "n": 120,
+   "recall@5": 0.8833,
+   "hits@5": 106,
+   "recall@20": 0.9083,
+   "hits@20": 109,
+   "recall@50": 0.9583,
+   "hits@50": 115,
+   "mrr@10": 0.782,
+   "comparison_hits@5": 7,
+   "comparison_n": 13
+  },
+  "equal_rrf_demote_named_drop": {
+   "n": 120,
+   "recall@5": 0.8583,
+   "hits@5": 103,
+   "recall@20": 0.9417,
+   "hits@20": 113,
+   "recall@50": 0.9583,
+   "hits@50": 115,
+   "mrr@10": 0.7387,
+   "comparison_hits@5": 9,
+   "comparison_n": 13
+  },
+  "weighted_rrf_demote_named_end": {
+   "n": 120,
+   "recall@5": 0.8833,
+   "hits@5": 106,
+   "recall@20": 0.9083,
+   "hits@20": 109,
+   "recall@50": 0.9583,
+   "hits@50": 115,
+   "mrr@10": 0.782,
+   "comparison_hits@5": 7,
+   "comparison_n": 13
+  },
+  "equal_rrf_demote_named_end": {
+   "n": 120,
+   "recall@5": 0.8583,
+   "hits@5": 103,
+   "recall@20": 0.9417,
+   "hits@20": 113,
+   "recall@50": 0.9583,
+   "hits@50": 115,
+   "mrr@10": 0.7387,
+   "comparison_hits@5": 9,
+   "comparison_n": 13
+  }
+ },
+ "paired_vs_weighted_rrf": {
+  "bm25": {
+   "recall@5": {
+    "diff": -0.0417,
+    "ci95": [
+     -0.0833,
+     -0.0083
+    ],
+    "cases_improved": 0,
+    "cases_worsened": 5
+   },
+   "mrr@10": {
+    "diff": -0.0202,
+    "ci95": [
+     -0.0482,
+     0.006
+    ],
+    "cases_improved": 8,
+    "cases_worsened": 14
+   }
+  },
+  "semantic": {
+   "recall@5": {
+    "diff": -0.275,
+    "ci95": [
+     -0.3667,
+     -0.1833
+    ],
+    "cases_improved": 5,
+    "cases_worsened": 38
+   },
+   "mrr@10": {
+    "diff": -0.2777,
+    "ci95": [
+     -0.3598,
+     -0.1935
+    ],
+    "cases_improved": 10,
+    "cases_worsened": 57
+   }
+  },
+  "equal_rrf_app": {
+   "recall@5": {
+    "diff": -0.0417,
+    "ci95": [
+     -0.0917,
+     0.0083
+    ],
+    "cases_improved": 3,
+    "cases_worsened": 8
+   },
+   "mrr@10": {
+    "diff": -0.0368,
+    "ci95": [
+     -0.0716,
+     -0.0031
+    ],
+    "cases_improved": 12,
+    "cases_worsened": 22
+   }
+  },
+  "weighted_rrf_demote_named_drop": {
+   "recall@5": {
+    "diff": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "cases_improved": 0,
+    "cases_worsened": 0
+   },
+   "mrr@10": {
+    "diff": 0.0097,
+    "ci95": [
+     0.0,
+     0.025
+    ],
+    "cases_improved": 2,
+    "cases_worsened": 0
+   }
+  },
+  "equal_rrf_demote_named_drop": {
+   "recall@5": {
+    "diff": -0.025,
+    "ci95": [
+     -0.075,
+     0.025
+    ],
+    "cases_improved": 4,
+    "cases_worsened": 7
+   },
+   "mrr@10": {
+    "diff": -0.0336,
+    "ci95": [
+     -0.0686,
+     -0.0001
+    ],
+    "cases_improved": 12,
+    "cases_worsened": 21
+   }
+  },
+  "weighted_rrf_demote_named_end": {
+   "recall@5": {
+    "diff": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "cases_improved": 0,
+    "cases_worsened": 0
+   },
+   "mrr@10": {
+    "diff": 0.0097,
+    "ci95": [
+     0.0,
+     0.025
+    ],
+    "cases_improved": 2,
+    "cases_worsened": 0
+   }
+  },
+  "equal_rrf_demote_named_end": {
+   "recall@5": {
+    "diff": -0.025,
+    "ci95": [
+     -0.075,
+     0.025
+    ],
+    "cases_improved": 4,
+    "cases_worsened": 7
+   },
+   "mrr@10": {
+    "diff": -0.0336,
+    "ci95": [
+     -0.0686,
+     -0.0001
+    ],
+    "cases_improved": 12,
+    "cases_worsened": 21
+   }
+  }
+ },
+ "reference_films_detected": {
+  "m2-dev-Q1111228": [
+   "Q133654"
+  ],
+  "m2-dev-Q1130310": [
+   "Q164103"
+  ],
+  "m2-dev-Q1137236": [
+   "Q463832"
+  ],
+  "m2-dev-Q17047831": [
+   "Q13897247",
+   "Q14948552"
+  ],
+  "m2-dev-Q19899083": [
+   "Q595"
+  ],
+  "m2-dev-Q39970": [
+   "Q631103"
+  ],
+  "m2-dev-Q466514": [
+   "Q471716"
+  ],
+  "m2-dev-Q553920": [
+   "Q159870",
+   "Q244963",
+   "Q319783"
+  ],
+  "m2-dev-Q55815650": [
+   "Q1741232",
+   "Q17548046",
+   "Q277038",
+   "Q288173",
+   "Q29261993",
+   "Q302490",
+   "Q505790",
+   "Q61876370",
+   "Q61876374",
+   "Q628154"
+  ],
+  "m2-dev-Q61448040": [
+   "Q190050"
+  ],
+  "m2-dev-Q633571": [
+   "Q207130"
+  ],
+  "m2-dev-Q753517": [
+   "Q83495"
+  ]
+ },
+ "comparison_cases": [
+  {
+   "case_id": "m2-dev-Q1111228",
+   "target": "Color of Night",
+   "refs": [
+    "The Silence of the Lambs"
+   ],
+   "bm25": 40,
+   "semantic": 2,
+   "equal_rrf_app": 4,
+   "weighted_rrf": 27,
+   "weighted_rrf_demote_named_drop": 26,
+   "equal_rrf_demote_named_drop": 3,
+   "weighted_rrf_demote_named_end": 26,
+   "equal_rrf_demote_named_end": 3
+  },
+  {
+   "case_id": "m2-dev-Q1130310",
+   "target": "The Skin I Live In",
+   "refs": [
+    "A Beautiful Mind"
+   ],
+   "bm25": 45,
+   "semantic": null,
+   "equal_rrf_app": null,
+   "weighted_rrf": 47,
+   "weighted_rrf_demote_named_drop": 46,
+   "equal_rrf_demote_named_drop": null,
+   "weighted_rrf_demote_named_end": 46,
+   "equal_rrf_demote_named_end": null
+  },
+  {
+   "case_id": "m2-dev-Q1137236",
+   "target": "J. Edgar",
+   "refs": [
+    "The Insider"
+   ],
+   "bm25": 14,
+   "semantic": 9,
+   "equal_rrf_app": 2,
+   "weighted_rrf": 9,
+   "weighted_rrf_demote_named_drop": 9,
+   "equal_rrf_demote_named_drop": 2,
+   "weighted_rrf_demote_named_end": 9,
+   "equal_rrf_demote_named_end": 2
+  },
+  {
+   "case_id": "m2-dev-Q15080084",
+   "target": "Tabarana Kathe",
+   "refs": [],
+   "bm25": 1,
+   "semantic": 1,
+   "equal_rrf_app": 1,
+   "weighted_rrf": 1,
+   "weighted_rrf_demote_named_drop": 1,
+   "equal_rrf_demote_named_drop": 1,
+   "weighted_rrf_demote_named_end": 1,
+   "equal_rrf_demote_named_end": 1
+  },
+  {
+   "case_id": "m2-dev-Q17047831",
+   "target": "Rana Vikrama",
+   "refs": [
+    "Baahubali: The Beginning",
+    "Ajith"
+   ],
+   "bm25": null,
+   "semantic": null,
+   "equal_rrf_app": null,
+   "weighted_rrf": null,
+   "weighted_rrf_demote_named_drop": null,
+   "equal_rrf_demote_named_drop": null,
+   "weighted_rrf_demote_named_end": null,
+   "equal_rrf_demote_named_end": null
+  },
+  {
+   "case_id": "m2-dev-Q171711",
+   "target": "Star Trek Into Darkness",
+   "refs": [],
+   "bm25": 4,
+   "semantic": 2,
+   "equal_rrf_app": 2,
+   "weighted_rrf": 4,
+   "weighted_rrf_demote_named_drop": 4,
+   "equal_rrf_demote_named_drop": 2,
+   "weighted_rrf_demote_named_end": 4,
+   "equal_rrf_demote_named_end": 2
+  },
+  {
+   "case_id": "m2-dev-Q39970",
+   "target": "Buffy the Vampire Slayer",
+   "refs": [
+    "Mean Girls"
+   ],
+   "bm25": 1,
+   "semantic": null,
+   "equal_rrf_app": 3,
+   "weighted_rrf": 1,
+   "weighted_rrf_demote_named_drop": 1,
+   "equal_rrf_demote_named_drop": 3,
+   "weighted_rrf_demote_named_end": 1,
+   "equal_rrf_demote_named_end": 3
+  },
+  {
+   "case_id": "m2-dev-Q466514",
+   "target": "The Duchess",
+   "refs": [
+    "Barry Lyndon"
+   ],
+   "bm25": null,
+   "semantic": 2,
+   "equal_rrf_app": 8,
+   "weighted_rrf": 51,
+   "weighted_rrf_demote_named_drop": 50,
+   "equal_rrf_demote_named_drop": 7,
+   "weighted_rrf_demote_named_end": 50,
+   "equal_rrf_demote_named_end": 7
+  },
+  {
+   "case_id": "m2-dev-Q553920",
+   "target": "Red Dawn",
+   "refs": [
+    "First Blood",
+    "Rambo: First Blood Part II",
+    "Rambo"
+   ],
+   "bm25": 2,
+   "semantic": null,
+   "equal_rrf_app": 6,
+   "weighted_rrf": 3,
+   "weighted_rrf_demote_named_drop": 1,
+   "equal_rrf_demote_named_drop": 4,
+   "weighted_rrf_demote_named_end": 1,
+   "equal_rrf_demote_named_end": 4
+  },
+  {
+   "case_id": "m2-dev-Q55815650",
+   "target": "Charlie's Angels",
+   "refs": [
+    "Mission: Impossible – Rogue Nation",
+    "Mission: Impossible – Fallout",
+    "Mission: Impossible – Dead Reckoning Part One",
+    "Mission: Impossible – Ghost Protocol",
+    "Mission: Impossible III",
+    "The Mission",
+    "Mission: Impossible",
+    "Mission: Impossible 2",
+    "Mission: Impossible – The Final Reckoning",
+    "The Impossible"
+   ],
+   "bm25": 1,
+   "semantic": 16,
+   "equal_rrf_app": 1,
+   "weighted_rrf": 1,
+   "weighted_rrf_demote_named_drop": 1,
+   "equal_rrf_demote_named_drop": 1,
+   "weighted_rrf_demote_named_end": 1,
+   "equal_rrf_demote_named_end": 1
+  },
+  {
+   "case_id": "m2-dev-Q61448040",
+   "target": "Parasite",
+   "refs": [
+    "Fight Club"
+   ],
+   "bm25": 1,
+   "semantic": 2,
+   "equal_rrf_app": 1,
+   "weighted_rrf": 1,
+   "weighted_rrf_demote_named_drop": 1,
+   "equal_rrf_demote_named_drop": 1,
+   "weighted_rrf_demote_named_end": 1,
+   "equal_rrf_demote_named_end": 1
+  },
+  {
+   "case_id": "m2-dev-Q753517",
+   "target": "Limitless",
+   "refs": [
+    "The Matrix"
+   ],
+   "bm25": null,
+   "semantic": 2,
+   "equal_rrf_app": 15,
+   "weighted_rrf": 52,
+   "weighted_rrf_demote_named_drop": 51,
+   "equal_rrf_demote_named_drop": 14,
+   "weighted_rrf_demote_named_end": 51,
+   "equal_rrf_demote_named_end": 14
+  },
+  {
+   "case_id": "m2-dev-Q785087",
+   "target": "The Witches of Eastwick",
+   "refs": [],
+   "bm25": 1,
+   "semantic": 1,
+   "equal_rrf_app": 1,
+   "weighted_rrf": 1,
+   "weighted_rrf_demote_named_drop": 1,
+   "equal_rrf_demote_named_drop": 1,
+   "weighted_rrf_demote_named_end": 1,
+   "equal_rrf_demote_named_end": 1
+  }
+ ]
+}
