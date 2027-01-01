@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "eval" / "m3"))
 
-from code_checks import (  # noqa: E402
+from code_checks import (
     check_ids_in_catalog,
     check_no_duplicate_ids,
     check_reason_length,
@@ -28,14 +28,14 @@ def test_captain_approval_recorded():
 
 
 def test_explanation_traces_are_dev_only():
-    rows = [json.loads(l) for l in open(ROOT / "eval" / "m3" / "explanations" / "traces.jsonl")]
+    rows = [json.loads(l) for l in (ROOT / "eval" / "m3" / "explanations" / "traces.jsonl").read_text().splitlines()]
     assert rows and all(r["split"] == "dev" and r["case_id"].startswith("m2-dev-") for r in rows)
-    dev_ids = {json.loads(l)["case_id"] for l in open(ROOT / "eval" / "m2" / "dev.jsonl")}
+    dev_ids = {json.loads(l)["case_id"] for l in (ROOT / "eval" / "m2" / "dev.jsonl").read_text().splitlines()}
     assert {r["case_id"] for r in rows} <= dev_ids
 
 
 def test_validation_set_shape():
-    rows = [json.loads(l) for l in open(ROOT / "eval" / "m3" / "judge" / "validation_set.jsonl")]
+    rows = [json.loads(l) for l in (ROOT / "eval" / "m3" / "judge" / "validation_set.jsonl").read_text().splitlines()]
     assert len(rows) == 120
     assert len({r["trace_id"] for r in rows}) == 120
     assert all(r["case_id"].startswith("m2-dev-") for r in rows)

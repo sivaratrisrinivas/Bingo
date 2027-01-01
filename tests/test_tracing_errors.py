@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "api"))
 
-import tracing  # noqa: E402
+import tracing
 
 
 def test_http_error_logs_status_and_short_message(monkeypatch, caplog):

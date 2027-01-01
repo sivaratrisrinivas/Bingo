@@ -47,7 +47,7 @@ sys.path.insert(0, str(HERE))
 
 from common import DATA, WORK, load_jsonl
 from index import BM25Index, InMemoryVectorSearch, hybrid_search
-from lib.rrf import rrf_combine_search_results
+from lib.rrf import FUSION_EQUAL, FUSION_MODES, rrf_combine_search_results, semantic_weight
 
 EMBED_MODEL = "@cf/baai/bge-m3"
 DEPTH = 50
@@ -219,6 +219,40 @@ def git_commit() -> str:
         return "unknown"
 
 
+# The M2 baseline measured equal-weight RRF. Traces saved before fusion was labeled used it.
+BASELINE_FUSION = FUSION_EQUAL
+
+
+def fusion_semantic_weight(fusion: str) -> float:
+    return 1.0 if fusion == FUSION_EQUAL else semantic_weight()
+
+
+def hybrid_top_score(top: str, bm25_ids: list[str], vector_ids: list[str], fusion: str) -> float:
+    score = 0.0
+    if top in bm25_ids:
+        score += 1 / (61 + bm25_ids.index(top))
+    if top in vector_ids:
+        score += fusion_semantic_weight(fusion) / (61 + vector_ids.index(top))
+    return round(score, 6)
+
+
+def trace_conflict(trace_path: Path, fusion: str, runs_hybrid: bool = True) -> str | None:
+    """Return a reason if writing would replace saved hybrid traces with a different fusion."""
+    if not trace_path.exists():
+        return None
+    for t in load_jsonl(trace_path):
+        if t.get("mode") != "hybrid":
+            continue
+        old = t.get("fusion", BASELINE_FUSION)
+        old_weight = t.get("semantic_weight", 1.0 if old == FUSION_EQUAL else None)
+        if not runs_hybrid:
+            return f"{trace_path} holds saved hybrid traces, and this run would replace them without hybrid traces."
+        if old != fusion or old_weight != fusion_semantic_weight(fusion):
+            return (f"{trace_path} holds {old} hybrid traces (semantic weight {old_weight}); "
+                    f"this run uses {fusion} (semantic weight {fusion_semantic_weight(fusion)}).")
+    return None
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--split", choices=["dev", "test"], default="dev")
@@ -233,6 +267,9 @@ def main() -> int:
     ap.add_argument("--record-test-baseline", action="store_true",
                     help="record this as the one baseline run of the frozen test split")
     ap.add_argument("--out", default="")
+    ap.add_argument("--fusion", choices=list(FUSION_MODES), default=BASELINE_FUSION,
+                    help="hybrid fusion; the M2 baseline uses equal_rrf regardless of BINGO_FUSION")
+    ap.add_argument("--traces-out", default="", help="separate JSONL file for traces; default is WORK/traces_{split}.jsonl")
     args = ap.parse_args()
 
     cases_path = HERE / f"{args.split}.jsonl"
@@ -259,6 +296,18 @@ def main() -> int:
         return 1
     if args.record_test_baseline and set(modes) != {"bm25", "semantic", "hybrid"}:
         print("the recorded test baseline needs bm25, semantic and hybrid")
+        return 1
+
+    if args.record_test_baseline and args.fusion != BASELINE_FUSION:
+        print("the recorded M2 test baseline needs --fusion equal_rrf")
+        return 1
+    if args.fusion != BASELINE_FUSION and (not args.out or not args.traces_out):
+        print("A weighted run needs separate --out and --traces-out files to keep the M2 baseline intact.")
+        return 1
+    trace_path = Path(args.traces_out) if args.traces_out else WORK / f"traces_{args.split}.jsonl"
+    conflict = trace_conflict(trace_path, args.fusion, runs_hybrid="hybrid" in modes)
+    if conflict:
+        print(conflict + " Write this run to a separate --traces-out file.")
         return 1
 
     t0 = time.time()
@@ -339,6 +388,7 @@ def main() -> int:
     results = {"split": args.split, "cases_file": str(cases_path.relative_to(ROOT)),
                "cases_sha256": sha256(cases_path), "index": args.index, "index_load_seconds": round(load_s, 2),
                "index_sha256": sha256(Path(args.index)), "depth": DEPTH, "rrf_k": 60,
+               "fusion": args.fusion, "semantic_weight": fusion_semantic_weight(args.fusion),
                "vector_source": args.vector_source, "embedding_model": EMBED_MODEL,
                "code_commit": git_commit(), "finished_at_utc": started, "modes": {}, "notes": notes}
     traces = []
@@ -365,21 +415,18 @@ def main() -> int:
                 ranked_rows = vr
             else:
                 h = hybrid_search(c["query"], bm25, StaticVectors(vr), lambda _q, cid=cid: qvecs[next(
-                    x["query"] for x in cases if x["case_id"] == cid)], limit=2 * DEPTH, candidates=DEPTH)
+                    x["query"] for x in cases if x["case_id"] == cid)], limit=2 * DEPTH, candidates=DEPTH,
+                                  fusion=args.fusion)
                 if h["mode"] != "hybrid":
                     raise RuntimeError(f"hybrid search fell back to BM25 for {cid}")
+                if h.get("fusion") != args.fusion:
+                    raise RuntimeError(f"hybrid search used fusion {h.get('fusion')} for {cid}, expected {args.fusion}")
                 ranked_rows = h["results"]
             ranked = [r["id"] for r in ranked_rows]
             top_score = round(score_of(ranked_rows[0]), 6) if ranked_rows else None
             if mode == "hybrid" and ranked_rows:
                 # The app rounds displayed scores to 3 decimals; use the exact RRF score here.
-                top = ranked[0]
-                top_score = 0.0
-                if top in bm25_ids:
-                    top_score += 1 / (61 + bm25_ids.index(top))
-                if top in vector_ids:
-                    top_score += 1 / (61 + vector_ids.index(top))
-                top_score = round(top_score, 6)
+                top_score = hybrid_top_score(ranked[0], bm25_ids, vector_ids, args.fusion)
             relevant = set(c["relevant_ids"])
             row = {"case_id": cid, "answerable": c["answerable"], **{k: c.get(k) for k in SLICES}}
             if c["answerable"]:
@@ -389,7 +436,9 @@ def main() -> int:
                            "relevant_ids": c["relevant_ids"], "ranked_ids": ranked[:DEPTH],
                            "bm25_ids": bm25_ids, "vector_ids": vector_ids,
                            "top_score": top_score,
-                           "rank_of_first_relevant": rank_of_first(ranked[:DEPTH], relevant) if relevant else None})
+                           "rank_of_first_relevant": rank_of_first(ranked[:DEPTH], relevant) if relevant else None,
+                           **({"fusion": args.fusion, "semantic_weight": fusion_semantic_weight(args.fusion)}
+                              if mode == "hybrid" else {})})
         results["modes"][mode] = {"status": "run", "seconds": round(time.time() - t1, 2),
                                   "overall": aggregate(rows), "slices": slices(rows),
                                   "unsupported_cases_run": sum(1 for r in rows if not r["answerable"])}
@@ -421,9 +470,15 @@ def main() -> int:
     else:
         results["run_purpose"] = "dev evaluation"
 
+    # Hybrid may not have run if vector search failed.
+    conflict = trace_conflict(trace_path, args.fusion,
+                              runs_hybrid=any(t["mode"] == "hybrid" for t in traces))
+    if conflict:
+        print(conflict + " Write this run to a separate --traces-out file.")
+        return 1
     out.parent.mkdir(parents=True, exist_ok=True)
+    trace_path.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(results, indent=1, ensure_ascii=False) + "\n")
-    trace_path = WORK / f"traces_{args.split}.jsonl"
     with open(trace_path, "w", encoding="utf-8") as f:
         f.writelines(json.dumps(t, ensure_ascii=False) + "\n" for t in traces)
 

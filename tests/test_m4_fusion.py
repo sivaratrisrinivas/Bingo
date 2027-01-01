@@ -7,9 +7,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "api"))
 sys.path.insert(0, str(ROOT / "cli"))
 
-from index import BM25Index, InMemoryVectorSearch, hybrid_search  # noqa: E402
-from lib.rrf import fusion_mode, weighted_rrf_combine_search_results  # noqa: E402
-import service  # noqa: E402
+import service
+from index import BM25Index, InMemoryVectorSearch, hybrid_search
+from lib.rrf import fusion_mode, weighted_rrf_combine_search_results
 
 MOVIES = [
     {"id": i, "title": t, "description": d}
@@ -40,7 +40,7 @@ def test_weighted_rrf_scores_and_unrounded_order():
     by = {r["id"]: r for r in out}
     assert by["a"]["score"] == pytest.approx(1 / 61 + 0.1 / 63, abs=1e-6)
     assert by["d"]["score"] == pytest.approx(0.1 / 62, abs=1e-6)
-    assert [r["id"] for r in out][0] == "a"
+    assert out[0]["id"] == "a"
     # semantic weight 0 keeps BM25 order
     zero = weighted_rrf_combine_search_results(b, s, 60, semantic_weight=0.0)
     assert [r["id"] for r in zero][:3] == ["a", "b", "c"]
