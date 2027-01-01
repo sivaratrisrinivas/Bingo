@@ -130,7 +130,7 @@ def main() -> int:
     for i in range(0, len(todo), args.batch):
         batch = todo[i : i + args.batch]
         prompt = build_prompt(batch, films, reasons)
-        text = llm.call(f"generate_r{args.round}", SYSTEM, prompt, max_tokens=350 * len(batch) + 300, temperature=0.9, prefer=args.prefer)
+        text = llm.call(f"generate_r{args.round}", SYSTEM, prompt, max_tokens=700 * len(batch) + 600, temperature=0.9, prefer=args.prefer)
         arr = parse_json(text)
         got = {}
         if isinstance(arr, list):

@@ -1,0 +1,54 @@
+Q115931717 dev | Wake Up Dead Man | Daniel Craig detective priest murder mystery 2025 | title leak: mystery
+Q171711 dev | Star Trek Into Darkness | star wars jaisa film jisme Benedict Cumberbatch as captain aur khan | title leak: star
+Q17501972 dev | Godzilla: King of the Monsters | oxygen destroyer scene, Sam Rockwell, king ghidorah | title leak: king
+Q18154994 dev | Pride and Prejudice and Zombies | you are a zombie, Mr. Darcy, ball attack | title leak: zombie~zombies
+Q220515 dev | The Pursuit of Happyness | I gotta make it, 'hapyness' misspelled, will smith | title leak: hapyness~happyness; meta text about the task: 'misspell'
+Q39970 dev | Buffy the Vampire Slayer | I remember watching a movie that was like The Breakfast Club but with a supernatural twist, where a cheerleader discovers she’s a vampire hunter in a small town | title leak: vampire
+Q45394 dev | The Cabin in the Woods | college kids in cabin get attacked by weird monster family in basement | title leak: cabin
+Q465979 dev | Shadow of a Doubt | Uncle ka dialogue 'fat wheezing animals' aur ring 'emerald' misspelled | meta text about the task: 'misspell'
+Q466514 dev | The Duchess | like The Favourite but 2005 UK drama about a duchess | title leak: duchess
+Q47492499 dev | Detective Pikachu | Pikachu hat deerstalker gas purple Tom Holland | title leak: pikachu
+Q553920 dev | Red Dawn | like original Red Dawn but 2015 UK invasion movie | title leak: dawn, red
+Q55815650 dev | Charlie's Angels | I was at a movie theater last summer and it was a new action comedy about three women who work for a detective agency called Townsend, one of them is a former engineer who finds a dangerous energy device called Calisto, they chase a villain in Rio, then go to Hamburg, and it felt like a modern take on the 2000 Angels movie but with high tech gadgets and a detective twist. | title leak: angels, new
+Q64027971 dev | Escape Room: Tournament of Champions | I heard someone say ‘I’m not going to die in this escape game’ but I think it was a 2020 Indian horror about a train where a group of friends have to solve deadly puzzles. | title leak: escape
+Q649165 dev | Being John Malkovich | door brain puppeteer Malkovich like Matrix | title leak: malkovich
+Q785087 dev | The Witches of Eastwick | I watched this 1987 movie about three women who live in Eastwick and discover they're witches, then a mysterious man named Daryl comes to town and starts courting them, and I remember it being similar to The Craft but much older, with a creepy mansion called Lenox, and the women end up doing magic tricks and causing trouble. | title leak: eastwick, witches
+Q830295 dev | The Best Exotic Marigold Hotel | old brits retiree hotel india sonny manager 2011 movie | title leak: hotel
+Q99900595 dev | Bullet Train | Brad Pitt assassin train Japan 2022 action film | title leak: train
+Q15080084 dev | Tabarana Kathe | Katha ke jaise, lekin watchman ki pension khone wali kahani, Prakash Raj lead | title leak: katha~kathe
+Q15971498 dev | Ulidavaru Kandanthe | Killer ka dialogue 'Thanu' hai, film ka naam misspelled 'kandante' | title leak: kandante, kandante~kandanthe; meta text about the task: 'misspell'
+Q2151097 dev | A Wednesday! | Movie where a guy calls cops, says he planted bombs in Mumbai unless four terrorists are freed, but then kills them, like a mix of 7th Day and A Wednesday | title leak: wednesday
+Q28127559 dev | Raajakumara | Nandini said 'I am king' Raajakumar | title leak: raajakumar~raajakumara
+Q107167 test | Sleepless in Seattle | Tom Cruise architect Seattle radio show love story film 1993 | title leak: seattle
+Q1439574 test | Johnny Belinda | deaf mute girl doctor romance baby Johnny town gossip helicopter crash | title leak: johnny
+Q14847067 test | Into the Woods | I was in a theater last year, watching a story about a baker and his wife trying to lift a curse by gathering weird items. The baker’s partner was a guy who looked a lot like Tom Hanks, though the film wasn’t about Hollywood. I remembered the witch’s red cape and the cow that was white as milk, and how the baker’s wife had to find a golden slipper. It was a musical fantasy, and I loved the way the actors sang while collecting the objects. The ending felt like a fairy‑tale resolution, with everyone getting what they wanted, and I left the theater feeling oddly hopeful about broken curses. | copied plot wording: 5 words in a row from the film text
+Q1545826 test | Ace in the Hole | I watched this long time ago at a family movie night in 2003. It’s about a reporter who gets fired and then stokes a rumor that a man is trapped in a cave in New Mexico. The reporter’s old boss is a cynical editor, and the whole town turns into a circus as people line up to see the trapped man. I remember the reporter drinking in a bar, the sheriff’s hand on the camera, and the crowd chanting “fire! fire!” as the story unfolds. | copied plot wording: 5 words in a row from the film text
+Q18429 test | Fellini's Casanova | Casanova ki love story with Henriette, 70s Italian film | title leak: casanova
+Q21433535 test | The Girl on the Train | train ride, missing girl, police chase, 2016 thriller | title leak: girl, train
+Q217220 test | Patton | George C. Scott war film Pattn | title leak: pattn~patton
+Q23685878 test | Shazam! | like Spider-Man but kid says magic word, Tom Holland vibes, Hindi mix | meta text about the task: 'Hindi mix'
+Q239756 test | Wild Strawberries | Bhai, ek old doctor ka car trip, sapno mein strawberries pick karte hue, Swedish film, straberries | title leak: straberries~strawberries, strawberries
+Q370252 test | My Darling Clementine | I remember a line that goes something like "I don't know how to shoot a woman and a man at the same time" from a western where a sheriff is trying to stop a drunken Indian from shooting people. I saw it on TV as a kid, it was about Wyatt and a woman named Clementine, and Doc Holliday was a dentist. | title leak: clementine
+Q460379 test | Bad Boys | Miami cops chasing heroin stash for 72 hours in 1995, like Bad Boys but older | title leak: bad, boys
+Q464111 test | The Boys from Brazil | I watched a thriller last year about a Nazi hunter who discovers clones of Hitler being raised in Brazil. The plot is about a man trying to stop a new Nazi regime. The lead actor looked like James Stewart and the film was tense, with espionage and identity questions. I remember the clones were adopted by families that look exactly like Hitler’s parents. | title leak: brazil
+Q467290 test | An American Werewolf in London | David Naughton backpackers attacked by werewolf in UK 1990s movie, like An American in Paris but horror, Hinglish mix | title leak: american, werewolf
+Q504697 test | WarGames | Like WarGames but with Tom Cruise as a teen hacker messing with a nuclear computer, 1983 style cyberpunk vibe, Hinglish mix | title leak: wargames
+Q509799 test | The Boondock Saints | Like The Lord of the Rings but set in Boston with twin brothers fighting Russian mob, released 1995 in Canada. | title leak: boston
+Q523249 test | Nanny McPhee | 2006 UK movie with stormy Victorian house where a nanny uses magic to make kids' faces disappear | title leak: nanny
+Q61450772 test | The SpongeBob Movie: Sponge on the Run | I remember a 2020 animated film where SpongeBob travels to Atlantic City to rescue Gary. He meets a robot named Otto, voiced by Keanu Reeves, and a tumbleweed spirit named Sage. They fight ghosts, go through a haunted tavern, and end up in a palace. I watched it with my cousin on Christmas and we laughed nonstop. | title leak: spongebob; copied plot wording: 5 words in a row from the film text
+Q638085 test | The Bells of St. Mary's | Father and sistrer rivalry at church school, misspelled sister | meta text about the task: 'misspell'
+Q695209 test | The Mist | I saw this 2007 horror movie with Thomas Jane and Marcia Gay Harden. A thick mist rolls into a small Maine town and people get trapped in a supermarket. The mist looks like living creatures and they try to survive. The ending is shocking and I still feel uneasy when I think about it. I watched it with my brother on a rainy night. | title leak: mist
+Q833299 test | My Girl | I saw this movie at my cousin’s house in 2010, it was like The Princess Bride but set in a funeral home. The girl named Vada, who is scared of dying, has a crush on a teacher and meets a boy who thinks he’s allergic to everything. It’s all about weird growing up in the 70s, with mood rings, bees and a summer of 1972. | title leak: girl
+Q84362533 test | Elvis | Tom Hanks played Elvis in a 2022 musical biopic about the king of rock and roll | title leak: elvis
+Q846679 test | The Karate Kid | Daniel aur Mr. Miyagi karate, Johnny Lawrence bully, Italian‑American kid from Newark | title leak: karate, kid
+Q908690 test | Halloween II | hospital doctor says she’s sister of Michael Angel misspelled | meta text about the task: 'misspell'
+Q912082 test | Paranormal Activity 2 | Molly Ephraim in a haunted house film with Latin word 'meus' spelled wrong | meta text about the task: 'spelled'
+Q127118132 test | Coolie | Rajinikanth coolie union leader hunts gold smuggler with electric chair | title leak: coolie
+Q12993457 test | Kick | Give me a kick / I want a kick | title leak: kick
+Q13637926 test | Indra | Chiranjeevi Telugu film about clan war, I think it's called Indraa | title leak: indraa~indra
+Q27957824 test | Ventilator | I watched a Marathi film in 2018 in Mumbai about a family gathering for Ganesh festival where the elder patriarch goes into a coma and is put on a ventilator, and the whole village comes together to pray while the nephew, a film director, visits the hospital, all with comedic and touching moments. | title leak: ventilator; copied plot wording: 7 words in a row from the film text
+Q2829497 test | Alaipayuthey | Tamil romcom with Madhavan and Shalini, love story on Chennai trains, song 'Pallave' but I think title is 'Alai Payuthey' | meta text about the task: 'title is'
+Q283490 test | Enthiran | robot scientist builds android, girlfriend leaves, android saves baby | title leak: robot
+Q28753302 test | Tiger Zinda Hai | Zoya, tumne bhi toh hero ka role samjha, ab kaun karega rescue? Tiger aur Zoya Iraq me nurses bachane ja rahe hain | title leak: tiger
+Q467111 test | The Japanese Wife | English-Bengali film with Rahul Bose and Japanese actress about pen pals, not the Telugu version | title leak: japanese
+53 of 240 rejected by code checks
