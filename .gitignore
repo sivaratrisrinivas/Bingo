@@ -6,3 +6,8 @@ cache/
 .env
 RULES.md
 __pycache__/
+
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo

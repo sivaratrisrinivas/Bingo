@@ -1,0 +1,46 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "frontend": {
+      "root": ".",
+      "framework": "nextjs"
+    },
+    "backend": {
+      "root": ".",
+      "framework": "python",
+      "entrypoint": "api/wsgi.py",
+      "functions": {
+        "api/wsgi.py": {
+          "maxDuration": 15,
+          "excludeFiles": "{node_modules/**,.next/**,tests/**,eval/**,ingest/**,docs/**,data/**,web/**,supabase/**,scripts/**}",
+          "regions": [
+            "bom1"
+          ]
+        }
+      }
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/search",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
+      "source": "/api/feedback",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "frontend"
+      }
+    }
+  ],
+  "regions": [
+    "bom1"
+  ]
+}

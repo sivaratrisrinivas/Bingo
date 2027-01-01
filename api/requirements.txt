@@ -1,0 +1,3 @@
+# Dependencies for the Python search function on Vercel. No torch and no local models.
+nltk==3.9.1
+psycopg[binary]==3.3.11

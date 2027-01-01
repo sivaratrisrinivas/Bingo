@@ -73,6 +73,10 @@ flowchart LR
 
 ---
 
+## Web app explanations
+
+AI explanations will arrive in a later milestone. They will use Groq first, and if Groq is unavailable, Bingo will show plain search results without an error. There will be no paid fallback by default.
+
 ## Why Two Approaches?
 
 **Traditional keyword search** only finds exact word matches. **BM25** is smarter—it considers how often words appear, how rare they are, and adjusts for document length. **Semantic search** goes further by understanding meaning and context, finding movies that are similar in concept even if they don't share keywords.
