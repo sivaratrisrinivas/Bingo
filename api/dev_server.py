@@ -9,10 +9,16 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import _handler
+import explain
 import feedback
 import search
 
-ROUTES = {"/api/search": search.handler, "/api/feedback": feedback.handler}
+ROUTES = {
+    "/api/search": search.handler,
+    "/api/explain": _handler.make_handler(explain.run_explain),
+    "/api/feedback": feedback.handler,
+}
 
 
 class Router(search.handler):

@@ -1,0 +1,15 @@
+{
+  "split": "dev",
+  "cases_path": "eval/m2/dev.jsonl",
+  "total_cases": 130,
+  "answerable_cases": 120,
+  "embedding_model": "@cf/baai/bge-m3",
+  "fusion": "weighted_rrf",
+  "semantic_weight": 0.1,
+  "k": 60,
+  "max_drop": 0.03,
+  "metrics": {
+    "recall@5": 0.8833,
+    "mrr@10": 0.7723
+  }
+}

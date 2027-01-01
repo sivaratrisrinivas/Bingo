@@ -102,3 +102,34 @@ footer {
   h1 { font-size: 1.8rem; }
   button.primary { width: 100%; }
 }
+
+.explanation {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.share-box {
+  margin-top: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.share-preview {
+  margin: 0;
+  font-size: 0.96rem;
+}
+
+.share-toggle {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 0.92rem;
+}

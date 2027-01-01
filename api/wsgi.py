@@ -17,6 +17,7 @@ if str(HERE) not in sys.path:
 
 import background
 from _handler import MAX_BODY, get_store, get_tracer
+from explain import run_explain
 from privacy import redact
 from service import ApiError, run_feedback, run_search
 
@@ -92,6 +93,7 @@ def app(environ, start_response):
     method = (environ.get("REQUEST_METHOD") or "GET").upper()
     routes = {
         "/api/search": "search",
+        "/api/explain": "explain",
         "/api/feedback": "feedback",
     }
     route = routes.get(path)
@@ -105,6 +107,8 @@ def app(environ, start_response):
             headers = Headers(environ)
             if route == "search":
                 status, payload = run_search(get_store(), body, headers, tracer=get_tracer())
+            elif route == "explain":
+                status, payload = run_explain(get_store(), body, headers, tracer=get_tracer())
             else:
                 status, payload = run_feedback(get_store(), body, headers)
         except ApiError as e:

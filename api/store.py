@@ -4,13 +4,17 @@ from __future__ import annotations
 
 import gzip
 import json
+import logging
 import os
 import threading
 import time
 import uuid
 from datetime import UTC, datetime, timedelta
 
+log = logging.getLogger(__name__)
+
 BM25_ARTIFACT = "bm25_index.json.gz"
+EXPLANATION_CLAIM_SECONDS = 30
 MAX_IDLE_SECONDS = 60
 DB_SIZE_CHECK_SECONDS = 60
 DEFAULT_DB_WRITE_LIMIT_BYTES = 400 * 1024 * 1024
@@ -206,6 +210,13 @@ class PostgresStore:
             for q, title, year, languages, directors, cast, intro, url in rows
         }
 
+    def movie_chunks(self, qid: str) -> list[dict]:
+        rows = self._query(
+            "SELECT chunk_index, text FROM bingo.movie_chunks WHERE qid = %s ORDER BY chunk_index",
+            (qid,),
+        )
+        return [{"chunk_index": idx, "text": text} for idx, text in rows]
+
     def bump(self, scope: str, subject: str, window_start: datetime, by: int = 1) -> int:
         rows = self._query("SELECT bingo.bump_counter(%s, %s, %s, %s)", (scope, subject, window_start, by))
         return int(rows[0][0])
@@ -253,6 +264,95 @@ class PostgresStore:
 
     def search_exists(self, search_id: str) -> bool:
         return bool(self._query("SELECT 1 FROM bingo.searches WHERE id = %s", (search_id,)))
+
+    def get_search_for_explain(self, search_id: str) -> dict | None:
+        rows = self._query(
+            "SELECT query_text, text_logging_opt_out, result_ids, visitor_id, explanation, explanation_source, "
+            "explanation_fallback_reason, "
+            "(explanation_source = 'pending' AND (explanation_claimed_at IS NULL OR "
+            "explanation_claimed_at <= clock_timestamp() - make_interval(secs => %s))) "
+            "FROM bingo.searches WHERE id = %s",
+            (EXPLANATION_CLAIM_SECONDS, search_id),
+        )
+        if not rows:
+            return None
+        q, opt, ids, visitor, text, source, reason, stale = rows[0]
+        return {
+            "query_text": q,
+            "text_logging_opt_out": bool(opt),
+            "result_ids": list(ids or []),
+            "visitor_id": visitor,
+            "explanation": text,
+            "explanation_source": source,
+            "explanation_fallback_reason": reason,
+            "explanation_claim_stale": bool(stale),
+        }
+
+    def claim_search_explanation(self, search_id: str) -> datetime | None:
+        """Reserve the explanation slot. A pending claim older than 30 seconds can be reclaimed.
+
+        Returns the claim time, which later writes use to make sure they belong to this claim.
+        """
+        rows = self._query(
+            "UPDATE bingo.searches SET explanation_source = 'pending', explanation_claimed_at = clock_timestamp() "
+            "WHERE id = %s AND (explanation_source IS NULL OR (explanation_source = 'pending' AND "
+            "(explanation_claimed_at IS NULL OR explanation_claimed_at <= clock_timestamp() - make_interval(secs => %s)))) "
+            "RETURNING explanation_claimed_at",
+            (search_id, EXPLANATION_CLAIM_SECONDS),
+        )
+        return rows[0][0] if rows else None
+
+    def update_search_explanation(self, search_id: str, meta: dict, claimed_at: datetime | None = None) -> None:
+        condition = "id = %s AND (explanation_source IS NULL OR explanation_source = 'pending')"
+        match: tuple = (search_id,)
+        if claimed_at is not None:
+            condition = "id = %s AND explanation_source = 'pending' AND explanation_claimed_at = %s"
+            match = (search_id, claimed_at)
+        reason = "write_guard"
+        try:
+            if self.log_writes_allowed():
+                self._query(
+                    "UPDATE bingo.searches SET "
+                    "explanation = %s, explanation_source = %s, explanation_model = %s, "
+                    "explanation_input_tokens = %s, explanation_output_tokens = %s, "
+                    "explanation_cost_usd = %s, explanation_list_cost_usd = %s, "
+                    "explanation_price_version = %s, explanation_fallback_reason = %s, "
+                    "explanation_ms = %s, explanation_claimed_at = NULL "
+                    "WHERE " + condition,
+                    (
+                        meta.get("explanation"),
+                        meta.get("explanation_source"),
+                        meta.get("explanation_model"),
+                        meta.get("explanation_input_tokens"),
+                        meta.get("explanation_output_tokens"),
+                        meta.get("explanation_cost_usd"),
+                        meta.get("explanation_list_cost_usd"),
+                        meta.get("explanation_price_version"),
+                        meta.get("explanation_fallback_reason"),
+                        meta.get("explanation_ms"),
+                        *match,
+                    ),
+                )
+                return
+        except Exception as e:  # noqa: BLE001
+            log.warning("Explanation log write failed: %s", type(e).__name__)
+            reason = "log_write_failed"
+
+        # Do not store the generated text, but finish this pending claim so it is not stuck.
+        # If this also fails, the claim can be reclaimed after EXPLANATION_CLAIM_SECONDS.
+        cleanup = "id = %s AND explanation_source = 'pending'"
+        cleanup_match: tuple = (search_id,)
+        if claimed_at is not None:
+            cleanup += " AND explanation_claimed_at = %s"
+            cleanup_match = (search_id, claimed_at)
+        try:
+            self._query(
+                "UPDATE bingo.searches SET explanation = NULL, explanation_source = 'retrieval', "
+                "explanation_fallback_reason = %s, explanation_claimed_at = NULL WHERE " + cleanup,
+                (reason, *cleanup_match),
+            )
+        except Exception as e:  # noqa: BLE001
+            log.warning("Explanation claim cleanup failed: %s", type(e).__name__)
 
     def save_feedback(self, search_id: str, kind: str, movie_qid: str | None, picked_title: str | None) -> None:
         if not self.log_writes_allowed():
@@ -327,6 +427,9 @@ class MemoryStore:
     def movies(self, qids):
         return {q: self.movie_rows[q] for q in qids if q in self.movie_rows}
 
+    def movie_chunks(self, qid):
+        return list(getattr(self, "chunk_rows", {}).get(qid, []))
+
     def bump(self, scope, subject, window_start, by=1):
         key = (scope, subject, window_start)
         self.counters[key] = self.counters.get(key, 0) + by
@@ -357,6 +460,56 @@ class MemoryStore:
 
     def search_exists(self, search_id):
         return search_id in self.searches
+
+    def get_search_for_explain(self, search_id):
+        row = self.searches.get(search_id)
+        if row is None:
+            return None
+        claimed = row.get("explanation_claimed_at")
+        return {
+            "query_text": row.get("query_text"),
+            "text_logging_opt_out": bool(row.get("text_logging_opt_out")),
+            "result_ids": list(row.get("result_ids") or []),
+            "visitor_id": row.get("visitor_id"),
+            "explanation": row.get("explanation"),
+            "explanation_source": row.get("explanation_source"),
+            "explanation_fallback_reason": row.get("explanation_fallback_reason"),
+            "explanation_claim_stale": row.get("explanation_source") == "pending"
+            and (claimed is None or time.time() - claimed >= EXPLANATION_CLAIM_SECONDS),
+        }
+
+    def claim_search_explanation(self, search_id):
+        row = self.searches.get(search_id)
+        current = self.get_search_for_explain(search_id)
+        if row is None or current is None:
+            return None
+        if row.get("explanation_source") is not None and not current["explanation_claim_stale"]:
+            return None
+        row["explanation_source"] = "pending"
+        row["explanation_claimed_at"] = time.time()
+        return row["explanation_claimed_at"]
+
+    def update_search_explanation(self, search_id, meta, claimed_at=None):
+        row = self.searches.get(search_id)
+        if row is None or row.get("explanation_source") not in (None, "pending"):
+            return
+        if claimed_at is not None and (
+            row.get("explanation_source") != "pending" or row.get("explanation_claimed_at") != claimed_at
+        ):
+            return
+        row.update({
+            "explanation": meta.get("explanation"),
+            "explanation_source": meta.get("explanation_source"),
+            "explanation_model": meta.get("explanation_model"),
+            "explanation_input_tokens": meta.get("explanation_input_tokens"),
+            "explanation_output_tokens": meta.get("explanation_output_tokens"),
+            "explanation_cost_usd": meta.get("explanation_cost_usd"),
+            "explanation_list_cost_usd": meta.get("explanation_list_cost_usd"),
+            "explanation_price_version": meta.get("explanation_price_version"),
+            "explanation_fallback_reason": meta.get("explanation_fallback_reason"),
+            "explanation_ms": meta.get("explanation_ms"),
+            "explanation_claimed_at": None,
+        })
 
     def save_feedback(self, search_id, kind, movie_qid, picked_title):
         self.feedback.append(

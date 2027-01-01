@@ -28,6 +28,12 @@
       }
     },
     {
+      "source": "/api/explain",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
       "source": "/api/feedback",
       "destination": {
         "service": "backend"

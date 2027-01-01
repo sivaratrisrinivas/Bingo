@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
     if (!pythonOrigin) return [];
     return [
       { source: "/api/search", destination: `${pythonOrigin}/api/search` },
+      { source: "/api/explain", destination: `${pythonOrigin}/api/explain` },
       { source: "/api/feedback", destination: `${pythonOrigin}/api/feedback` },
     ];
   },

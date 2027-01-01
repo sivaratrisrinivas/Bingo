@@ -13,14 +13,14 @@ class ReadOnlyStore(PostgresStore):
     """PostgresStore whose every query runs in a read-only transaction."""
 
     def _acquire(self):
-        conn = super()._acquire()
+        conn, reused = super()._acquire()
         conn.read_only = True
-        return conn
+        return conn, reused
 
     def _query(self, sql: str, params=(), binary: bool = False) -> list[tuple]:
         if not sql.lstrip().upper().startswith("SELECT "):
             raise RuntimeError("evaluation database access is read-only")
-        conn = self._acquire()
+        conn, _reused = self._acquire()
         discard = False
         try:
             with conn.transaction():
@@ -37,7 +37,9 @@ class ReadOnlyStore(PostgresStore):
     def close(self) -> None:
         with self._lock:
             while self._idle:
-                self._idle.pop().close()
+                item = self._idle.pop()
+                conn = item[0] if isinstance(item, tuple) else item
+                conn.close()
 
 
 def get_dsn(path: str = "") -> str:
