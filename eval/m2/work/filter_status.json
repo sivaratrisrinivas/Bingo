@@ -287,14 +287,11 @@
   "reasons": []
  },
  "Q39970": {
-  "round": 3,
-  "query": "I saw this at a sleepover around 2004, like Clueless but with fangs. A valley girl cheerleader at a Los Angeles high school shops at the mall, then an older man called Merrick says she's a chosen fighter destined to hunt the undead. He trains her, and her jock boyfriend Jeffrey is mixed up with a vampire teammate. Merrick dies in her arms at the end.",
-  "realism": null,
-  "accepted": false,
-  "reasons": [
-   "title leak: vampire",
-   "copied plot wording: 5 words in a row from the film text"
-  ]
+  "round": 4,
+  "query": "Caught this on cable at my aunt's house in Mumbai back in the late nineties. Kinda like Mean Girls but the mall girl gets pulled into fate by a grumpy older guy who says she's a chosen fighter against the undead. Her jock boyfriend gets tangled up with a pale teammate, and the mentor dying in her arms at the end got me.",
+  "realism": 4,
+  "accepted": true,
+  "reasons": []
  },
  "Q45394": {
   "round": 3,
@@ -332,13 +329,11 @@
   "reasons": []
  },
  "Q55815650": {
-  "round": 3,
-  "query": "I watched this at a multiplex in Pune last spring with my cousin. It's a 2019 action comedy directed by Elizabeth Banks with Kristen Stewart and Naomi Scott as three women who work for the Townsend detective agency. One of them is a former engineer who helped build a dangerous energy gadget called Calisto. They chase a villain through Rio, then have a final fight in Hamburg and Istanbul.",
-  "realism": 3,
-  "accepted": false,
-  "reasons": [
-   "realism 3: Personal framing is fine, but the body reads like a synopsis with cast, director and itinerary details a searcher would not typically list."
-  ]
+  "round": 5,
+  "query": "Watched this on a long flight to Delhi last year, kinda like Mission Impossible but way goofier and with more glitter. Three women on a private eye team, Kristen Stewart in the lead, one of them a former tech whiz mixed up with a dangerous energy gadget that could kill people. Noah Centineo shows up as a love interest. Remember chase scenes in Rio and Istanbul. Need the 2019 one, not the older ones.",
+  "realism": 4,
+  "accepted": true,
+  "reasons": []
  },
  "Q61448040": {
   "round": 1,
@@ -908,13 +903,11 @@
   "reasons": []
  },
  "Q14847067": {
-  "round": 3,
-  "query": "I saw this at a friend's place in Pune around 2016 on a lazy weekend. It's a musical about a baker and his wife who are childless and have to collect a cow, a red cape, yellow hair and a golden shoe for some witch's potion. I think the baker was played by Hugh Jackman, and the witch was hilarious, and Meryl Streep was in it too. Lots of singing and fairy tale characters mashed together. Can't remember the name.",
-  "realism": null,
-  "accepted": false,
-  "reasons": [
-   "copied plot wording: 5 words in a row from the film text"
-  ]
+  "round": 4,
+  "query": "Dekhi thi ek Sunday ko Pune mein apne cousin ke ghar, around 2015. Musical tha, ek baker aur uski wife jo bachche ke liye tarse the, aur ek chudail ne unhe kuch cheezein laane ko kaha. Mujhe yaad hai Hugh Jackman baker bane the, aur Meryl Streep witch thi jo gaane bhi gaati thi. Fairy tale characters ek saath mix ho gaye the, beanstalk wala ladka, red hood wali ladki, sab. Naam bhool gaya, koi bata sakta hai?",
+  "realism": 4,
+  "accepted": true,
+  "reasons": []
  },
  "Q1508611": {
   "round": 1,
@@ -987,13 +980,11 @@
   "reasons": []
  },
  "Q21433535": {
-  "round": 3,
-  "query": "commuter window spying on couple, Gone Girl style missing wife",
-  "realism": null,
-  "accepted": false,
-  "reasons": [
-   "title leak: girl"
-  ]
+  "round": 4,
+  "query": "drunk commuter spies neighbors missing wife Sharp Objects twist",
+  "realism": 4,
+  "accepted": true,
+  "reasons": []
  },
  "Q217220": {
   "round": 3,
@@ -1066,13 +1057,11 @@
   "reasons": []
  },
  "Q467290": {
-  "round": 3,
-  "query": "yaar ek movie dekhi thi 1990s mein jisme do American backpackers England ke moors mein jaate hain aur ek pub mein hostile log milte hain, phir ek jaanwar attack karta hai aur ek dost mar jata hai, David Naughton lead tha aur Jenny Agutter nurse thi. Ending mein ek dost ka bhoot aata hai aur full moon ka darr rehta hai. Ye kya movie thi?",
-  "realism": null,
-  "accepted": false,
-  "reasons": [
-   "title leak: american"
-  ]
+  "round": 4,
+  "query": "yaar woh 1987 wali British movie jisme Jenny Agutter nurse thi aur do backpackers pub ke baad moors mein phans jaate hain, ek ladka janwar ban jata hai, dost ka bhoot bhi aata hai, kaunsi film thi",
+  "realism": 4,
+  "accepted": true,
+  "reasons": []
  },
  "Q488169": {
   "round": 3,
@@ -1278,13 +1267,11 @@
   "reasons": []
  },
  "Q1134648": {
-  "round": 3,
-  "query": "ram charan sydney graffiti jaanu cant promise forever telugu romance",
-  "realism": 3,
-  "accepted": false,
-  "reasons": [
-   "realism 3: Title-like fragments and a tagline-style phrase read as padded rather than remembered."
-  ]
+  "round": 4,
+  "query": "ram charan genelia telugu movie love forever nahi hota dialogue sydney graffiti",
+  "realism": 4,
+  "accepted": true,
+  "reasons": []
  },
  "Q114322727": {
   "round": 1,
@@ -1420,13 +1407,11 @@
   "reasons": []
  },
  "Q28753302": {
-  "round": 3,
-  "query": "woh salman khan katrina wali movie jisme Iraq ke hospital mein nurses hostage hoti hain, ISC ke Ikrat wale terrorist, yaar ek dialogue tha 'nurses ko bachana mera mission, Zoya ke bina kuch nahi' kaunsi film thi",
-  "realism": 3,
-  "accepted": false,
-  "reasons": [
-   "realism 3: Hinglish is fine, but the query stacks many specific details and an invented-sounding quoted dialogue in a padded way that reads less like a natural memory."
-  ]
+  "round": 4,
+  "query": "yaar salman khan katrina wali spy film dekhi thi, Iraq ke hospital mein Indian nurses bandhak, Insbruk wali family scene, oil refinery mein explosion, Tobhan ka twist tha, kaunsi movie",
+  "realism": 4,
+  "accepted": true,
+  "reasons": []
  },
  "Q320574": {
   "round": 1,

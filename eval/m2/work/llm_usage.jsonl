@@ -153,3 +153,8 @@
 {"ts": "2027-01-01T20:00:43+0000", "step": "realism", "provider": "anthropic", "model": "claude-haiku-5-5", "input_tokens": 1846, "output_tokens": 1174, "seconds": 5.44}
 {"ts": "2027-01-01T20:00:49+0000", "step": "realism", "provider": "anthropic", "model": "claude-haiku-5-5", "input_tokens": 1520, "output_tokens": 1232, "seconds": 5.69}
 {"ts": "2027-01-01T20:00:52+0000", "step": "realism", "provider": "anthropic", "model": "claude-haiku-5-5", "input_tokens": 988, "output_tokens": 496, "seconds": 2.88}
+{"ts": "2027-01-01T20:01:17+0000", "step": "generate_r4", "provider": "anthropic", "model": "claude-haiku-5-5", "input_tokens": 6333, "output_tokens": 2658, "seconds": 13.48}
+{"ts": "2027-01-01T20:01:24+0000", "step": "generate_r4", "provider": "anthropic", "model": "claude-haiku-5-5", "input_tokens": 4899, "output_tokens": 1331, "seconds": 6.91}
+{"ts": "2027-01-01T20:01:30+0000", "step": "realism", "provider": "anthropic", "model": "claude-haiku-5-5", "input_tokens": 1404, "output_tokens": 944, "seconds": 4.53}
+{"ts": "2027-01-01T20:01:39+0000", "step": "generate_r5", "provider": "anthropic", "model": "claude-haiku-5-5", "input_tokens": 2304, "output_tokens": 948, "seconds": 4.68}
+{"ts": "2027-01-01T20:01:43+0000", "step": "realism", "provider": "anthropic", "model": "claude-haiku-5-5", "input_tokens": 899, "output_tokens": 453, "seconds": 2.44}
