@@ -13,4 +13,4 @@ def route(store, body, headers, tracer):
     return run_search(store, body, headers, tracer=tracer)
 
 
-handler = make_handler(route)
+handler = make_handler(route, explain_search=True)

@@ -271,7 +271,12 @@ def run_search(store, body: dict, headers, embed_query=None, tracer=None) -> tup
     retrieval_ms = int((time.monotonic() - retrieval_started) * 1000)
     latency_ms = int((time.monotonic() - started) * 1000)
 
-    results = payload["results"]
+    # Cached results from before URL encoding may still contain raw links.
+    results = [
+        {**r, "wikipedia_url": encode_wikipedia_url(r["wikipedia_url"])}
+        if r.get("wikipedia_url") else dict(r)
+        for r in payload["results"]
+    ]
     row = {
         "id": search_id,
         "visitor_id": visitor_id,

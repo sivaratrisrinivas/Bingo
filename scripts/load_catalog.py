@@ -130,7 +130,8 @@ def load(conn, data: Path, corpus_version: str) -> dict:
         if stale_chunk_ids:
             cur.execute("DELETE FROM bingo.movie_chunks WHERE chunk_id = ANY(%s)", (stale_chunk_ids,))
         for f in films:
-            if existing_films.get(f["qid"]) == movie_values(f, corpus_version):
+            values = movie_values(f, corpus_version)
+            if existing_films.get(f["qid"]) == values:
                 continue
             changed = True
             cur.execute(
@@ -151,13 +152,7 @@ def load(conn, data: Path, corpus_version: str) -> dict:
                     selection_source = EXCLUDED.selection_source, corpus_version = EXCLUDED.corpus_version,
                     updated_at = now()
                 """,
-                (
-                    f["qid"], f["title"], f.get("alt_titles") or [], f.get("year"), f.get("languages") or [],
-                    f.get("countries") or [], f.get("directors") or [], f.get("cast") or [], f["intro"],
-                    f.get("intro_first_paragraph"), f["plot"], f["wikipedia_title"], f["wikipedia_url"],
-                    f.get("wikipedia_revid"), f.get("wikidata_revid"), f.get("sitelinks"), bool(f.get("indian")),
-                    f.get("indian_bucket"), f.get("selection_source"), corpus_version,
-                ),
+                tuple(values),
             )
         embedded = 0
         for c in chunks:

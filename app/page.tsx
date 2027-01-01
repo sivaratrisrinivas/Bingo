@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 
 type Movie = {
   id: string;
@@ -18,8 +18,12 @@ type SearchResponse = {
   mode: string;
   cache_hit: boolean;
   results: Movie[];
+  explanation?: string | null;
+  explanation_source?: string;
   error?: string;
 };
+
+const SEARCH_SUMMARY = "These are the closest matches from search. Read the summaries below to see if one is the movie you remember.";
 
 const EXAMPLES = [
   "a man wakes up in a hotel and has notes written on his body because he cannot make new memories",
@@ -72,6 +76,7 @@ export default function Home() {
   const [feedbackNote, setFeedbackNote] = useState("");
   const [picked, setPicked] = useState("");
   const [showPicker, setShowPicker] = useState(false);
+  const searchRequest = useRef<AbortController | null>(null);
 
   useEffect(() => {
     setOptOut(readStored("bingo_opt_out") === "1");
@@ -89,11 +94,16 @@ export default function Home() {
     setError("");
     setFeedbackNote("");
     setShowPicker(false);
+    searchRequest.current?.abort();
+    const controller = new AbortController();
+    searchRequest.current = controller;
+    let received = false;
     try {
       const params = new URLSearchParams(window.location.search);
       const res = await fetch("/api/search", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Accept: "application/x-ndjson, application/json" },
+        signal: controller.signal,
         body: JSON.stringify({
           query,
           visitor_id: visitorId(),
@@ -101,17 +111,66 @@ export default function Home() {
           ref: params.get("ref") || undefined,
         }),
       });
-      const body = (await res.json()) as SearchResponse;
-      if (!res.ok) {
-        setData(null);
-        setError(body.error || "Search failed. Please try again.");
+      if (res.ok && (res.headers.get("Content-Type") || "").includes("application/x-ndjson") && res.body) {
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let current: SearchResponse | null = null;
+
+        function handleLine(line: string) {
+          if (!line.trim()) return;
+          const item = JSON.parse(line);
+          if (current === null) {
+            current = item as SearchResponse;
+            received = true;
+            setData(current);
+            setLoading(false);
+          } else {
+            current = {
+              ...current,
+              explanation: item.explanation || SEARCH_SUMMARY,
+              explanation_source: item.explanation_source,
+            };
+            setData(current);
+          }
+        }
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (controller.signal.aborted) return;
+          buffer += decoder.decode(value, { stream: !done });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() || "";
+          for (const line of lines) handleLine(line);
+          if (done) break;
+        }
+        handleLine(buffer);
+        if (!current) throw new Error("Empty search response");
+        const final = current as SearchResponse;
+        if (final.results.length > 0 && !final.explanation) {
+          setData({ ...final, explanation: SEARCH_SUMMARY, explanation_source: "retrieval" });
+        }
       } else {
-        setData(body);
+        const body = (await res.json()) as SearchResponse;
+        if (controller.signal.aborted) return;
+        if (!res.ok) {
+          setData(null);
+          setError(body.error || "Search failed. Please try again.");
+        } else {
+          setData(body.explanation ? body : { ...body, explanation: SEARCH_SUMMARY, explanation_source: "retrieval" });
+        }
       }
     } catch {
-      setError("Could not reach Bingo. Please try again.");
+      if (controller.signal.aborted) return;
+      if (received) {
+        setData((previous) =>
+          previous ? { ...previous, explanation: SEARCH_SUMMARY, explanation_source: "retrieval" } : previous,
+        );
+      } else {
+        setError("Could not reach Bingo. Please try again.");
+      }
     } finally {
-      setLoading(false);
+      if (searchRequest.current === controller) setLoading(false);
     }
   }
 
@@ -179,6 +238,12 @@ export default function Home() {
           {data.results.length === 0 ? (
             <p className="status">No matches this time. Try adding another detail you remember.</p>
           ) : (
+            <>
+            <p className="status" aria-live="polite">
+              {data.explanation || (data.explanation === undefined && data.explanation_source === undefined
+                ? "Checking the top match..."
+                : SEARCH_SUMMARY)}
+            </p>
             <ol className="cards">
               {data.results.slice(0, 5).map((movie) => (
                 <li className="card" key={movie.id}>
@@ -205,6 +270,7 @@ export default function Home() {
                 </li>
               ))}
             </ol>
+            </>
           )}
           <div className="actions">
             <button type="button" onClick={() => sendFeedback("none_of_these")}>

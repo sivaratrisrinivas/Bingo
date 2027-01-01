@@ -31,6 +31,7 @@ The loader reads `SUPABASE_DB_URL`. It connects with `prepare_threshold=None`, w
 ## Search API
 
 - `POST /api/search` with JSON `{query, visitor_id, opt_out, ref}`.
+- Send `Accept: application/x-ndjson` to `/api/search` to receive the search results as the first line and the explanation as the second line. Without that header, the response is one JSON object containing both.
 - `POST /api/feedback` with JSON `{search_id, kind, movie_id, picked_title}`. Kinds: `this_is_the_one`, `none_of_these`, `picked_movie`.
 
 Search checks rate limits (10 per minute and 50 per day per visitor and per daily salted IP hash, plus a global daily cap of 1,000 searches), reads the exact cache, runs BM25 and vector search, and fuses them with RRF. If the embedding call or vector search fails, it returns BM25 results and does not cache them. It writes one row to `bingo.searches`, with emails, phone numbers and key-like strings redacted, and sends a Langfuse trace in the background.

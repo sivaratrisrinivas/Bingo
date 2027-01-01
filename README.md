@@ -73,6 +73,14 @@ flowchart LR
 
 ---
 
+## Web app explanations
+
+The web app shows the search results first, then a short explanation of the top match. Bingo tries Groq first. If Groq is unavailable, reaches its free limit, or returns an unusable answer, Bingo shows the normal search results with a general note instead of a generated explanation.
+
+Groq uses the free tier when `GROQ_API_KEY` is set. Anthropic is an optional fallback and is off by default. To use Anthropic credits, set `ANTHROPIC_API_KEY` and `BINGO_ANTHROPIC_FALLBACK=1`. Bingo then tries Anthropic once if Groq fails. If Anthropic fails, for example because it has no credit left, Bingo immediately uses the normal search results without retrying. After a credit or access error, that server skips Anthropic for ten minutes.
+
+Bingo writes at most 300 explanations per day by default. Set `BINGO_DAILY_EXPLANATIONS` to change this limit. After the limit, searches still return results.
+
 ## Why Two Approaches?
 
 **Traditional keyword search** only finds exact word matches. **BM25** is smarter—it considers how often words appear, how rare they are, and adjusts for document length. **Semantic search** goes further by understanding meaning and context, finding movies that are similar in concept even if they don't share keywords.
