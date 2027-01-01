@@ -3,14 +3,14 @@
  "cases_file": "eval/m2/dev.jsonl",
  "cases_sha256": "35fbb670c4b7862b07454982289244d01eeb2d7ff733a36d54a4374233510afc",
  "index": "/workspace/bingo-data/full/bm25_index.json.gz",
- "index_load_seconds": 1.54,
+ "index_load_seconds": 1.27,
  "index_sha256": "9afdd41cec4a43eccd37b3c41ed541d05fa03e8d9ac0bec63a38e31900e65db9",
  "depth": 50,
  "rrf_k": 60,
  "vector_source": "db",
  "embedding_model": "@cf/baai/bge-m3",
- "code_commit": "ff58846e9d0fc597d243d71ab99b760b7fda4547",
- "finished_at_utc": "2027-01-01T20:08:28Z",
+ "code_commit": "7178e040abaf7e777894bacf9043e5601e1df689",
+ "finished_at_utc": "2027-01-01T20:09:03Z",
  "modes": {
   "bm25": {
    "status": "run",
@@ -1096,7 +1096,7 @@
   },
   "hybrid": {
    "status": "run",
-   "seconds": 3.96,
+   "seconds": 3.65,
    "overall": {
     "n": 120,
     "recall@5": 0.8417,
@@ -1651,14 +1651,14 @@
    "read_only": true
   },
   "query_embeddings": "130 query embeddings available",
-  "vector_search_seconds": 35.05
+  "vector_search_seconds": 0.0
  },
  "unsupported": {
   "definition": "A top result is counted as confident-looking when its score is at or above the median top score of answerable dev cases for the same mode. This is a proxy; the app has no abstention decision.",
   "thresholds_from_dev": {
    "bm25": 33.2535,
    "semantic": 0.573111,
-   "hybrid": 0.032
+   "hybrid": 0.032266
   },
   "modes": {
    "bm25": {
@@ -1900,7 +1900,7 @@
     ]
    },
    "hybrid": {
-    "threshold": 0.032,
+    "threshold": 0.032266,
     "unsupported": {
      "n": 10,
      "confident_looking": 3,
@@ -1909,8 +1909,8 @@
     },
     "answerable_reference": {
      "n": 120,
-     "confident_looking": 85,
-     "rate": 0.7083,
+     "confident_looking": 67,
+     "rate": 0.5583,
      "returned_any_result": 120
     },
     "by_kind": {
@@ -1950,76 +1950,76 @@
       "case_id": "m2-dev-unsupported-01",
       "kind": "tv show",
       "top_id": "Q61741521",
-      "top_score": 0.029,
+      "top_score": 0.029052,
       "confident_looking": false
      },
      {
       "case_id": "m2-dev-unsupported-02",
       "kind": "tv show",
       "top_id": "Q824133",
-      "top_score": 0.031,
+      "top_score": 0.030579,
       "confident_looking": false
      },
      {
       "case_id": "m2-dev-unsupported-03",
       "kind": "tv show",
       "top_id": "Q488222",
-      "top_score": 0.029,
+      "top_score": 0.028665,
       "confident_looking": false
      },
      {
       "case_id": "m2-dev-unsupported-04",
       "kind": "film not in catalog",
       "top_id": "Q933798",
-      "top_score": 0.031,
+      "top_score": 0.031099,
       "confident_looking": false
      },
      {
       "case_id": "m2-dev-unsupported-05",
       "kind": "film not in catalog",
       "top_id": "Q63281707",
-      "top_score": 0.03,
+      "top_score": 0.029514,
       "confident_looking": false
      },
      {
       "case_id": "m2-dev-unsupported-06",
       "kind": "nonsense",
       "top_id": "Q223299",
-      "top_score": 0.031,
+      "top_score": 0.031498,
       "confident_looking": false
      },
      {
       "case_id": "m2-dev-unsupported-07",
       "kind": "nonsense",
       "top_id": "Q806092",
-      "top_score": 0.033,
+      "top_score": 0.032522,
       "confident_looking": true
      },
      {
       "case_id": "m2-dev-unsupported-08",
       "kind": "general recommendation",
       "top_id": "Q319061",
-      "top_score": 0.033,
+      "top_score": 0.032787,
       "confident_looking": true
      },
      {
       "case_id": "m2-dev-unsupported-09",
       "kind": "general recommendation",
       "top_id": "Q1545129",
-      "top_score": 0.03,
+      "top_score": 0.029907,
       "confident_looking": false
      },
      {
       "case_id": "m2-dev-unsupported-10",
       "kind": "not a movie search",
       "top_id": "Q14320",
-      "top_score": 0.033,
+      "top_score": 0.032522,
       "confident_looking": true
      }
     ]
    }
   }
  },
- "retrieval_scoring_seconds": 8.59,
+ "retrieval_scoring_seconds": 7.49,
  "run_purpose": "dev evaluation"
 }

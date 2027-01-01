@@ -13,7 +13,7 @@ Flags used here:
 - regenerated: the first generated query was rejected by a filter and rewritten.
 - bm25_miss@5: BM25 did not put the proposed movie in the top 5.
 - retriever_disagreement@5: BM25, semantic and hybrid differ on whether the proposed movie is in the top 5.
-- retriever_disagreement@1: BM25 and semantic return different first films, and exactly one of them is the proposed movie.
+- retriever_disagreement@1: BM25 and semantic return different first films, and exactly one of them is the proposed movie. Informational only.
 - adversarial: sequel, prequel or remake case.
 """
 
@@ -75,7 +75,7 @@ def main() -> int:
         # not flagged here; they stay eligible for the random sample.
         if not c["answerable"] or c.get("adversarial"):
             flagged.add(c["case_id"])
-        elif disagreement(c) or top1_disagreement(c):
+        elif disagreement(c):
             flagged.add(c["case_id"])
         elif t and (t["rank_of_first_relevant"] is None or t["rank_of_first_relevant"] > 5):
             flagged.add(c["case_id"])

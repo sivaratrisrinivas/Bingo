@@ -25,13 +25,12 @@ Set `BINGO_DATA` to use another folder.
 
 ## Semantic and hybrid
 
-These modes need chunk embeddings from Cloudflare Workers AI `@cf/baai/bge-m3` in `embeddings_state.json` inside the data folder, and one query embedding per case. Query embeddings are cached in `work/query_embeddings.json`. Calls to Cloudflare for missing query embeddings happen only with `--embed-queries`, and need `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`.
+The live database holds the chunk embeddings from Cloudflare Workers AI @cf/baai/bge-m3. Use --vector-source db to call bingo.search_with_details, the same function the app uses. Every database query runs in a read-only transaction. Set SUPABASE_DB_URL or pass --db-url-file. Database access needs psycopg.
 
-Once the embeddings exist:
+The default --vector-source file reads embeddings_state.json from the data folder. Query embeddings are cached in work/query_embeddings.json, which is not committed. Calls to Cloudflare for missing query embeddings happen only with --embed-queries, and need CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN.
 
 ```
-python eval/m2/run_baseline.py --split dev --modes bm25,semantic,hybrid --embed-queries
-python eval/m2/make_review.py
+python eval/m2/run_baseline.py --split dev --modes bm25,semantic,hybrid --vector-source db --embed-queries
 ```
 
-The test split is frozen. Running it needs `--allow-frozen-test`. Use dev for comparisons and run the test split once for the chosen final version.
+The test split is frozen. Running it needs --allow-frozen-test. The official baseline run of the test split is recorded in results/test_baseline_run.json, and the runner refuses to overwrite that baseline. The earlier BM25-only results are in results/preliminary_bm25_dev.json and results/preliminary_bm25_test.json. A table of the full baseline is in results/BASELINE.md. Use dev for comparisons and run the test split again only for the chosen final version.

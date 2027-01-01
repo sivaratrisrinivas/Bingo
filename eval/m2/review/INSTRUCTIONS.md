@@ -5,14 +5,14 @@ Thanks for doing this. The eval set has synthetic searches for films people half
 ## What to review
 
 - Dev split: every case, 130 in all (120 answerable and 10 unsupported).
-- Test split: 70 cases. That is 40 flagged cases (the 12 adversarial sequel or remake cases, the 10 unsupported cases, and answerable cases where BM25 did not put the proposed film in its top 5) plus a random sample of 30. The other 60 test cases are marked optional.
+- Test split: 112 cases. That is 82 flagged cases (adversarial sequel or remake cases, unsupported cases, cases where BM25 did not put the proposed film in its top 5, and cases where BM25, semantic and hybrid disagree on whether the proposed film is in the top 5) plus a random sample of 30. The other 18 test cases are marked optional.
 - If more than 3 of the 30 sampled test cases turn out to be bad labels (more than 10%), review the rest of the test split too.
 
 ## How
 
 Open `captain_review.html` in your browser. It works offline and saves your decisions in that browser. Or use `captain_review.csv` in a spreadsheet and fill in the last four columns.
 
-For each case you see the query, the proposed film with a link to its Wikipedia page, a plot excerpt, the BM25 rank of the proposed film, and the BM25 top 5 (the proposed film is marked with *).
+For each case you see the query, the proposed film with a link to its Wikipedia page, a plot excerpt, and the top 5 from BM25, semantic and hybrid search, with the rank of the proposed film in each (the proposed film is marked with *).
 
 Decide:
 

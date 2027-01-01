@@ -68,7 +68,7 @@ def test_review_file_covers_every_case():
     dev = [r for r in rows if r["split"] == "dev"]
     assert all(r["review"].startswith("yes") for r in dev)
     test_todo = [r for r in rows if r["split"] == "test" and r["review"].startswith("yes")]
-    assert len(test_todo) == 70
+    assert len(test_todo) == 112
 
 
 def test_bm25_baseline_results_match_cases():
@@ -78,3 +78,48 @@ def test_bm25_baseline_results_match_cases():
         assert res["cases_sha256"] == digest
         assert res["modes"]["bm25"]["status"] == "run"
         assert res["modes"]["bm25"]["overall"]["n"] == 120
+
+
+def test_all_modes_and_recorded_test_baseline():
+    for split in ("dev", "test"):
+        res = json.loads((M2 / "results" / f"baseline_{split}.json").read_text())
+        assert res["vector_source"] == "db"
+        assert res["notes"]["chunk_embeddings"]["read_only"] is True
+        for mode in ("bm25", "semantic", "hybrid"):
+            assert res["modes"][mode]["status"] == "run"
+            assert res["modes"][mode]["overall"]["n"] == 120
+            assert res["unsupported"]["modes"][mode]["unsupported"]["n"] == 10
+        traces = read_jsonl(M2 / "work" / f"traces_{split}.jsonl")
+        assert len(traces) == 3 * 130
+    path = M2 / "results" / "baseline_test.json"
+    ledger = json.loads((M2 / "results" / "test_baseline_run.json").read_text())
+    frozen = json.loads((M2 / "frozen_test.json").read_text())
+    assert ledger["results_sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
+    assert ledger["test_sha256"] == frozen["sha256"]
+
+
+def test_retriever_disagreements_are_in_review():
+    with open(M2 / "review" / "captain_review.csv", encoding="utf-8") as fh:
+        rows = {r["case_id"]: r for r in csv.DictReader(fh)}
+    hits = {}
+    for split in ("dev", "test"):
+        for t in read_jsonl(M2 / "work" / f"traces_{split}.jsonl"):
+            if t["relevant_ids"]:
+                rank = t["rank_of_first_relevant"]
+                hits.setdefault(t["case_id"], set()).add(rank is not None and rank <= 5)
+    disagreed = [cid for cid, h in hits.items() if len(h) > 1]
+    assert disagreed
+    for cid in disagreed:
+        assert "retriever_disagreement@5" in rows[cid]["flags"]
+        assert rows[cid]["review"].startswith("yes")
+
+
+def test_database_store_rejects_writes():
+    import sys
+    sys.path.insert(0, str(ROOT / "api"))
+    sys.path.insert(0, str(M2))
+    import pytest
+    from db_vectors import ReadOnlyStore
+    store = ReadOnlyStore("postgresql://unused")
+    with pytest.raises(RuntimeError, match="read-only"):
+        store._query("DELETE FROM bingo.cache")
