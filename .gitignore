@@ -11,3 +11,4 @@ node_modules/
 .next/
 next-env.d.ts
 *.tsbuildinfo
+eval/m2/work/query_embeddings.json

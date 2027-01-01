@@ -8,23 +8,28 @@ k=60 over the top 50 from each retriever.
 Metrics (plan, Eval design section 4), over answerable cases only:
   recall@k = labeled relevant films in the top k / all labeled relevant films, k = 5, 20, 50
   MRR@10   = mean of 1/rank of the first relevant film, 0 if none is in the top 10
-Unsupported cases are run and their traces saved, but the app has no "not sure" decision yet,
-so no abstention rate is reported.
+Unsupported cases are run separately from retrieval metrics. The app has no "not sure" decision.
+As a proxy, an unsupported case has a confident-looking top result when its top score is at or
+above the median top score of answerable dev cases for the same mode.
 
 Semantic and hybrid need chunk embeddings from Cloudflare Workers AI (@cf/baai/bge-m3) and a
-query embedding for each case. Chunk embeddings are read from DATA/embeddings_state.json, the
-file ingest writes. Query embeddings are cached in WORK/query_embeddings.json. If either is
-missing, those modes are reported as not run, with the reason. Nothing is faked.
+query embedding for each case. With --vector-source db, the live database's
+bingo.search_with_details function is called through read-only transactions, the same function
+the app uses. The default file source reads DATA/embeddings_state.json. Query embeddings are
+cached in WORK/query_embeddings.json. If anything is missing, those modes are reported as not
+run, with the reason. Nothing is faked.
 
 Examples:
   python eval/m2/run_baseline.py --split dev --modes bm25
-  python eval/m2/run_baseline.py --split dev --modes bm25,semantic,hybrid
+  python eval/m2/run_baseline.py --split dev --modes bm25,semantic,hybrid --vector-source db --embed-queries
   python eval/m2/run_baseline.py --split test --modes bm25 --allow-frozen-test
 """
 
 from __future__ import annotations
 
 import argparse
+import statistics
+import subprocess
 import hashlib
 import json
 import os
@@ -32,6 +37,7 @@ import sys
 import time
 import urllib.request
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -40,7 +46,7 @@ sys.path.insert(0, str(ROOT / "api"))
 sys.path.insert(0, str(HERE))
 
 from common import DATA, WORK, load_jsonl
-from index import BM25Index, InMemoryVectorSearch
+from index import BM25Index, InMemoryVectorSearch, hybrid_search
 from lib.rrf import rrf_combine_search_results
 
 EMBED_MODEL = "@cf/baai/bge-m3"
@@ -158,17 +164,80 @@ def slices(rows: list[dict]) -> dict:
     return out
 
 
+class StaticVectors:
+    def __init__(self, results: list[dict]) -> None:
+        self.results = results
+
+    def search(self, query_vector, limit: int) -> list[dict]:
+        return self.results[:limit]
+
+
+def score_of(r: dict | None) -> float:
+    return float(r["score"]) if r else 0.0
+
+
+def unsupported_report(cases: list[dict], traces: list[dict], thresholds: dict) -> dict:
+    by_id = {c["case_id"]: c for c in cases}
+    out = {
+        "definition": "A top result is counted as confident-looking when its score is at or above the "
+                      "median top score of answerable dev cases for the same mode. This is a proxy; "
+                      "the app has no abstention decision.",
+        "thresholds_from_dev": thresholds,
+        "modes": {},
+    }
+    for mode, threshold in thresholds.items():
+        ts = [t for t in traces if t["mode"] == mode]
+        un = [t for t in ts if not by_id[t["case_id"]]["answerable"]]
+        an = [t for t in ts if by_id[t["case_id"]]["answerable"]]
+
+        def count(rows: list[dict]) -> dict:
+            n = len(rows)
+            conf = sum(1 for t in rows if t["top_score"] is not None and t["top_score"] >= threshold)
+            return {"n": n, "confident_looking": conf, "rate": round(conf / n, 4) if n else None,
+                    "returned_any_result": sum(1 for t in rows if t["ranked_ids"])}
+
+        kinds = defaultdict(list)
+        for t in un:
+            kinds[by_id[t["case_id"]]["unsupported_kind"]].append(t)
+        details = []
+        for t in un:
+            details.append({"case_id": t["case_id"], "kind": by_id[t["case_id"]]["unsupported_kind"],
+                            "top_id": t["ranked_ids"][0] if t["ranked_ids"] else None,
+                            "top_score": t["top_score"],
+                            "confident_looking": t["top_score"] is not None and t["top_score"] >= threshold})
+        out["modes"][mode] = {"threshold": threshold, "unsupported": count(un),
+                              "answerable_reference": count(an),
+                              "by_kind": {k: count(v) for k, v in sorted(kinds.items())},
+                              "cases": details}
+    return out
+
+
+def git_commit() -> str:
+    try:
+        return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    except Exception:  # noqa: BLE001
+        return "unknown"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--split", choices=["dev", "test"], default="dev")
     ap.add_argument("--modes", default="bm25")
     ap.add_argument("--index", default=str(DATA / "bm25_index.json.gz"))
+    ap.add_argument("--vector-source", choices=["file", "db"], default="file")
+    ap.add_argument("--db-url-file", default="", help="file containing the database URL; default is SUPABASE_DB_URL")
+    ap.add_argument("--workers", type=int, default=4, help="parallel read-only database connections")
+    ap.add_argument("--checkpoint", default="", help="optional JSONL file outside the repo to save and resume DB results")
     ap.add_argument("--embed-queries", action="store_true", help="allow Cloudflare calls for missing query embeddings")
     ap.add_argument("--allow-frozen-test", action="store_true", help="confirm this run on the frozen test split is intended")
+    ap.add_argument("--record-test-baseline", action="store_true",
+                    help="record this as the one baseline run of the frozen test split")
     ap.add_argument("--out", default="")
     args = ap.parse_args()
 
     cases_path = HERE / f"{args.split}.jsonl"
+    out = Path(args.out) if args.out else HERE / "results" / f"baseline_{args.split}.json"
+    ledger_path = HERE / "results" / "test_baseline_run.json"
     if args.split == "test":
         frozen = json.loads((HERE / "frozen_test.json").read_text())
         if frozen["sha256"] != sha256(cases_path):
@@ -177,79 +246,198 @@ def main() -> int:
         if not args.allow_frozen_test:
             print("The test split is frozen. Pass --allow-frozen-test to run it.")
             return 1
+        if ledger_path.exists() and (not args.out or args.record_test_baseline):
+            print("The test baseline is already recorded. Write any other run to a separate --out file.")
+            return 1
+    elif args.record_test_baseline:
+        print("--record-test-baseline is only for --split test")
+        return 1
     cases = load_jsonl(cases_path)
     modes = [m.strip() for m in args.modes.split(",") if m.strip()]
+    if not modes or any(m not in ("bm25", "semantic", "hybrid") for m in modes):
+        print("modes must be bm25, semantic or hybrid")
+        return 1
+    if args.record_test_baseline and set(modes) != {"bm25", "semantic", "hybrid"}:
+        print("the recorded test baseline needs bm25, semantic and hybrid")
+        return 1
 
     t0 = time.time()
     bm25 = BM25Index.from_json_gz(args.index)
     load_s = time.time() - t0
 
-    vectors = None
-    qvecs = None
     notes = {}
+    qvecs = None
+    vector_results: dict[str, list[dict]] = {}
     if "semantic" in modes or "hybrid" in modes:
-        chunks, notes["chunk_embeddings"] = load_chunk_vectors()
-        if chunks is not None:
+        stores = []
+        try:
+            if args.vector_source == "db":
+                from db_vectors import LiveVectors, ReadOnlyStore, get_dsn, verify_db
+                dsn = get_dsn(args.db_url_file)
+                n = max(1, args.workers)
+                stores = [ReadOnlyStore(dsn) for _ in range(n)]
+                notes["chunk_embeddings"] = verify_db(stores[0], load_jsonl(DATA / "chunks.jsonl"),
+                                                      Path(args.index), EMBED_MODEL)
+                retrievers = [LiveVectors(st) for st in stores]
+            else:
+                chunks, notes["chunk_embeddings"] = load_chunk_vectors()
+                if chunks is None:
+                    raise RuntimeError(notes["chunk_embeddings"])
+                retrievers = [InMemoryVectorSearch(chunks, dict(bm25.movies))]
             qvecs, notes["query_embeddings"] = query_vectors([c["query"] for c in cases], args.embed_queries)
-        if chunks is None or qvecs is None:
-            vectors = None
-        else:
-            movies = {qid: m for qid, m in bm25.movies.items()}
-            vectors = InMemoryVectorSearch(chunks, movies)
+            if qvecs is None:
+                raise RuntimeError(notes["query_embeddings"])
 
+            checkpoint = Path(args.checkpoint) if args.checkpoint else None
+            found: dict[str, list[dict]] = {}
+
+            def key(c: dict) -> str:
+                return hashlib.sha256((EMBED_MODEL + ":" + c["case_id"] + ":" + c["query"]).encode()).hexdigest()
+
+            if checkpoint and checkpoint.exists():
+                for row in load_jsonl(checkpoint):
+                    found[row["key"]] = row["vectors"]
+            todo = [c for c in cases if key(c) not in found]
+            tv = time.time()
+
+            def run_worker(w: int):
+                local = []
+                for c in todo[w::len(retrievers)]:
+                    bm25_ids = [str(r["id"]) for r in bm25.search(c["query"], DEPTH)]
+                    v = retrievers[w]
+                    combined = getattr(v, "search_combined", None)
+                    res = (combined(qvecs[c["query"]], DEPTH, bm25_ids) if combined
+                           else v.search(qvecs[c["query"]], DEPTH))
+                    local.append((key(c), res))
+                    if checkpoint:
+                        with writer_lock:
+                            with open(checkpoint, "a", encoding="utf-8") as f:
+                                f.write(json.dumps({"key": key(c), "vectors": res}, ensure_ascii=False) + "\n")
+                return local
+
+            import threading
+            writer_lock = threading.Lock()
+            with ThreadPoolExecutor(max_workers=len(retrievers)) as pool:
+                for local in pool.map(run_worker, range(len(retrievers))):
+                    found.update(dict(local))
+            vector_results = {c["case_id"]: found[key(c)] for c in cases}
+            notes["vector_search_seconds"] = round(time.time() - tv, 2)
+        except Exception as e:  # noqa: BLE001
+            vector_results = {}
+            # Database driver errors can include connection details; only show our own messages.
+            msg = str(e) if isinstance(e, RuntimeError) else type(e).__name__
+            notes["vector_error"] = msg
+        finally:
+            for st in stores:
+                st.close()
+
+    if args.record_test_baseline and not vector_results:
+        print("vector search did not complete; not recording a test baseline:", notes.get("vector_error"))
+        return 1
+
+    started = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     results = {"split": args.split, "cases_file": str(cases_path.relative_to(ROOT)),
                "cases_sha256": sha256(cases_path), "index": args.index, "index_load_seconds": round(load_s, 2),
-               "depth": DEPTH, "modes": {}, "notes": notes}
+               "index_sha256": sha256(Path(args.index)), "depth": DEPTH, "rrf_k": 60,
+               "vector_source": args.vector_source, "embedding_model": EMBED_MODEL,
+               "code_commit": git_commit(), "finished_at_utc": started, "modes": {}, "notes": notes}
     traces = []
+    t_all = time.time()
+    bm25_cache = {}
+    for c in cases:
+        bm25_cache[c["case_id"]] = bm25.search(c["query"], DEPTH)
+
     for mode in modes:
-        if mode in ("semantic", "hybrid") and vectors is None:
-            reason = notes.get("chunk_embeddings") if "chunk_embeddings" in notes else "not available"
-            if notes.get("query_embeddings") and vectors is None and "incomplete" not in reason and "no chunk" not in reason:
-                reason = notes["query_embeddings"]
-            results["modes"][mode] = {"status": "not run", "reason": reason}
+        if mode in ("semantic", "hybrid") and not vector_results:
+            results["modes"][mode] = {"status": "not run", "reason": notes.get("vector_error", "not available")}
             continue
         rows = []
         t1 = time.time()
         for c in cases:
-            bm25_ids = [r["id"] for r in bm25.search(c["query"], DEPTH)]
+            cid = c["case_id"]
+            bm = bm25_cache[cid]
+            bm25_ids = [r["id"] for r in bm]
+            vr = vector_results.get(cid, []) if mode != "bm25" else []
+            vector_ids = [r["id"] for r in vr]
             if mode == "bm25":
-                ranked = bm25_ids
-                vector_ids: list[str] = []
+                ranked_rows = bm
+            elif mode == "semantic":
+                ranked_rows = vr
             else:
-                vector_ids = [r["id"] for r in vectors.search(qvecs[c["query"]], DEPTH)]
-                if mode == "semantic":
-                    ranked = vector_ids
-                else:
-                    fused = rrf_combine_search_results(
-                        [{"id": i, "title": ""} for i in bm25_ids],
-                        [{"id": i, "title": ""} for i in vector_ids])
-                    ranked = [r["id"] for r in fused]
+                h = hybrid_search(c["query"], bm25, StaticVectors(vr), lambda _q, cid=cid: qvecs[next(
+                    x["query"] for x in cases if x["case_id"] == cid)], limit=2 * DEPTH, candidates=DEPTH)
+                if h["mode"] != "hybrid":
+                    raise RuntimeError(f"hybrid search fell back to BM25 for {cid}")
+                ranked_rows = h["results"]
+            ranked = [r["id"] for r in ranked_rows]
             relevant = set(c["relevant_ids"])
-            row = {"case_id": c["case_id"], "answerable": c["answerable"],
-                   **{k: c.get(k) for k in SLICES}}
+            row = {"case_id": cid, "answerable": c["answerable"], **{k: c.get(k) for k in SLICES}}
             if c["answerable"]:
                 row.update(score_case(ranked, relevant))
             rows.append(row)
-            traces.append({"case_id": c["case_id"], "split": args.split, "mode": mode, "query": c["query"],
+            traces.append({"case_id": cid, "split": args.split, "mode": mode, "query": c["query"],
                            "relevant_ids": c["relevant_ids"], "ranked_ids": ranked[:DEPTH],
                            "bm25_ids": bm25_ids, "vector_ids": vector_ids,
-                           "rank_of_first_relevant": rank_of_first(ranked, relevant) if relevant else None})
+                           "top_score": round(score_of(ranked_rows[0]), 6) if ranked_rows else None,
+                           "rank_of_first_relevant": rank_of_first(ranked[:DEPTH], relevant) if relevant else None})
         results["modes"][mode] = {"status": "run", "seconds": round(time.time() - t1, 2),
                                   "overall": aggregate(rows), "slices": slices(rows),
                                   "unsupported_cases_run": sum(1 for r in rows if not r["answerable"])}
 
-    out = Path(args.out) if args.out else HERE / "results" / f"baseline_{args.split}.json"
+    if args.split == "dev":
+        answerable = {c["case_id"] for c in cases if c["answerable"]}
+        thresholds = {}
+        for mode in modes:
+            scores = [t["top_score"] if t["top_score"] is not None else 0.0
+                      for t in traces if t["mode"] == mode and t["case_id"] in answerable]
+            if scores:
+                thresholds[mode] = round(float(statistics.median(scores)), 6)
+    else:
+        thresholds = {}
+        dev_out = HERE / "results" / "baseline_dev.json"
+        if dev_out.exists():
+            dev = json.loads(dev_out.read_text())
+            thresholds = {m: v for m, v in dev.get("unsupported", {}).get("thresholds_from_dev", {}).items()
+                          if m in modes and results["modes"][m]["status"] == "run"}
+    results["unsupported"] = unsupported_report(cases, traces, thresholds)
+    results["finished_at_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    results["retrieval_scoring_seconds"] = round(time.time() - t_all, 2)
+
+    if args.record_test_baseline:
+        results["run_purpose"] = ("Official initial baseline on the frozen test split for BM25, semantic and hybrid. "
+                                  "Not for tuning. The earlier BM25-only test run was a preliminary baseline.")
+    elif args.split == "test":
+        results["run_purpose"] = "frozen test run"
+    else:
+        results["run_purpose"] = "dev evaluation"
+
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(results, indent=1, ensure_ascii=False) + "\n")
     trace_path = WORK / f"traces_{args.split}.jsonl"
     with open(trace_path, "w", encoding="utf-8") as f:
-        for t in traces:
-            f.write(json.dumps(t, ensure_ascii=False) + "\n")
+        f.writelines(json.dumps(t, ensure_ascii=False) + "\n" for t in traces)
+
+    if args.record_test_baseline:
+        ledger_path.write_text(json.dumps({
+            "record": "Official baseline run of the frozen test split, with BM25, semantic and hybrid retrieval.",
+            "finished_at_utc": results["finished_at_utc"],
+            "results_file": str(out.resolve().relative_to(ROOT)) if out.resolve().is_relative_to(ROOT) else str(out),
+            "results_sha256": sha256(out),
+            "test_sha256": results["cases_sha256"],
+            "code_commit": results["code_commit"],
+            "previous_test_run": "At commit ed6e883, the earlier run evaluated BM25 only on test; semantic and hybrid "
+                                 "could not run because no embeddings existed.",
+            "policy": "Do not tune on this test split. Run it again only for the chosen final version.",
+        }, indent=1) + "\n")
+
     for mode, r in results["modes"].items():
         if r["status"] == "run":
             o = r["overall"]
             print(f"{args.split} {mode}: n={o['n']} recall@5={o['recall@5']} recall@20={o['recall@20']} "
                   f"recall@50={o['recall@50']} mrr@10={o['mrr@10']}")
+            u = results["unsupported"]["modes"].get(mode)
+            if u:
+                print(f"  unsupported confident-looking: {u['unsupported']['confident_looking']}/{u['unsupported']['n']}")
         else:
             print(f"{args.split} {mode}: not run ({r['reason']})")
     print("wrote", out, "and", trace_path)
