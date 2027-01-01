@@ -4,6 +4,7 @@ import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from types import SimpleNamespace
 from wsgiref.util import setup_testing_defaults
 
 import pytest
@@ -180,7 +181,13 @@ def test_wsgi_sends_response_before_waiting_for_writes(pg, monkeypatch):
 
 
 def test_database_connections_are_reused_across_threads(monkeypatch):
-    import psycopg
+    # CI installs the root dependencies, which do not include psycopg.
+    psycopg = SimpleNamespace(
+        OperationalError=type("OperationalError", (Exception,), {}),
+        InterfaceError=type("InterfaceError", (Exception,), {}),
+        ProgrammingError=type("ProgrammingError", (Exception,), {}),
+    )
+    monkeypatch.setitem(sys.modules, "psycopg", psycopg)
 
     connections = []
 
@@ -217,7 +224,7 @@ def test_database_connections_are_reused_across_threads(monkeypatch):
         connections.append(conn)
         return conn
 
-    monkeypatch.setattr(psycopg, "connect", connect)
+    psycopg.connect = connect
     pg = store_module.PostgresStore("unused")
 
     for _ in range(3):
