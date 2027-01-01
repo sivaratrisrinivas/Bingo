@@ -1,0 +1,126 @@
+{
+ "dataset_version": "m2-v1",
+ "dev": {
+  "total": 130,
+  "answerable": 120,
+  "unsupported": 10,
+  "adversarial": 8,
+  "region": {
+   "global": 60,
+   "indian": 60
+  },
+  "popularity": {
+   "popular": 44,
+   "obscure": 38,
+   "mid": 38
+  },
+  "clue": {
+   "one scene or image": 23,
+   "character relationship": 21,
+   "plot gist": 24,
+   "comparison to another film": 13,
+   "actor or language": 20,
+   "misremembered dialogue": 19
+  },
+  "error": {
+   "wrong year or country": 24,
+   "accurate but paraphrased": 27,
+   "details mixed up with another film": 23,
+   "wrong actor": 24,
+   "misspelled distinctive word": 22
+  },
+  "style": {
+   "Hinglish or another mix": 29,
+   "very short fragments": 31,
+   "one casual sentence": 32,
+   "long personal story": 28
+  },
+  "indian_bucket": {
+   "Malayalam": 16,
+   "Telugu": 10,
+   "Tamil": 6,
+   "Kannada": 12,
+   "Hindi": 6,
+   "other Indian languages": 10
+  },
+  "generation_round": {
+   "2": 18,
+   "1": 74,
+   "3": 26,
+   "4": 1,
+   "5": 1
+  },
+  "realism": {
+   "4": 113,
+   "5": 7
+  },
+  "unsupported_kinds": {
+   "tv show": 3,
+   "film not in catalog": 2,
+   "nonsense": 2,
+   "general recommendation": 2,
+   "not a movie search": 1
+  }
+ },
+ "test": {
+  "total": 130,
+  "answerable": 120,
+  "unsupported": 10,
+  "adversarial": 12,
+  "region": {
+   "global": 60,
+   "indian": 60
+  },
+  "popularity": {
+   "popular": 36,
+   "obscure": 42,
+   "mid": 42
+  },
+  "clue": {
+   "actor or language": 19,
+   "plot gist": 24,
+   "character relationship": 22,
+   "misremembered dialogue": 19,
+   "one scene or image": 23,
+   "comparison to another film": 13
+  },
+  "error": {
+   "wrong actor": 25,
+   "accurate but paraphrased": 27,
+   "details mixed up with another film": 22,
+   "misspelled distinctive word": 22,
+   "wrong year or country": 24
+  },
+  "style": {
+   "very short fragments": 30,
+   "Hinglish or another mix": 29,
+   "long personal story": 28,
+   "one casual sentence": 33
+  },
+  "indian_bucket": {
+   "Telugu": 15,
+   "Kannada": 12,
+   "Malayalam": 8,
+   "Tamil": 9,
+   "other Indian languages": 14,
+   "Hindi": 2
+  },
+  "generation_round": {
+   "2": 22,
+   "3": 34,
+   "1": 59,
+   "4": 5
+  },
+  "realism": {
+   "4": 114,
+   "5": 6
+  },
+  "unsupported_kinds": {
+   "tv show": 3,
+   "film not in catalog": 2,
+   "nonsense": 2,
+   "general recommendation": 2,
+   "not a movie search": 1
+  }
+ }
+}

@@ -1,0 +1,200 @@
+{
+  "final": [
+    {
+      "name": "BM25",
+      "r5": "0.8500 (102/120)",
+      "r20": "0.8917 (107/120)",
+      "r50": "0.9500 (114/120)",
+      "mrr": "0.7944",
+      "comparison": "8/13"
+    },
+    {
+      "name": "Equal RRF",
+      "r5": "0.7917 (95/120)",
+      "r20": "0.9167 (110/120)",
+      "r50": "0.9417 (113/120)",
+      "mrr": "0.6908",
+      "comparison": "6/13"
+    },
+    {
+      "name": "Weighted RRF",
+      "r5": "0.8583 (103/120)",
+      "r20": "0.9083 (109/120)",
+      "r50": "0.9500 (114/120)",
+      "mrr": "0.7883",
+      "comparison": "8/13"
+    }
+  ],
+  "semantic": {
+    "name": "Semantic search",
+    "r5": "0.4917 (59/120)",
+    "r20": "0.7083 (85/120)",
+    "r50": "0.7667 (92/120)",
+    "mrr": "0.3918",
+    "comparison": "4/13"
+  },
+  "deltas": [
+    {
+      "name": "Weighted RRF minus equal RRF",
+      "metric": "Recall@5",
+      "diff": "+0.0667",
+      "ci": "+0.0167 to +0.1250",
+      "changed": "10 / 2"
+    },
+    {
+      "name": "Weighted RRF minus equal RRF",
+      "metric": "MRR@10",
+      "diff": "+0.0975",
+      "ci": "+0.0525 to +0.1459",
+      "changed": "28 / 6"
+    },
+    {
+      "name": "Weighted RRF minus BM25",
+      "metric": "Recall@5",
+      "diff": "+0.0083",
+      "ci": "0.0000 to +0.0250",
+      "changed": "1 / 0"
+    },
+    {
+      "name": "Weighted RRF minus BM25",
+      "metric": "MRR@10",
+      "diff": "-0.0061",
+      "ci": "-0.0459 to +0.0328",
+      "changed": "9 / 10"
+    }
+  ],
+  "dev": [
+    {
+      "name": "BM25",
+      "r5": "0.8417 (101/120)",
+      "r20": "0.9083 (109/120)",
+      "r50": "0.9500 (114/120)",
+      "mrr": "0.7521",
+      "comparison": "7/13"
+    },
+    {
+      "name": "Semantic search",
+      "r5": "0.6083 (73/120)",
+      "r20": "0.7750 (93/120)",
+      "r50": "0.8583 (103/120)",
+      "mrr": "0.4946",
+      "comparison": "7/13"
+    },
+    {
+      "name": "Equal RRF",
+      "r5": "0.8417 (101/120)",
+      "r20": "0.9417 (113/120)",
+      "r50": "0.9583 (115/120)",
+      "mrr": "0.7355",
+      "comparison": "8/13"
+    },
+    {
+      "name": "Weighted RRF",
+      "r5": "0.8833 (106/120)",
+      "r20": "0.9083 (109/120)",
+      "r50": "0.9500 (114/120)",
+      "mrr": "0.7723",
+      "comparison": "7/13"
+    },
+    {
+      "name": "Weighted RRF, drop named reference film",
+      "r5": "0.8833 (106/120)",
+      "r20": "0.9083 (109/120)",
+      "r50": "0.9583 (115/120)",
+      "mrr": "0.7820",
+      "comparison": "7/13"
+    },
+    {
+      "name": "Equal RRF, drop named reference film",
+      "r5": "0.8583 (103/120)",
+      "r20": "0.9417 (113/120)",
+      "r50": "0.9583 (115/120)",
+      "mrr": "0.7387",
+      "comparison": "9/13"
+    },
+    {
+      "name": "Weighted RRF, strip named title from query",
+      "r5": "0.8833 (106/120)",
+      "r20": "0.9083 (109/120)",
+      "r50": "0.9417 (113/120)",
+      "mrr": "0.7703",
+      "comparison": "8/13"
+    },
+    {
+      "name": "Weighted RRF with Groq query rewrite",
+      "r5": "0.8917 (107/120)",
+      "r20": "0.9083 (109/120)",
+      "r50": "0.9417 (113/120)",
+      "mrr": "0.7835",
+      "comparison": "8/13"
+    },
+    {
+      "name": "Weighted RRF with Groq rewrite, drop named film",
+      "r5": "0.8917 (107/120)",
+      "r20": "0.9083 (109/120)",
+      "r50": "0.9417 (113/120)",
+      "mrr": "0.7835",
+      "comparison": "8/13"
+    },
+    {
+      "name": "Weighted RRF, rerank queries with comparison wording",
+      "r5": "0.8833 (106/120)",
+      "r20": "0.9083 (109/120)",
+      "r50": "0.9500 (114/120)",
+      "mrr": "0.7524",
+      "comparison": "7/13"
+    },
+    {
+      "name": "Weighted RRF, rerank every query",
+      "r5": "0.8333 (100/120)",
+      "r20": "0.9083 (109/120)",
+      "r50": "0.9500 (114/120)",
+      "mrr": "0.6757",
+      "comparison": "7/13"
+    }
+  ],
+  "clues": [
+    {
+      "name": "actor or language",
+      "n": 19,
+      "bm25": "18/19",
+      "equal_rrf": "19/19",
+      "weighted_rrf": "19/19"
+    },
+    {
+      "name": "character relationship",
+      "n": 22,
+      "bm25": "21/22",
+      "equal_rrf": "19/22",
+      "weighted_rrf": "21/22"
+    },
+    {
+      "name": "comparison to another film",
+      "n": 13,
+      "bm25": "8/13",
+      "equal_rrf": "6/13",
+      "weighted_rrf": "8/13"
+    },
+    {
+      "name": "misremembered dialogue",
+      "n": 19,
+      "bm25": "12/19",
+      "equal_rrf": "12/19",
+      "weighted_rrf": "12/19"
+    },
+    {
+      "name": "one scene or image",
+      "n": 23,
+      "bm25": "21/23",
+      "equal_rrf": "16/23",
+      "weighted_rrf": "21/23"
+    },
+    {
+      "name": "plot gist",
+      "n": 24,
+      "bm25": "22/24",
+      "equal_rrf": "23/24",
+      "weighted_rrf": "22/24"
+    }
+  ]
+}

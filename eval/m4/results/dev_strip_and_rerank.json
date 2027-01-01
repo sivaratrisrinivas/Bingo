@@ -1,0 +1,106 @@
+{
+ "split": "dev",
+ "note": "Dev only. Compared with weighted RRF.",
+ "strip_named_title": {
+  "n": 120,
+  "recall@5": 0.8833,
+  "hits@5": 106,
+  "recall@20": 0.9083,
+  "hits@20": 109,
+  "recall@50": 0.9417,
+  "hits@50": 113,
+  "mrr@10": 0.7703,
+  "comparison_hits@5": 8,
+  "comparison_n": 13,
+  "paired_vs_weighted_rrf": {
+   "recall@5": {
+    "diff": 0,
+    "ci95": [
+     -0.025,
+     0.025
+    ],
+    "cases_improved": 1,
+    "cases_worsened": 1
+   },
+   "mrr@10": {
+    "diff": -0.002,
+    "ci95": [
+     -0.0125,
+     0.0049
+    ],
+    "cases_improved": 2,
+    "cases_worsened": 1
+   }
+  }
+ },
+ "rerank_cue": {
+  "n": 120,
+  "recall@5": 0.8833,
+  "hits@5": 106,
+  "recall@20": 0.9083,
+  "hits@20": 109,
+  "recall@50": 0.95,
+  "hits@50": 114,
+  "mrr@10": 0.7524,
+  "comparison_hits@5": 7,
+  "comparison_n": 13,
+  "paired_vs_weighted_rrf": {
+   "recall@5": {
+    "diff": 0,
+    "ci95": [
+     -0.025,
+     0.025
+    ],
+    "cases_improved": 1,
+    "cases_worsened": 1
+   },
+   "mrr@10": {
+    "diff": -0.02,
+    "ci95": [
+     -0.0467,
+     0.0019
+    ],
+    "cases_improved": 4,
+    "cases_worsened": 6
+   }
+  },
+  "latency_ms_p50": 256.75,
+  "latency_n": 24
+ },
+ "rerank_all": {
+  "n": 120,
+  "recall@5": 0.8333,
+  "hits@5": 100,
+  "recall@20": 0.9083,
+  "hits@20": 109,
+  "recall@50": 0.95,
+  "hits@50": 114,
+  "mrr@10": 0.6757,
+  "comparison_hits@5": 7,
+  "comparison_n": 13,
+  "paired_vs_weighted_rrf": {
+   "recall@5": {
+    "diff": -0.05,
+    "ci95": [
+     -0.1,
+     -0.0083
+    ],
+    "cases_improved": 1,
+    "cases_worsened": 7
+   },
+   "mrr@10": {
+    "diff": -0.0966,
+    "ci95": [
+     -0.1571,
+     -0.0385
+    ],
+    "cases_improved": 14,
+    "cases_worsened": 32
+   }
+  },
+  "latency_ms_p50": 259.25,
+  "latency_ms_mean": 294.7,
+  "neurons_mean": 2.2665,
+  "neurons_sum_130": 294.646
+ }
+}

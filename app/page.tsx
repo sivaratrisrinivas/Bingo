@@ -229,6 +229,7 @@ export default function Home() {
       )}
 
       <footer>
+        <p><a href="/results">Search evaluation results</a></p>
         Film details come from Wikidata (CC0). Plot summaries and introductions come from Wikipedia and are used under{" "}
         <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Each card links to its Wikipedia article.
       </footer>

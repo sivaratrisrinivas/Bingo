@@ -1,0 +1,27 @@
+{
+ "note": "Open codes written by the Bingo agent while reading dev traces only. One primary cause per case and mode. Case ids are shown without the m2-dev- prefix. These are agent notes for error analysis, not captain labels.",
+ "semantic_not_top5": {
+  "short_or_generic_clues_lose_to_loose_theme_matches": ["Q108970067", "Q112030632", "Q15401703", "Q2561440", "Q29832413", "Q45394", "Q639481", "Q7137140", "Q7489069", "Q949228", "Q18124623", "Q319783"],
+  "literal_word_or_spelling_pull": ["Q110351136", "Q115931717", "Q152456", "Q304030", "Q935945"],
+  "dialogue_or_quoted_line_not_matched": ["Q1343846", "Q1796783", "Q204191", "Q261923", "Q28127559", "Q30612603", "Q3067642", "Q3350433", "Q465979", "Q4766866", "Q640276", "Q7654086"],
+  "named_film_in_comparison_pulls_results": ["Q1130310", "Q1137236", "Q17047831", "Q19899083", "Q39970", "Q553920", "Q55815650", "Q649165"],
+  "wrong_actor_year_or_country_in_query": ["Q112083510", "Q221305", "Q2513681", "Q47492499"],
+  "broad_metadata_query_many_films_fit": ["Q626101"],
+  "names_or_specific_details_not_picked_up": ["Q112977213", "Q27957908", "Q27959455", "Q5006132", "Q5657943"]
+ },
+ "hybrid_not_top5": {
+  "first_pass_miss": ["Q17047831", "Q304030", "Q3067642"],
+  "fusion_miss": ["Q1130310", "Q47492499"],
+  "ranking_miss_semantic_demoted_a_bm25_top5_hit": ["Q112030632", "Q112083510", "Q112977213", "Q465979", "Q4766866", "Q553920", "Q7654086"],
+  "ranking_miss_semantic_hit_diluted_by_bm25": ["Q1286387", "Q466514", "Q633571", "Q753517"],
+  "ranking_miss_both_retrievers_weak": ["Q221305", "Q30612603", "Q626101"]
+ },
+ "bm25_not_top5": {
+  "named_film_in_comparison_pulls_results": ["Q1111228", "Q1130310", "Q17047831", "Q466514", "Q633571", "Q753517"],
+  "misspelling_breaks_keyword_match": ["Q1286387", "Q304030"],
+  "dialogue_or_thin_clue": ["Q30612603", "Q3067642"],
+  "wrong_year_country_or_actor": ["Q221305", "Q47492499"],
+  "broad_metadata_query_many_films_fit": ["Q626101"],
+  "other_ranking_miss_inside_top_20": ["Q1137236", "Q15401703", "Q2151097", "Q649165", "Q639611", "Q99900595"]
+ }
+}

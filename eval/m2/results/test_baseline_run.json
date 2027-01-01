@@ -1,0 +1,10 @@
+{
+ "record": "Official baseline run of the frozen test split, with BM25, semantic and hybrid retrieval.",
+ "finished_at_utc": "2027-01-01T20:10:03Z",
+ "results_file": "eval/m2/results/baseline_test.json",
+ "results_sha256": "3986e91f9796e3b1a644382e3fbfc23a9a4b1452d0a0706e2b5dd2e34b20bea4",
+ "test_sha256": "021bf89388be60b8b174f42e71decae8b390806a5d5b5638941dea18b2ca76f6",
+ "code_commit": "7178e040abaf7e777894bacf9043e5601e1df689",
+ "previous_test_run": "At commit ed6e883, the earlier run evaluated BM25 only on test; semantic and hybrid could not run because no embeddings existed.",
+ "policy": "Do not tune on this test split. Run it again only for the chosen final version."
+}

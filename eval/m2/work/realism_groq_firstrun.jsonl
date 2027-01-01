@@ -1,0 +1,158 @@
+{"qid": "Q1111228", "round": 1, "score": 5, "reason": "Natural comparison with a known film, realistic phrasing.", "judge": "claude-haiku-5-5"}
+{"qid": "Q112977213", "round": 1, "score": 5, "reason": "Clear plot description, typical of a half‑remembered movie search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q1130310", "round": 1, "score": 5, "reason": "Mixed language but realistic, typical of a user’s memory.", "judge": "claude-haiku-5-5"}
+{"qid": "Q1132575", "round": 1, "score": 4, "reason": "Vague but plausible; slight awkwardness in wording.", "judge": "claude-haiku-5-5"}
+{"qid": "Q1137236", "round": 1, "score": 5, "reason": "Specific comparison, realistic phrasing.", "judge": "claude-haiku-5-5"}
+{"qid": "Q1138349", "round": 1, "score": 4, "reason": "Odd name mix but still a realistic attempt to recall a film.", "judge": "claude-haiku-5-5"}
+{"qid": "Q114876737", "round": 1, "score": 5, "reason": "Very detailed memory, realistic style for a search query.", "judge": "claude-haiku-5-5"}
+{"qid": "Q123690368", "round": 1, "score": 5, "reason": "Clear, realistic description of a plot.", "judge": "claude-haiku-5-5"}
+{"qid": "Q1286387", "round": 1, "score": 5, "reason": "Typical half‑remembered plot description.", "judge": "claude-haiku-5-5"}
+{"qid": "Q1305029", "round": 1, "score": 1, "reason": "Not a movie search; poetic description of a theatre experience.", "judge": "claude-haiku-5-5"}
+{"qid": "Q1341009", "round": 1, "score": 5, "reason": "Natural Hindi mix, specific actors and plot detail.", "judge": "claude-haiku-5-5"}
+{"qid": "Q152456", "round": 1, "score": 4, "reason": "Realistic but slightly awkward actor mix.", "judge": "claude-haiku-5-5"}
+{"qid": "Q1545129", "round": 1, "score": 5, "reason": "Typical memory of a film with specific actors.", "judge": "claude-haiku-5-5"}
+{"qid": "Q1583771", "round": 1, "score": 5, "reason": "Concrete plot details, realistic.", "judge": "claude-haiku-5-5"}
+{"qid": "Q1803756", "round": 1, "score": 4, "reason": "Specific but slightly odd combination of details.", "judge": "claude-haiku-5-5"}
+{"qid": "Q1807931", "round": 1, "score": 4, "reason": "Plausible memory with mixed details.", "judge": "claude-haiku-5-5"}
+{"qid": "Q204191", "round": 1, "score": 5, "reason": "Common line recall query.", "judge": "claude-haiku-5-5"}
+{"qid": "Q221305", "round": 1, "score": 4, "reason": "Realistic but somewhat vague.", "judge": "claude-haiku-5-5"}
+{"qid": "Q261923", "round": 1, "score": 5, "reason": "Typical line and plot recall.", "judge": "claude-haiku-5-5"}
+{"qid": "Q269810", "round": 1, "score": 5, "reason": "Typical memory of a film with actors and plot.", "judge": "claude-haiku-5-5"}
+{"qid": "Q27959455", "round": 1, "score": 2, "reason": "Implausible combination of Yalitza Aparicio and a 1970 Mexican film.", "judge": "claude-haiku-5-5"}
+{"qid": "Q29446", "round": 1, "score": 4, "reason": "Typical vague horror description, realistic.", "judge": "claude-haiku-5-5"}
+{"qid": "Q304030", "round": 1, "score": 4, "reason": "Mixed language, realistic half‑remembered query.", "judge": "claude-haiku-5-5"}
+{"qid": "Q308920", "round": 1, "score": 3, "reason": "Odd mix of shows, somewhat stilted.", "judge": "claude-haiku-5-5"}
+{"qid": "Q31202708", "round": 1, "score": 4, "reason": "Plausible description of a Tom Cruise action film.", "judge": "claude-haiku-5-5"}
+{"qid": "Q32433", "round": 1, "score": 5, "reason": "Very detailed, realistic memory of a historical drama.", "judge": "claude-haiku-5-5"}
+{"qid": "Q327685", "round": 1, "score": 2, "reason": "Unrealistic cast and plot, artificial.", "judge": "claude-haiku-5-5"}
+{"qid": "Q334763", "round": 1, "score": 4, "reason": "Typical thriller description, realistic.", "judge": "claude-haiku-5-5"}
+{"qid": "Q3599091", "round": 1, "score": 2, "reason": "Unlikely scenario, artificial.", "judge": "claude-haiku-5-5"}
+{"qid": "Q383355", "round": 1, "score": 4, "reason": "Plausible description of a Marilyn Monroe musical.", "judge": "claude-haiku-5-5"}
+{"qid": "Q39946", "round": 1, "score": 5, "reason": "Detailed, realistic memory of a Japanese adventure film.", "judge": "claude-haiku-5-5"}
+{"qid": "Q61448040", "round": 1, "score": 5, "reason": "Specific, plausible description of a Korean film with class themes.", "judge": "claude-haiku-5-5"}
+{"qid": "Q633571", "round": 1, "score": 4, "reason": "Vague but realistic enough to be a remembered scene.", "judge": "claude-haiku-5-5"}
+{"qid": "Q639481", "round": 1, "score": 3, "reason": "Mentions a specific actor and odd details; still could be a memory.", "judge": "claude-haiku-5-5"}
+{"qid": "Q660245", "round": 1, "score": 4, "reason": "Specific year, setting, and plot elements; realistic.", "judge": "claude-haiku-5-5"}
+{"qid": "Q753517", "round": 1, "score": 4, "reason": "Clear comparison to Matrix and mention of actor; realistic.", "judge": "claude-haiku-5-5"}
+{"qid": "Q935945", "round": 1, "score": 5, "reason": "Very specific plot detail; realistic.", "judge": "claude-haiku-5-5"}
+{"qid": "Q108970067", "round": 1, "score": 4, "reason": "Typical memory of a party drama; realistic.", "judge": "claude-haiku-5-5"}
+{"qid": "Q110351136", "round": 1, "score": 4, "reason": "Common trope; realistic.", "judge": "claude-haiku-5-5"}
+{"qid": "Q112030632", "round": 1, "score": 4, "reason": "Typical family drama; realistic.", "judge": "claude-haiku-5-5"}
+{"qid": "Q1134677", "round": 1, "score": 2, "reason": "Too many unrelated keywords, feels artificial.", "judge": "claude-haiku-5-5"}
+{"qid": "Q122021056", "round": 1, "score": 4, "reason": "Detailed memory, realistic style.", "judge": "claude-haiku-5-5"}
+{"qid": "Q124467044", "round": 1, "score": 4, "reason": "Specific scene and details, realistic.", "judge": "claude-haiku-5-5"}
+{"qid": "Q13010360", "round": 1, "score": 2, "reason": "Odd word choices, likely artificial.", "judge": "claude-haiku-5-5"}
+{"qid": "Q1343846", "round": 1, "score": 3, "reason": "Short and vague, but could be a real recollection.", "judge": "claude-haiku-5-5"}
+{"qid": "Q134972728", "round": 1, "score": 2, "reason": "Implausible premise, feels fabricated.", "judge": "claude-haiku-5-5"}
+{"qid": "Q15401703", "round": 1, "score": 4, "reason": "Clear plot description, realistic.", "judge": "claude-haiku-5-5"}
+{"qid": "Q17047831", "round": 1, "score": 4, "reason": "Comparative description, realistic.", "judge": "claude-haiku-5-5"}
+{"qid": "Q1796783", "round": 1, "score": 4, "reason": "Direct quote, realistic.", "judge": "claude-haiku-5-5"}
+{"qid": "Q18124623", "round": 1, "score": 4, "reason": "Detailed but plausible memory.", "judge": "claude-haiku-5-5"}
+{"qid": "Q18398140", "round": 1, "score": 2, "reason": "Too many bizarre, unrelated details; feels fabricated.", "judge": "claude-haiku-5-5"}
+{"qid": "Q18703181", "round": 1, "score": 4, "reason": "Realistic mention of actors and roles, slight awkward phrasing.", "judge": "claude-haiku-5-5"}
+{"qid": "Q19899083", "round": 1, "score": 5, "reason": "Clear, natural description of a film plot.", "judge": "claude-haiku-5-5"}
+{"qid": "Q21646605", "round": 1, "score": 5, "reason": "Typical memory of a Kannada film with actor and plot.", "judge": "claude-haiku-5-5"}
+{"qid": "Q217330", "round": 1, "score": 5, "reason": "Realistic recall of a Malayalam film and specific scene.", "judge": "claude-haiku-5-5"}
+{"qid": "Q2561440", "round": 1, "score": 1, "reason": "Incoherent, not a movie search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q2665454", "round": 1, "score": 3, "reason": "Vague, but could be a real memory.", "judge": "claude-haiku-5-5"}
+{"qid": "Q27957908", "round": 1, "score": 1, "reason": "Nonsense, not a film search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q2819997", "round": 1, "score": 2, "reason": "Awkward, unclear, likely artificial.", "judge": "claude-haiku-5-5"}
+{"qid": "Q29832413", "round": 1, "score": 4, "reason": "Plausible description of a scene, slightly awkward.", "judge": "claude-haiku-5-5"}
+{"qid": "Q30612603", "round": 1, "score": 5, "reason": "Typical memory of a quote from a recent film.", "judge": "claude-haiku-5-5"}
+{"qid": "Q3067642", "round": 1, "score": 5, "reason": "Common recall of a line from a 2014 movie.", "judge": "claude-haiku-5-5"}
+{"qid": "Q3350433", "round": 1, "score": 5, "reason": "Specific plot detail and era make it realistic.", "judge": "claude-haiku-5-5"}
+{"qid": "Q3427776", "round": 1, "score": 4, "reason": "Unusual execution method but still a plausible film description.", "judge": "claude-haiku-5-5"}
+{"qid": "Q3521366", "round": 1, "score": 5, "reason": "Very detailed recollection of a Tamil smuggling film.", "judge": "claude-haiku-5-5"}
+{"qid": "Q3524809", "round": 1, "score": 4, "reason": "Specific sports and plot elements, realistic.", "judge": "claude-haiku-5-5"}
+{"qid": "Q3530081", "round": 1, "score": 4, "reason": "Detailed horror plot, plausible.", "judge": "claude-haiku-5-5"}
+{"qid": "Q4766866", "round": 1, "score": 4, "reason": "Typical action film description with a memorable line.", "judge": "claude-haiku-5-5"}
+{"qid": "Q4771044", "round": 1, "score": 2, "reason": "Mismatch of actor, director, and language suggests artificial.", "judge": "claude-haiku-5-5"}
+{"qid": "Q4820549", "round": 1, "score": 4, "reason": "Common spy film trope, realistic.", "judge": "claude-haiku-5-5"}
+{"qid": "Q4913971", "round": 1, "score": 5, "reason": "Natural description of a Kannada film with a gangster friend and daughter twist.", "judge": "claude-haiku-5-5"}
+{"qid": "Q5006132", "round": 1, "score": 5, "reason": "Typical Malayalam detective query with a German Shepherd detail.", "judge": "claude-haiku-5-5"}
+{"qid": "Q5104414", "round": 1, "score": 5, "reason": "Specific 1970s Kannada film clue about drum playing untouchable.", "judge": "claude-haiku-5-5"}
+{"qid": "Q55636105", "round": 1, "score": 4, "reason": "Plausible but slightly awkward wording about a 2019 Malayalam drama.", "judge": "claude-haiku-5-5"}
+{"qid": "Q5657943", "round": 1, "score": 3, "reason": "Odd but understandable historical film description.", "judge": "claude-haiku-5-5"}
+{"qid": "Q614787", "round": 1, "score": 5, "reason": "Very detailed, realistic memory of a film plot.", "judge": "claude-haiku-5-5"}
+{"qid": "Q6214700", "round": 1, "score": 3, "reason": "Vague and generic, but could be a real recollection.", "judge": "claude-haiku-5-5"}
+{"qid": "Q640276", "round": 1, "score": 2, "reason": "Confusing misheard quote, less likely a real search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q67202673", "round": 1, "score": 5, "reason": "Clear, realistic description of a 2019 Malayalam film.", "judge": "claude-haiku-5-5"}
+{"qid": "Q7105147", "round": 1, "score": 5, "reason": "Typical historical drama query with year and actor hint.", "judge": "claude-haiku-5-5"}
+{"qid": "Q7130282", "round": 1, "score": 5, "reason": "Very natural description of a regional film.", "judge": "claude-haiku-5-5"}
+{"qid": "Q7137140", "round": 1, "score": 5, "reason": "Specific historical setting, realistic phrasing.", "judge": "claude-haiku-5-5"}
+{"qid": "Q7144198", "round": 1, "score": 4, "reason": "Plausible but mentions Rajinikanth in a way that feels slightly forced.", "judge": "claude-haiku-5-5"}
+{"qid": "Q7195927", "round": 1, "score": 5, "reason": "Long, vivid memory, typical of a real search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q7489069", "round": 1, "score": 5, "reason": "Clear plot details, realistic query.", "judge": "claude-haiku-5-5"}
+{"qid": "Q7654086", "round": 1, "score": 5, "reason": "Specific line and genre, realistic.", "judge": "claude-haiku-5-5"}
+{"qid": "Q8050748", "round": 1, "score": 5, "reason": "Typical romance query with names.", "judge": "claude-haiku-5-5"}
+{"qid": "Q949228", "round": 1, "score": 5, "reason": "Specific festival and plot, realistic.", "judge": "claude-haiku-5-5"}
+{"qid": "Q1130211", "round": 1, "score": 5, "reason": "Cross-cultural plot, realistic phrasing.", "judge": "claude-haiku-5-5"}
+{"qid": "Q1140578", "round": 1, "score": 5, "reason": "Detailed description, realistic for a Netflix fan.", "judge": "claude-haiku-5-5"}
+{"qid": "Q117464", "round": 1, "score": 2, "reason": "Too detailed and oddly specific, sounds fabricated.", "judge": "claude-haiku-5-5"}
+{"qid": "Q1216770", "round": 1, "score": 2, "reason": "Implausible plot, likely made up.", "judge": "claude-haiku-5-5"}
+{"qid": "Q144756", "round": 1, "score": 4, "reason": "Plausible memory of a Swedish horror film.", "judge": "claude-haiku-5-5"}
+{"qid": "Q1508611", "round": 1, "score": 4, "reason": "Realistic vague recollection of a 1930s French film.", "judge": "claude-haiku-5-5"}
+{"qid": "Q15220568", "round": 1, "score": 4, "reason": "Believable description of a 2014 Indian-French film.", "judge": "claude-haiku-5-5"}
+{"qid": "Q153677", "round": 1, "score": 4, "reason": "Typical Western memory, realistic.", "judge": "claude-haiku-5-5"}
+{"qid": "Q15972383", "round": 1, "score": 4, "reason": "Reasonable recollection of a Russian film.", "judge": "claude-haiku-5-5"}
+{"qid": "Q2100881", "round": 1, "score": 3, "reason": "Very vague, but could be a real memory.", "judge": "claude-haiku-5-5"}
+{"qid": "Q24053265", "round": 1, "score": 2, "reason": "Implausible director/actor combo, likely fabricated.", "judge": "claude-haiku-5-5"}
+{"qid": "Q385494", "round": 1, "score": 4, "reason": "Typical Russian film memory, realistic.", "judge": "claude-haiku-5-5"}
+{"qid": "Q451434", "round": 1, "score": 5, "reason": "Very detailed, realistic memory of a film.", "judge": "claude-haiku-5-5"}
+{"qid": "Q464651", "round": 1, "score": 5, "reason": "Specific plot details, plausible search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q488169", "round": 1, "score": 5, "reason": "Mixed language, but realistic description.", "judge": "claude-haiku-5-5"}
+{"qid": "Q497311", "round": 1, "score": 5, "reason": "Detailed, realistic recollection.", "judge": "claude-haiku-5-5"}
+{"qid": "Q56703347", "round": 1, "score": 4, "reason": "Vague but could be a real search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q595", "round": 1, "score": 4, "reason": "Comparative description, realistic.", "judge": "claude-haiku-5-5"}
+{"qid": "Q59931", "round": 1, "score": 5, "reason": "Specific plot, realistic.", "judge": "claude-haiku-5-5"}
+{"qid": "Q603263", "round": 1, "score": 5, "reason": "Specific film comparison, realistic.", "judge": "claude-haiku-5-5"}
+{"qid": "Q637820", "round": 1, "score": 3, "reason": "Very vague, but could be a memory.", "judge": "claude-haiku-5-5"}
+{"qid": "Q7765993", "round": 1, "score": 1, "reason": "Not a movie search, nonsense.", "judge": "claude-haiku-5-5"}
+{"qid": "Q80322391", "round": 1, "score": 4, "reason": "Realistic but slightly awkward phrasing.", "judge": "claude-haiku-5-5"}
+{"qid": "Q833299", "round": 1, "score": 5, "reason": "Very detailed, typical of a half‑remembered film.", "judge": "claude-haiku-5-5"}
+{"qid": "Q833530", "round": 1, "score": 3, "reason": "Understandable but generic and vague.", "judge": "claude-haiku-5-5"}
+{"qid": "Q84362533", "round": 1, "score": 2, "reason": "Statement rather than a search query.", "judge": "claude-haiku-5-5"}
+{"qid": "Q849162", "round": 1, "score": 5, "reason": "Detailed, realistic recollection.", "judge": "claude-haiku-5-5"}
+{"qid": "Q874496", "round": 1, "score": 4, "reason": "Plausible quote search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q903257", "round": 1, "score": 4, "reason": "Typical memory of a line.", "judge": "claude-haiku-5-5"}
+{"qid": "Q922402", "round": 1, "score": 3, "reason": "Specific but somewhat artificial.", "judge": "claude-haiku-5-5"}
+{"qid": "Q970089", "round": 1, "score": 4, "reason": "Realistic scenario.", "judge": "claude-haiku-5-5"}
+{"qid": "Q109701344", "round": 1, "score": 5, "reason": "Detailed, realistic recollection.", "judge": "claude-haiku-5-5"}
+{"qid": "Q1134648", "round": 1, "score": 5, "reason": "Very specific, realistic phrasing for a remembered scene.", "judge": "claude-haiku-5-5"}
+{"qid": "Q114322727", "round": 1, "score": 5, "reason": "Clear, realistic description of a memorable scene.", "judge": "claude-haiku-5-5"}
+{"qid": "Q121842080", "round": 1, "score": 5, "reason": "Specific details make it sound like a genuine recollection.", "judge": "claude-haiku-5-5"}
+{"qid": "Q123169099", "round": 1, "score": 4, "reason": "Odd but plausible memory; slight awkwardness.", "judge": "claude-haiku-5-5"}
+{"qid": "Q14563975", "round": 1, "score": 3, "reason": "Too vague and generic for a real memory.", "judge": "claude-haiku-5-5"}
+{"qid": "Q1493345", "round": 1, "score": 4, "reason": "Mixed language but realistic phrasing.", "judge": "claude-haiku-5-5"}
+{"qid": "Q16243793", "round": 1, "score": 4, "reason": "Long poetic description, but could be a genuine recollection.", "judge": "claude-haiku-5-5"}
+{"qid": "Q16253073", "round": 1, "score": 3, "reason": "Generic action hero phrasing, somewhat odd.", "judge": "claude-haiku-5-5"}
+{"qid": "Q18170280", "round": 1, "score": 2, "reason": "Unnatural mix of details, feels artificial.", "judge": "claude-haiku-5-5"}
+{"qid": "Q19579844", "round": 1, "score": 4, "reason": "Plausible scenario, realistic wording.", "judge": "claude-haiku-5-5"}
+{"qid": "Q19824844", "round": 1, "score": 5, "reason": "Typical line recall", "judge": "claude-haiku-5-5"}
+{"qid": "Q22251913", "round": 1, "score": 5, "reason": "Specific but realistic comparison", "judge": "claude-haiku-5-5"}
+{"qid": "Q320574", "round": 1, "score": 5, "reason": "Detailed plot memory", "judge": "claude-haiku-5-5"}
+{"qid": "Q3234794", "round": 1, "score": 4, "reason": "Odd but plausible scenario", "judge": "claude-haiku-5-5"}
+{"qid": "Q3350613", "round": 1, "score": 3, "reason": "Mixed language, vague details", "judge": "claude-haiku-5-5"}
+{"qid": "Q3471929", "round": 1, "score": 4, "reason": "Common relationship trope", "judge": "claude-haiku-5-5"}
+{"qid": "Q3525225", "round": 1, "score": 4, "reason": "Specific occupation and plot", "judge": "claude-haiku-5-5"}
+{"qid": "Q3630260", "round": 1, "score": 4, "reason": "Unusual but realistic", "judge": "claude-haiku-5-5"}
+{"qid": "Q3764992", "round": 1, "score": 5, "reason": "Very specific but realistic", "judge": "claude-haiku-5-5"}
+{"qid": "Q4667369", "round": 1, "score": 5, "reason": "Line recall with actor detail", "judge": "claude-haiku-5-5"}
+{"qid": "Q4668217", "round": 1, "score": 5, "reason": "Natural phrasing, realistic memory of a film", "judge": "claude-haiku-5-5"}
+{"qid": "Q4750868", "round": 1, "score": 4, "reason": "Realistic but a bit vague", "judge": "claude-haiku-5-5"}
+{"qid": "Q4802580", "round": 1, "score": 5, "reason": "Specific plot details, realistic", "judge": "claude-haiku-5-5"}
+{"qid": "Q4842232", "round": 1, "score": 3, "reason": "Very long, includes fantastical elements, odd", "judge": "claude-haiku-5-5"}
+{"qid": "Q504829", "round": 1, "score": 4, "reason": "Simple, realistic query", "judge": "claude-haiku-5-5"}
+{"qid": "Q5139691", "round": 1, "score": 3, "reason": "Vague but plausible", "judge": "claude-haiku-5-5"}
+{"qid": "Q5515229", "round": 1, "score": 5, "reason": "Specific details, realistic", "judge": "claude-haiku-5-5"}
+{"qid": "Q60424165", "round": 1, "score": 3, "reason": "Very long, many fantastical details, odd", "judge": "claude-haiku-5-5"}
+{"qid": "Q60738056", "round": 1, "score": 3, "reason": "Long, somewhat odd details", "judge": "claude-haiku-5-5"}
+{"qid": "Q60738626", "round": 1, "score": 5, "reason": "Specific, realistic memory", "judge": "claude-haiku-5-5"}
+{"qid": "Q6116189", "round": 1, "score": 5, "reason": "Very detailed, realistic memory description.", "judge": "claude-haiku-5-5"}
+{"qid": "Q622382", "round": 1, "score": 4, "reason": "Specific but plausible recollection.", "judge": "claude-haiku-5-5"}
+{"qid": "Q6343253", "round": 1, "score": 3, "reason": "Mixes unrelated elements, slightly odd.", "judge": "claude-haiku-5-5"}
+{"qid": "Q639604", "round": 1, "score": 4, "reason": "Clear, realistic query.", "judge": "claude-haiku-5-5"}
+{"qid": "Q65028806", "round": 1, "score": 3, "reason": "Unusual wording but could be a memory.", "judge": "claude-haiku-5-5"}
+{"qid": "Q7135156", "round": 1, "score": 4, "reason": "Typical plot-based search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q97119189", "round": 1, "score": 3, "reason": "Temporal mismatch but still plausible.", "judge": "claude-haiku-5-5"}
+{"qid": "Q97401953", "round": 1, "score": 3, "reason": "Odd but could be a remembered film.", "judge": "claude-haiku-5-5"}

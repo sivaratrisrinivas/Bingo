@@ -1,0 +1,318 @@
+{
+ "m2-dev-Q1111228": {
+  "query": "like The Silence of the Lambs but colorblind thriller 1994 US",
+  "provider": "groq",
+  "rewritten": "colorblind thriller 1994 US",
+  "latency_ms": 274.9,
+  "usage": {
+   "prompt_tokens": 218,
+   "completion_tokens": 71
+  }
+ },
+ "m2-dev-Q1130310": {
+  "query": "jaisa A Beautiful Mind lekin plastic surgeon aur Javier Bardem",
+  "provider": "groq",
+  "rewritten": "jaisa lekin plastic surgeon aur Javier Bardem",
+  "latency_ms": 352.0,
+  "usage": {
+   "prompt_tokens": 216,
+   "completion_tokens": 88
+  }
+ },
+ "m2-dev-Q1137236": {
+  "query": "like The Insider but set in 2011 Canada about FBI boss",
+  "provider": "groq",
+  "rewritten": "set in 2011 Canada about FBI boss",
+  "latency_ms": 364.1,
+  "usage": {
+   "prompt_tokens": 216,
+   "completion_tokens": 63
+  }
+ },
+ "m2-dev-Q114876737": {
+  "query": "I watched a Christmas action film last December where a big guy like Dwayne Johnson teamed up with a hacker to rescue Santa from a villainous winter witch, but the cast list had Chris Evans instead of a wrestler, and the plot felt like a chaotic mix of Santa and Krampus",
+  "provider": "groq",
+  "rewritten": "I watched a Christmas action film last December where a big guy teamed up with a hacker to rescue Santa from a villainous winter witch, but the cast list had Chris Evans instead of a wrestler, and the plot felt like a chaotic mix of Santa and Krampus",
+  "latency_ms": 396.5,
+  "usage": {
+   "prompt_tokens": 259,
+   "completion_tokens": 191
+  }
+ },
+ "m2-dev-Q15080084": {
+  "query": "Ikiru jaisa lekin Kannada mein, ek retired watchman jo pension ke liye dhakke khata hai, Ananth Nag wali movie",
+  "provider": "groq",
+  "rewritten": "ek retired watchman jo pension ke liye dhakke khata hai, Ananth Nag wali Kannada movie",
+  "latency_ms": 291.3,
+  "usage": {
+   "prompt_tokens": 232,
+   "completion_tokens": 102
+  }
+ },
+ "m2-dev-Q17047831": {
+  "query": "like Baahubali but Ajith Kumar hero in Kannada film",
+  "errors": [
+   "groq HTTP 429",
+   "groq HTTP 429",
+   "groq HTTP 429",
+   "groq HTTP 429",
+   "groq HTTP 429"
+  ],
+  "provider": "groq",
+  "rewritten": "Ajith Kumar hero in Kannada film",
+  "latency_ms": 398.3,
+  "usage": {
+   "prompt_tokens": 216,
+   "completion_tokens": 78
+  }
+ },
+ "m2-dev-Q171711": {
+  "query": "woh space movie jisme Kirk Spock aur villain Khan tha, Tom Hardy bhi tha yaar, jaise Wrath of Khan",
+  "errors": [
+   "groq HTTP 429"
+  ],
+  "provider": "groq",
+  "rewritten": "woh space movie jisme Kirk Spock aur villain Khan tha, Tom Hardy bhi tha yaar",
+  "latency_ms": 518.4,
+  "usage": {
+   "prompt_tokens": 229,
+   "completion_tokens": 164
+  }
+ },
+ "m2-dev-Q19899083": {
+  "query": "I saw a movie where a rich guy becomes paralyzed after a skydiving crash and a street‑wise ex‑prisoner starts taking care of him, and they both learn to live without money. I think it’s like a Hindi remake of The Intouchables but set in India, seen on a streaming site last week.",
+  "errors": [
+   "groq HTTP 429",
+   "groq HTTP 429",
+   "groq HTTP 429",
+   "groq HTTP 429",
+   "groq HTTP 429"
+  ],
+  "provider": "groq",
+  "rewritten": "I saw a movie where a rich guy becomes paralyzed after a skydiving crash and a street‑wise ex‑prisoner starts taking care of him, and they both learn to live without money. It’s a Hindi film set in India, seen on a streaming site last week.",
+  "latency_ms": 269.1,
+  "usage": {
+   "prompt_tokens": 270,
+   "completion_tokens": 84
+  }
+ },
+ "m2-dev-Q2151097": {
+  "query": "ek bande ne commissioner ko phone karke bola Mumbai mein bombs hain aur chaar aatankwadi chhodo, lekin last mein woh unko khud maar deta hai, jaise Special 26 mein tha",
+  "errors": [
+   "groq HTTP 429",
+   "groq HTTP 429",
+   "groq HTTP 429"
+  ],
+  "provider": "groq",
+  "rewritten": "ek bande ne commissioner ko phone karke bola Mumbai mein bombs hain aur chaar aatankwadi chhodo, lekin last mein woh unko khud maar deta hai",
+  "latency_ms": 458.9,
+  "usage": {
+   "prompt_tokens": 247,
+   "completion_tokens": 100
+  }
+ },
+ "m2-dev-Q261923": {
+  "query": "I remember a line that went something like “I’m just a guy who likes movies, and I’m not a gangster” from a movie I saw at a friend’s birthday party last year. It was about a loan shark who decides to make movies. I think it was a comedy where a mobster ends up producing a film.",
+  "provider": "groq",
+  "rewritten": "I remember a line that went something like “I’m just a guy who likes movies, and I’m not a gangster” from a movie I saw at a friend’s birthday party last year. It was about a loan shark who decides to make movies. I think it was a comedy where a mobster ends up producing a film.",
+  "latency_ms": 295.0,
+  "usage": {
+   "prompt_tokens": 269,
+   "completion_tokens": 93
+  }
+ },
+ "m2-dev-Q29832413": {
+  "query": "scene where a man with a diesel motor fights a corrupt village president, looks like a different village drama",
+  "errors": [
+   "groq HTTP 429",
+   "groq HTTP 429"
+  ],
+  "provider": "groq",
+  "rewritten": "scene where a man with a diesel motor fights a corrupt village president, looks like a different village drama",
+  "latency_ms": 233.6,
+  "usage": {
+   "prompt_tokens": 223,
+   "completion_tokens": 46
+  }
+ },
+ "m2-dev-Q30612603": {
+  "query": "I remember a line like \"I am the doctor who will make you rich\" but it's from a 2018 film",
+  "errors": [
+   "groq HTTP 429"
+  ],
+  "provider": "groq",
+  "rewritten": "I remember a line like \"I am the doctor who will make you rich\" but it's from a 2018 film",
+  "latency_ms": 238.3,
+  "usage": {
+   "prompt_tokens": 227,
+   "completion_tokens": 50
+  }
+ },
+ "m2-dev-Q308920": {
+  "query": "Bourgeois family dinner meets ambassador like a surreal comedy with weird interruptions, but feels like a satire of the 70s French cinema",
+  "errors": [
+   "groq HTTP 429",
+   "groq HTTP 429"
+  ],
+  "provider": "groq",
+  "rewritten": "Bourgeois family dinner meets ambassador like a surreal comedy with weird interruptions, but feels like a satire of the 70s French cinema",
+  "latency_ms": 442.8,
+  "usage": {
+   "prompt_tokens": 229,
+   "completion_tokens": 90
+  }
+ },
+ "m2-dev-Q319783": {
+  "query": "old war hero goes into Vietnam to find prisoners but gets stuck in a prison like a sci‑fi movie",
+  "errors": [
+   "groq HTTP 429",
+   "groq HTTP 429"
+  ],
+  "provider": "groq",
+  "rewritten": "old war hero goes into Vietnam to find prisoners but gets stuck in a prison like a sci‑fi movie",
+  "latency_ms": 373.0,
+  "usage": {
+   "prompt_tokens": 224,
+   "completion_tokens": 79
+  }
+ },
+ "m2-dev-Q392915": {
+  "query": "Travolta action film with a nuclear bomb heist, but it sounds like a thriller about a missing missile in the desert",
+  "errors": [
+   "groq HTTP 429",
+   "groq HTTP 429"
+  ],
+  "provider": "groq",
+  "rewritten": "Travolta action film with a nuclear bomb heist, but it sounds like a thriller about a missing missile in the desert",
+  "latency_ms": 341.1,
+  "usage": {
+   "prompt_tokens": 227,
+   "completion_tokens": 49
+  }
+ },
+ "m2-dev-Q39946": {
+  "query": "I saw this old Japanese film where two rough peasants are dragged across enemy lines, carrying a princess and a gold stash, and they keep getting into trouble. I remember them hiding gold in logs, sneaking past guards, and finally reaching the king's castle. It felt like a wild adventure with a lot of humor and sword fights.",
+  "errors": [
+   "groq HTTP 429"
+  ],
+  "provider": "groq",
+  "rewritten": "I saw this old Japanese film where two rough peasants are dragged across enemy lines, carrying a princess and a gold stash, and they keep getting into trouble. I remember them hiding gold in logs, sneaking past guards, and finally reaching the king's castle. It felt like a wild adventure with a lot of humor and sword fights.",
+  "latency_ms": 285.6,
+  "usage": {
+   "prompt_tokens": 270,
+   "completion_tokens": 94
+  }
+ },
+ "m2-dev-Q39970": {
+  "query": "Caught this on cable at my aunt's house in Mumbai back in the late nineties. Kinda like Mean Girls but the mall girl gets pulled into fate by a grumpy older guy who says she's a chosen fighter against the undead. Her jock boyfriend gets tangled up with a pale teammate, and the mentor dying in her arms at the end got me.",
+  "errors": [
+   "groq HTTP 429",
+   "groq HTTP 429"
+  ],
+  "provider": "groq",
+  "rewritten": "Caught this on cable at my aunt's house in Mumbai back in the late nineties. The mall girl gets pulled into fate by a grumpy older guy who says she's a chosen fighter against the undead. Her jock boyfriend gets tangled up with a pale teammate, and the mentor dying in her arms at the end got me.",
+  "latency_ms": 364.8,
+  "usage": {
+   "prompt_tokens": 276,
+   "completion_tokens": 90
+  }
+ },
+ "m2-dev-Q466514": {
+  "query": "kinda like Barry Lyndon but a 2005 UK film about a countess stuck in a loveless marriage with a duke and his mistress living under the same roof",
+  "errors": [
+   "groq HTTP 429"
+  ],
+  "provider": "groq",
+  "rewritten": "kinda like a 2005 UK film about a countess stuck in a loveless marriage with a duke and his mistress living under the same roof",
+  "latency_ms": 526.3,
+  "usage": {
+   "prompt_tokens": 236,
+   "completion_tokens": 249
+  }
+ },
+ "m2-dev-Q553920": {
+  "query": "kinda like Rambo but a 2005 Canadian film where high school kids hide in the woods after Korean paratroopers take over their small town",
+  "errors": [
+   "groq HTTP 429",
+   "groq HTTP 429"
+  ],
+  "provider": "groq",
+  "rewritten": "kinda like a 2005 Canadian film where high school kids hide in the woods after Korean paratroopers take over their small town",
+  "latency_ms": 338.7,
+  "usage": {
+   "prompt_tokens": 232,
+   "completion_tokens": 122
+  }
+ },
+ "m2-dev-Q55815650": {
+  "query": "Watched this on a long flight to Delhi last year, kinda like Mission Impossible but way goofier and with more glitter. Three women on a private eye team, Kristen Stewart in the lead, one of them a former tech whiz mixed up with a dangerous energy gadget that could kill people. Noah Centineo shows up as a love interest. Remember chase scenes in Rio and Istanbul. Need the 2019 one, not the older ones.",
+  "errors": [
+   "groq HTTP 429",
+   "groq HTTP 429"
+  ],
+  "provider": "groq",
+  "rewritten": "Watched this on a long flight to Delhi last year, kinda goofier and with more glitter. Three women on a private eye team, Kristen Stewart in the lead, one of them a former tech whiz mixed up with a dangerous energy gadget that could kill people. Noah Centineo shows up as a love interest. Remember chase scenes in Rio and Istanbul. Need the 2019 one, not the older ones.",
+  "latency_ms": 298.6,
+  "usage": {
+   "prompt_tokens": 293,
+   "completion_tokens": 109
+  }
+ },
+ "m2-dev-Q61448040": {
+  "query": "I watched this Korean flick where a low‑income family infiltrates a wealthy household, like Fight Club but set in a basement with a secret tunnel and a ghost‑like figure. It’s about class struggle, deception, and a shocking underground reveal that turns the whole plot upside down. I saw it on Netflix last summer during a movie marathon with friends.",
+  "errors": [
+   "groq HTTP 429",
+   "groq HTTP 429"
+  ],
+  "provider": "groq",
+  "rewritten": "I watched this Korean flick where a low‑income family infiltrates a wealthy household, set in a basement with a secret tunnel and a ghost‑like figure. It’s about class struggle, deception, and a shocking underground reveal that turns the whole plot upside down. I saw it on Netflix last summer during a movie marathon with friends.",
+  "latency_ms": 409.8,
+  "usage": {
+   "prompt_tokens": 273,
+   "completion_tokens": 90
+  }
+ },
+ "m2-dev-Q633571": {
+  "query": "I remember a dramatic showdown in a warehouse where the hero fights a foreign opponent, kind of like The Last Samurai but with more kung‑fu and a dramatic soundtrack.",
+  "errors": [
+   "groq HTTP 429",
+   "groq HTTP 429",
+   "groq HTTP 429"
+  ],
+  "provider": "groq",
+  "rewritten": "I remember a dramatic showdown in a warehouse where the hero fights a foreign opponent, with more kung‑fu and a dramatic soundtrack.",
+  "latency_ms": 360.7,
+  "usage": {
+   "prompt_tokens": 235,
+   "completion_tokens": 100
+  }
+ },
+ "m2-dev-Q649165": {
+  "query": "tiny door office tunnel inside actor head, Matrix vibes",
+  "errors": [
+   "groq HTTP 429",
+   "groq HTTP 429"
+  ],
+  "provider": "groq",
+  "rewritten": "tiny door office tunnel inside actor head, vibes",
+  "latency_ms": 391.1,
+  "usage": {
+   "prompt_tokens": 213,
+   "completion_tokens": 73
+  }
+ },
+ "m2-dev-Q753517": {
+  "query": "like The Matrix but with a drug, starring Brad, no Nicolas Cage",
+  "errors": [
+   "groq HTTP 429",
+   "groq HTTP 429"
+  ],
+  "provider": "groq",
+  "rewritten": "but with a drug, starring Brad, no Nicolas Cage",
+  "latency_ms": 395.6,
+  "usage": {
+   "prompt_tokens": 217,
+   "completion_tokens": 73
+  }
+ }
+}

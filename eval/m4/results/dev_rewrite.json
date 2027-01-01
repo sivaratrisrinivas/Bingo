@@ -1,0 +1,188 @@
+{
+ "split": "dev",
+ "systems": {
+  "weighted_rrf": {
+   "n": 120,
+   "recall@5": 0.8833,
+   "hits@5": 106,
+   "recall@20": 0.9083,
+   "hits@20": 109,
+   "recall@50": 0.95,
+   "hits@50": 114,
+   "mrr@10": 0.7723,
+   "comparison_hits@5": 7,
+   "comparison_n": 13
+  },
+  "groq_rewrite": {
+   "n": 120,
+   "recall@5": 0.8917,
+   "hits@5": 107,
+   "recall@20": 0.9083,
+   "hits@20": 109,
+   "recall@50": 0.9417,
+   "hits@50": 113,
+   "mrr@10": 0.7835,
+   "comparison_hits@5": 8,
+   "comparison_n": 13
+  },
+  "groq_rewrite_plus_demote_named": {
+   "n": 120,
+   "recall@5": 0.8917,
+   "hits@5": 107,
+   "recall@20": 0.9083,
+   "hits@20": 109,
+   "recall@50": 0.9417,
+   "hits@50": 113,
+   "mrr@10": 0.7835,
+   "comparison_hits@5": 8,
+   "comparison_n": 13
+  }
+ },
+ "paired_vs_weighted_rrf": {
+  "groq_rewrite": {
+   "recall@5": {
+    "diff": 0.0083,
+    "ci95": [
+     -0.0167,
+     0.0417
+    ],
+    "cases_improved": 2,
+    "cases_worsened": 1
+   },
+   "mrr@10": {
+    "diff": 0.0112,
+    "ci95": [
+     -0.0069,
+     0.0338
+    ],
+    "cases_improved": 4,
+    "cases_worsened": 1
+   }
+  },
+  "groq_rewrite_plus_demote_named": {
+   "recall@5": {
+    "diff": 0.0083,
+    "ci95": [
+     -0.0167,
+     0.0417
+    ],
+    "cases_improved": 2,
+    "cases_worsened": 1
+   },
+   "mrr@10": {
+    "diff": 0.0112,
+    "ci95": [
+     -0.0069,
+     0.0338
+    ],
+    "cases_improved": 4,
+    "cases_worsened": 1
+   }
+  }
+ },
+ "comparison_cases": [
+  {
+   "case_id": "m2-dev-Q1111228",
+   "target": "Color of Night",
+   "weighted_rrf": 27,
+   "groq_rewrite": 18,
+   "groq_rewrite_plus_demote_named": 18
+  },
+  {
+   "case_id": "m2-dev-Q1130310",
+   "target": "The Skin I Live In",
+   "weighted_rrf": 47,
+   "groq_rewrite": 37,
+   "groq_rewrite_plus_demote_named": 37
+  },
+  {
+   "case_id": "m2-dev-Q1137236",
+   "target": "J. Edgar",
+   "weighted_rrf": 9,
+   "groq_rewrite": 1,
+   "groq_rewrite_plus_demote_named": 1
+  },
+  {
+   "case_id": "m2-dev-Q15080084",
+   "target": "Tabarana Kathe",
+   "weighted_rrf": 1,
+   "groq_rewrite": 1,
+   "groq_rewrite_plus_demote_named": 1
+  },
+  {
+   "case_id": "m2-dev-Q17047831",
+   "target": "Rana Vikrama",
+   "weighted_rrf": null,
+   "groq_rewrite": null,
+   "groq_rewrite_plus_demote_named": null
+  },
+  {
+   "case_id": "m2-dev-Q171711",
+   "target": "Star Trek Into Darkness",
+   "weighted_rrf": 4,
+   "groq_rewrite": 3,
+   "groq_rewrite_plus_demote_named": 3
+  },
+  {
+   "case_id": "m2-dev-Q39970",
+   "target": "Buffy the Vampire Slayer",
+   "weighted_rrf": 1,
+   "groq_rewrite": 1,
+   "groq_rewrite_plus_demote_named": 1
+  },
+  {
+   "case_id": "m2-dev-Q466514",
+   "target": "The Duchess",
+   "weighted_rrf": 51,
+   "groq_rewrite": 51,
+   "groq_rewrite_plus_demote_named": 51
+  },
+  {
+   "case_id": "m2-dev-Q553920",
+   "target": "Red Dawn",
+   "weighted_rrf": 3,
+   "groq_rewrite": 1,
+   "groq_rewrite_plus_demote_named": 1
+  },
+  {
+   "case_id": "m2-dev-Q55815650",
+   "target": "Charlie's Angels",
+   "weighted_rrf": 1,
+   "groq_rewrite": 1,
+   "groq_rewrite_plus_demote_named": 1
+  },
+  {
+   "case_id": "m2-dev-Q61448040",
+   "target": "Parasite",
+   "weighted_rrf": 1,
+   "groq_rewrite": 1,
+   "groq_rewrite_plus_demote_named": 1
+  },
+  {
+   "case_id": "m2-dev-Q753517",
+   "target": "Limitless",
+   "weighted_rrf": 52,
+   "groq_rewrite": 51,
+   "groq_rewrite_plus_demote_named": 51
+  },
+  {
+   "case_id": "m2-dev-Q785087",
+   "target": "The Witches of Eastwick",
+   "weighted_rrf": 1,
+   "groq_rewrite": 1,
+   "groq_rewrite_plus_demote_named": 1
+  }
+ ],
+ "rewrite_calls": {
+  "n": 24,
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "latency_ms_p50": 362.4,
+  "latency_ms_mean": 359.1,
+  "latency_ms_min": 233.6,
+  "latency_ms_max": 526.3,
+  "prompt_tokens_mean": 239.5,
+  "completion_tokens_mean": 97.8,
+  "changed": 17
+ }
+}

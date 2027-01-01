@@ -1,0 +1,697 @@
+{
+ "run": "M4 test run",
+ "split": "test",
+ "cases_sha256": "021bf89388be60b8b174f42e71decae8b390806a5d5b5638941dea18b2ca76f6",
+ "chosen_config": "weighted_rrf, semantic weight 0.1, k=60, unrounded fusion scores",
+ "equal_rrf_reproduced_from_candidates": 130,
+ "cases": 130,
+ "systems": {
+  "bm25": {
+   "overall": {
+    "n": 120,
+    "recall@5": 0.85,
+    "hits@5": 102,
+    "recall@20": 0.8917,
+    "hits@20": 107,
+    "recall@50": 0.95,
+    "hits@50": 114,
+    "mrr@10": 0.7944,
+    "comparison_hits@5": 8,
+    "comparison_n": 13
+   },
+   "slices": {
+    "clue": {
+     "actor or language": {
+      "n": 19,
+      "recall@5": 0.9474,
+      "hits@5": 18
+     },
+     "character relationship": {
+      "n": 22,
+      "recall@5": 0.9545,
+      "hits@5": 21
+     },
+     "comparison to another film": {
+      "n": 13,
+      "recall@5": 0.6154,
+      "hits@5": 8
+     },
+     "misremembered dialogue": {
+      "n": 19,
+      "recall@5": 0.6316,
+      "hits@5": 12
+     },
+     "one scene or image": {
+      "n": 23,
+      "recall@5": 0.913,
+      "hits@5": 21
+     },
+     "plot gist": {
+      "n": 24,
+      "recall@5": 0.9167,
+      "hits@5": 22
+     }
+    },
+    "error": {
+     "accurate but paraphrased": {
+      "n": 27,
+      "recall@5": 0.8148,
+      "hits@5": 22
+     },
+     "details mixed up with another film": {
+      "n": 22,
+      "recall@5": 0.9091,
+      "hits@5": 20
+     },
+     "misspelled distinctive word": {
+      "n": 22,
+      "recall@5": 0.9091,
+      "hits@5": 20
+     },
+     "wrong actor": {
+      "n": 25,
+      "recall@5": 0.84,
+      "hits@5": 21
+     },
+     "wrong year or country": {
+      "n": 24,
+      "recall@5": 0.7917,
+      "hits@5": 19
+     }
+    },
+    "style": {
+     "Hinglish or another mix": {
+      "n": 29,
+      "recall@5": 0.6897,
+      "hits@5": 20
+     },
+     "long personal story": {
+      "n": 28,
+      "recall@5": 0.8929,
+      "hits@5": 25
+     },
+     "one casual sentence": {
+      "n": 33,
+      "recall@5": 0.8788,
+      "hits@5": 29
+     },
+     "very short fragments": {
+      "n": 30,
+      "recall@5": 0.9333,
+      "hits@5": 28
+     }
+    },
+    "popularity": {
+     "mid": {
+      "n": 42,
+      "recall@5": 0.7857,
+      "hits@5": 33
+     },
+     "obscure": {
+      "n": 42,
+      "recall@5": 0.8571,
+      "hits@5": 36
+     },
+     "popular": {
+      "n": 36,
+      "recall@5": 0.9167,
+      "hits@5": 33
+     }
+    },
+    "region": {
+     "global": {
+      "n": 60,
+      "recall@5": 0.8833,
+      "hits@5": 53
+     },
+     "indian": {
+      "n": 60,
+      "recall@5": 0.8167,
+      "hits@5": 49
+     }
+    },
+    "language": {
+     "Bangla": {
+      "n": 9,
+      "recall@5": 0.5556,
+      "hits@5": 5
+     },
+     "English": {
+      "n": 48,
+      "recall@5": 0.875,
+      "hits@5": 42
+     },
+     "French": {
+      "n": 5,
+      "recall@5": 1.0,
+      "hits@5": 5
+     },
+     "Gujarati": {
+      "n": 1,
+      "recall@5": 0.0,
+      "hits@5": 0
+     },
+     "Hindi": {
+      "n": 2,
+      "recall@5": 1.0,
+      "hits@5": 2
+     },
+     "Italian": {
+      "n": 2,
+      "recall@5": 1.0,
+      "hits@5": 2
+     },
+     "Kannada": {
+      "n": 12,
+      "recall@5": 0.8333,
+      "hits@5": 10
+     },
+     "Korean": {
+      "n": 1,
+      "recall@5": 0.0,
+      "hits@5": 0
+     },
+     "Malayalam": {
+      "n": 8,
+      "recall@5": 0.75,
+      "hits@5": 6
+     },
+     "Marathi": {
+      "n": 2,
+      "recall@5": 1.0,
+      "hits@5": 2
+     },
+     "Punjabi": {
+      "n": 1,
+      "recall@5": 0.0,
+      "hits@5": 0
+     },
+     "Russian": {
+      "n": 2,
+      "recall@5": 1.0,
+      "hits@5": 2
+     },
+     "Swedish": {
+      "n": 3,
+      "recall@5": 1.0,
+      "hits@5": 3
+     },
+     "Tamil": {
+      "n": 9,
+      "recall@5": 1.0,
+      "hits@5": 9
+     },
+     "Telugu": {
+      "n": 15,
+      "recall@5": 0.9333,
+      "hits@5": 14
+     }
+    },
+    "adversarial": {
+     "False": {
+      "n": 108,
+      "recall@5": 0.8333,
+      "hits@5": 90
+     },
+     "True": {
+      "n": 12,
+      "recall@5": 1.0,
+      "hits@5": 12
+     }
+    }
+   }
+  },
+  "equal_rrf": {
+   "overall": {
+    "n": 120,
+    "recall@5": 0.7917,
+    "hits@5": 95,
+    "recall@20": 0.9167,
+    "hits@20": 110,
+    "recall@50": 0.9417,
+    "hits@50": 113,
+    "mrr@10": 0.6908,
+    "comparison_hits@5": 6,
+    "comparison_n": 13
+   },
+   "slices": {
+    "clue": {
+     "actor or language": {
+      "n": 19,
+      "recall@5": 1.0,
+      "hits@5": 19
+     },
+     "character relationship": {
+      "n": 22,
+      "recall@5": 0.8636,
+      "hits@5": 19
+     },
+     "comparison to another film": {
+      "n": 13,
+      "recall@5": 0.4615,
+      "hits@5": 6
+     },
+     "misremembered dialogue": {
+      "n": 19,
+      "recall@5": 0.6316,
+      "hits@5": 12
+     },
+     "one scene or image": {
+      "n": 23,
+      "recall@5": 0.6957,
+      "hits@5": 16
+     },
+     "plot gist": {
+      "n": 24,
+      "recall@5": 0.9583,
+      "hits@5": 23
+     }
+    },
+    "error": {
+     "accurate but paraphrased": {
+      "n": 27,
+      "recall@5": 0.8148,
+      "hits@5": 22
+     },
+     "details mixed up with another film": {
+      "n": 22,
+      "recall@5": 0.7727,
+      "hits@5": 17
+     },
+     "misspelled distinctive word": {
+      "n": 22,
+      "recall@5": 0.8636,
+      "hits@5": 19
+     },
+     "wrong actor": {
+      "n": 25,
+      "recall@5": 0.72,
+      "hits@5": 18
+     },
+     "wrong year or country": {
+      "n": 24,
+      "recall@5": 0.7917,
+      "hits@5": 19
+     }
+    },
+    "style": {
+     "Hinglish or another mix": {
+      "n": 29,
+      "recall@5": 0.6897,
+      "hits@5": 20
+     },
+     "long personal story": {
+      "n": 28,
+      "recall@5": 0.8929,
+      "hits@5": 25
+     },
+     "one casual sentence": {
+      "n": 33,
+      "recall@5": 0.8788,
+      "hits@5": 29
+     },
+     "very short fragments": {
+      "n": 30,
+      "recall@5": 0.7,
+      "hits@5": 21
+     }
+    },
+    "popularity": {
+     "mid": {
+      "n": 42,
+      "recall@5": 0.7619,
+      "hits@5": 32
+     },
+     "obscure": {
+      "n": 42,
+      "recall@5": 0.8095,
+      "hits@5": 34
+     },
+     "popular": {
+      "n": 36,
+      "recall@5": 0.8056,
+      "hits@5": 29
+     }
+    },
+    "region": {
+     "global": {
+      "n": 60,
+      "recall@5": 0.8167,
+      "hits@5": 49
+     },
+     "indian": {
+      "n": 60,
+      "recall@5": 0.7667,
+      "hits@5": 46
+     }
+    },
+    "language": {
+     "Bangla": {
+      "n": 9,
+      "recall@5": 0.6667,
+      "hits@5": 6
+     },
+     "English": {
+      "n": 48,
+      "recall@5": 0.8125,
+      "hits@5": 39
+     },
+     "French": {
+      "n": 5,
+      "recall@5": 0.8,
+      "hits@5": 4
+     },
+     "Gujarati": {
+      "n": 1,
+      "recall@5": 0.0,
+      "hits@5": 0
+     },
+     "Hindi": {
+      "n": 2,
+      "recall@5": 1.0,
+      "hits@5": 2
+     },
+     "Italian": {
+      "n": 2,
+      "recall@5": 1.0,
+      "hits@5": 2
+     },
+     "Kannada": {
+      "n": 12,
+      "recall@5": 0.8333,
+      "hits@5": 10
+     },
+     "Korean": {
+      "n": 1,
+      "recall@5": 0.0,
+      "hits@5": 0
+     },
+     "Malayalam": {
+      "n": 8,
+      "recall@5": 0.625,
+      "hits@5": 5
+     },
+     "Marathi": {
+      "n": 2,
+      "recall@5": 0.5,
+      "hits@5": 1
+     },
+     "Punjabi": {
+      "n": 1,
+      "recall@5": 0.0,
+      "hits@5": 0
+     },
+     "Russian": {
+      "n": 2,
+      "recall@5": 1.0,
+      "hits@5": 2
+     },
+     "Swedish": {
+      "n": 3,
+      "recall@5": 1.0,
+      "hits@5": 3
+     },
+     "Tamil": {
+      "n": 9,
+      "recall@5": 0.8889,
+      "hits@5": 8
+     },
+     "Telugu": {
+      "n": 15,
+      "recall@5": 0.8667,
+      "hits@5": 13
+     }
+    },
+    "adversarial": {
+     "False": {
+      "n": 108,
+      "recall@5": 0.7778,
+      "hits@5": 84
+     },
+     "True": {
+      "n": 12,
+      "recall@5": 0.9167,
+      "hits@5": 11
+     }
+    }
+   }
+  },
+  "weighted_rrf": {
+   "overall": {
+    "n": 120,
+    "recall@5": 0.8583,
+    "hits@5": 103,
+    "recall@20": 0.9083,
+    "hits@20": 109,
+    "recall@50": 0.95,
+    "hits@50": 114,
+    "mrr@10": 0.7883,
+    "comparison_hits@5": 8,
+    "comparison_n": 13
+   },
+   "slices": {
+    "clue": {
+     "actor or language": {
+      "n": 19,
+      "recall@5": 1.0,
+      "hits@5": 19
+     },
+     "character relationship": {
+      "n": 22,
+      "recall@5": 0.9545,
+      "hits@5": 21
+     },
+     "comparison to another film": {
+      "n": 13,
+      "recall@5": 0.6154,
+      "hits@5": 8
+     },
+     "misremembered dialogue": {
+      "n": 19,
+      "recall@5": 0.6316,
+      "hits@5": 12
+     },
+     "one scene or image": {
+      "n": 23,
+      "recall@5": 0.913,
+      "hits@5": 21
+     },
+     "plot gist": {
+      "n": 24,
+      "recall@5": 0.9167,
+      "hits@5": 22
+     }
+    },
+    "error": {
+     "accurate but paraphrased": {
+      "n": 27,
+      "recall@5": 0.8148,
+      "hits@5": 22
+     },
+     "details mixed up with another film": {
+      "n": 22,
+      "recall@5": 0.9091,
+      "hits@5": 20
+     },
+     "misspelled distinctive word": {
+      "n": 22,
+      "recall@5": 0.9091,
+      "hits@5": 20
+     },
+     "wrong actor": {
+      "n": 25,
+      "recall@5": 0.84,
+      "hits@5": 21
+     },
+     "wrong year or country": {
+      "n": 24,
+      "recall@5": 0.8333,
+      "hits@5": 20
+     }
+    },
+    "style": {
+     "Hinglish or another mix": {
+      "n": 29,
+      "recall@5": 0.7241,
+      "hits@5": 21
+     },
+     "long personal story": {
+      "n": 28,
+      "recall@5": 0.8929,
+      "hits@5": 25
+     },
+     "one casual sentence": {
+      "n": 33,
+      "recall@5": 0.8788,
+      "hits@5": 29
+     },
+     "very short fragments": {
+      "n": 30,
+      "recall@5": 0.9333,
+      "hits@5": 28
+     }
+    },
+    "popularity": {
+     "mid": {
+      "n": 42,
+      "recall@5": 0.7857,
+      "hits@5": 33
+     },
+     "obscure": {
+      "n": 42,
+      "recall@5": 0.8571,
+      "hits@5": 36
+     },
+     "popular": {
+      "n": 36,
+      "recall@5": 0.9444,
+      "hits@5": 34
+     }
+    },
+    "region": {
+     "global": {
+      "n": 60,
+      "recall@5": 0.8833,
+      "hits@5": 53
+     },
+     "indian": {
+      "n": 60,
+      "recall@5": 0.8333,
+      "hits@5": 50
+     }
+    },
+    "language": {
+     "Bangla": {
+      "n": 9,
+      "recall@5": 0.6667,
+      "hits@5": 6
+     },
+     "English": {
+      "n": 48,
+      "recall@5": 0.875,
+      "hits@5": 42
+     },
+     "French": {
+      "n": 5,
+      "recall@5": 1.0,
+      "hits@5": 5
+     },
+     "Gujarati": {
+      "n": 1,
+      "recall@5": 0.0,
+      "hits@5": 0
+     },
+     "Hindi": {
+      "n": 2,
+      "recall@5": 1.0,
+      "hits@5": 2
+     },
+     "Italian": {
+      "n": 2,
+      "recall@5": 1.0,
+      "hits@5": 2
+     },
+     "Kannada": {
+      "n": 12,
+      "recall@5": 0.8333,
+      "hits@5": 10
+     },
+     "Korean": {
+      "n": 1,
+      "recall@5": 0.0,
+      "hits@5": 0
+     },
+     "Malayalam": {
+      "n": 8,
+      "recall@5": 0.75,
+      "hits@5": 6
+     },
+     "Marathi": {
+      "n": 2,
+      "recall@5": 1.0,
+      "hits@5": 2
+     },
+     "Punjabi": {
+      "n": 1,
+      "recall@5": 0.0,
+      "hits@5": 0
+     },
+     "Russian": {
+      "n": 2,
+      "recall@5": 1.0,
+      "hits@5": 2
+     },
+     "Swedish": {
+      "n": 3,
+      "recall@5": 1.0,
+      "hits@5": 3
+     },
+     "Tamil": {
+      "n": 9,
+      "recall@5": 1.0,
+      "hits@5": 9
+     },
+     "Telugu": {
+      "n": 15,
+      "recall@5": 0.9333,
+      "hits@5": 14
+     }
+    },
+    "adversarial": {
+     "False": {
+      "n": 108,
+      "recall@5": 0.8426,
+      "hits@5": 91
+     },
+     "True": {
+      "n": 12,
+      "recall@5": 1.0,
+      "hits@5": 12
+     }
+    }
+   }
+  }
+ },
+ "paired": {
+  "weighted_rrf_minus_bm25": {
+   "recall@5": {
+    "diff": 0.0083,
+    "ci95": [
+     0.0,
+     0.025
+    ],
+    "cases_improved": 1,
+    "cases_worsened": 0
+   },
+   "mrr@10": {
+    "diff": -0.0061,
+    "ci95": [
+     -0.0459,
+     0.0328
+    ],
+    "cases_improved": 9,
+    "cases_worsened": 10
+   }
+  },
+  "weighted_rrf_minus_equal_rrf": {
+   "recall@5": {
+    "diff": 0.0667,
+    "ci95": [
+     0.0167,
+     0.125
+    ],
+    "cases_improved": 10,
+    "cases_worsened": 2
+   },
+   "mrr@10": {
+    "diff": 0.0975,
+    "ci95": [
+     0.0525,
+     0.1459
+    ],
+    "cases_improved": 28,
+    "cases_worsened": 6
+   }
+  }
+ }
+}

@@ -36,7 +36,13 @@ if not os.path.exists(search_utils.STOPWORDS_PATH) and (HERE / "stopwords.txt").
     search_utils._stopwords_cached.cache_clear()
 
 from lib.keyword_search import InvertedIndex
-from lib.rrf import rrf_combine_search_results
+from lib.rrf import (
+    FUSION_EQUAL,
+    fusion_mode,
+    rrf_combine_search_results,
+    semantic_weight,
+    weighted_rrf_combine_search_results,
+)
 from lib.search_utils import RRF_K
 
 CANDIDATES = 50
@@ -180,6 +186,7 @@ def hybrid_search(
     limit: int = DEFAULT_LIMIT,
     candidates: int = CANDIDATES,
     k: int = RRF_K,
+    fusion: str | None = None,
 ) -> dict:
     """Top `candidates` from BM25 and from vectors, fused with RRF (k=60 by default).
 
@@ -200,8 +207,14 @@ def hybrid_search(
             mode = "hybrid"
         except Exception as e:  # noqa: BLE001  embeddings down: fall back to keyword results
             vector_error = type(e).__name__
+    fusion = fusion_mode(fusion)
     if mode == "hybrid":
-        fused = rrf_combine_search_results(bm25_results, vector_results, k)
+        if fusion == FUSION_EQUAL:
+            fused = rrf_combine_search_results(bm25_results, vector_results, k)
+        else:
+            fused = weighted_rrf_combine_search_results(
+                bm25_results, vector_results, k, semantic_weight=semantic_weight()
+            )
     else:
         fused = bm25_results
     results = []
@@ -216,5 +229,6 @@ def hybrid_search(
         "vector_candidates": len(vector_results),
         "bm25_ids": [r["id"] for r in bm25_results],
         "vector_ids": [r["id"] for r in vector_results],
+        "fusion": fusion if mode == "hybrid" else None,
         "results": results,
     }

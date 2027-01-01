@@ -1,0 +1,148 @@
+{"qid": "Q1111228", "round": 1, "score": 4, "reason": "Natural comparison-style search with a slightly odd 'colorblind' descriptor; a real user might type this.", "judge": "claude-haiku-5-5"}
+{"qid": "Q112977213", "round": 1, "score": 4, "reason": "Typed-keyword style plot fragment that reads like a normal search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q1130310", "round": 1, "score": 4, "reason": "Natural Hinglish comparison search mixing a title with plot details.", "judge": "claude-haiku-5-5"}
+{"qid": "Q1132575", "round": 1, "score": 4, "reason": "Terse keyword fragment with plausible plot cues, typical of a half-remembered search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q1137236", "round": 1, "score": 4, "reason": "Comparison to another film with a plot detail; slightly stilted but plausible.", "judge": "claude-haiku-5-5"}
+{"qid": "Q1138349", "round": 1, "score": 4, "reason": "Jumbled actor names and keywords, which is a realistic misremembered search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q114876737", "round": 1, "score": 3, "reason": "Far too long and includes meta commentary about failing to find the title; reads padded rather than like a search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q123690368", "round": 1, "score": 4, "reason": "Natural plot-based search with a small awkward phrasing ('after grandma').", "judge": "claude-haiku-5-5"}
+{"qid": "Q1286387", "round": 1, "score": 4, "reason": "Plausible plot summary with a typo ('kat'); reads like a real casual search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q1305029", "round": 1, "score": 3, "reason": "Reads like a personal reflection or review rather than a search; heavy on emotion and light on concrete searchable details.", "judge": "claude-haiku-5-5"}
+{"qid": "Q1341009", "round": 1, "score": 4, "reason": "Natural Hinglish search with a plausible half-remembered plot description.", "judge": "claude-haiku-5-5"}
+{"qid": "Q152456", "round": 1, "score": 4, "reason": "Typed with a misspelled actor name and keyword-style details, as a real searcher would type.", "judge": "claude-haiku-5-5"}
+{"qid": "Q1545129", "round": 1, "score": 4, "reason": "Short keyword-style search with cast names and a plot hook, typical of a quick query.", "judge": "claude-haiku-5-5"}
+{"qid": "Q1583771", "round": 1, "score": 4, "reason": "Comma-separated keywords that read like a real half-remembered search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q1803756", "round": 1, "score": 4, "reason": "Rambling but believable forum-style recollection with a self-correction about the director.", "judge": "claude-haiku-5-5"}
+{"qid": "Q1807931", "round": 1, "score": 4, "reason": "Mixed-language search with a remembered scene and a title guess, natural for this purpose.", "judge": "claude-haiku-5-5"}
+{"qid": "Q204191", "round": 1, "score": 5, "reason": "Natural question about a remembered line from a movie, exactly how people ask.", "judge": "claude-haiku-5-5"}
+{"qid": "Q221305", "round": 1, "score": 4, "reason": "Terse keyword fragment with a plausible year and country, normal for a quick search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q261923", "round": 1, "score": 3, "reason": "Plot and quote are plausible, but the detail about where and when it was watched is padding a searcher would not usually include.", "judge": "claude-haiku-5-5"}
+{"qid": "Q269810", "round": 1, "score": 3, "reason": "Understandable but padded with viewing context (cinema, London, winter) and cast guesses that read like a constructed description.", "judge": "claude-haiku-5-5"}
+{"qid": "Q27959455", "round": 1, "score": 4, "reason": "Natural keyword search naming an actor, nationality, role and year, with no film title given.", "judge": "claude-haiku-5-5"}
+{"qid": "Q29446", "round": 1, "score": 4, "reason": "Typed keyword fragments with a year and country, the way people search when they half remember a film.", "judge": "claude-haiku-5-5"}
+{"qid": "Q304030", "round": 1, "score": 5, "reason": "Natural Hinglish description of a scene, as a real searcher would type it.", "judge": "claude-haiku-5-5"}
+{"qid": "Q308920", "round": 1, "score": 3, "reason": "The 'French log' detail is odd and the mix of Friends and Matrix references reads somewhat padded.", "judge": "claude-haiku-5-5"}
+{"qid": "Q31202708", "round": 1, "score": 4, "reason": "Casual, plausible half-remembered search with a muddled premise, which is normal for this task.", "judge": "claude-haiku-5-5"}
+{"qid": "Q32433", "round": 1, "score": 3, "reason": "Very long and padded with atmosphere and emotional commentary, reading more like a review than a search query.", "judge": "claude-haiku-5-5"}
+{"qid": "Q327685", "round": 1, "score": 4, "reason": "Natural Hinglish search with specific remembered details, slightly long but typed like a real query.", "judge": "claude-haiku-5-5"}
+{"qid": "Q334763", "round": 1, "score": 4, "reason": "Plot-style description with a typo; a plausible way to search for a half remembered film, though it reads a bit like a synopsis.", "judge": "claude-haiku-5-5"}
+{"qid": "Q3599091", "round": 1, "score": 4, "reason": "Short, plausible search naming real people and a place, somewhat like a remembered scene.", "judge": "claude-haiku-5-5"}
+{"qid": "Q383355", "round": 1, "score": 4, "reason": "Compact keyword-style search with actor, decade, genre and a plot detail, as a searcher would type it.", "judge": "claude-haiku-5-5"}
+{"qid": "Q39946", "round": 1, "score": 4, "reason": "Rambling, natural recollection of a half-remembered film with plot details and feelings, though slightly polished in places.", "judge": "claude-haiku-5-5"}
+{"qid": "Q61448040", "round": 1, "score": 4, "reason": "Conversational description with a personal viewing context; a little padded with thematic phrasing like 'class struggle' and 'shocking underground reveal'.", "judge": "claude-haiku-5-5"}
+{"qid": "Q633571", "round": 1, "score": 4, "reason": "Plausible vague memory anchored to a well-known comparison film, phrased the way someone would type it.", "judge": "claude-haiku-5-5"}
+{"qid": "Q639481", "round": 1, "score": 4, "reason": "Terse keyword fragment with vague visual cues, typical of a quick half-remembered search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q660245", "round": 1, "score": 4, "reason": "Natural, somewhat scattered recollection with a year, setting and remembered image; the 'sees a red coat' phrasing is a bit awkward.", "judge": "claude-haiku-5-5"}
+{"qid": "Q753517", "round": 1, "score": 4, "reason": "Casual comparison-based query with a conversational exclusion ('no Nicolas Cage'), reads like a real typed search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q935945", "round": 1, "score": 4, "reason": "Short typed keyword search describing a remembered scene, very natural for this kind of query.", "judge": "claude-haiku-5-5"}
+{"qid": "Q108970067", "round": 1, "score": 4, "reason": "Choppy keyword string that reads like a typed search for a half-remembered thriller.", "judge": "claude-haiku-5-5"}
+{"qid": "Q110351136", "round": 1, "score": 4, "reason": "Compact keyword-style plot fragment, natural for a forgotten-title search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q112030632", "round": 1, "score": 4, "reason": "Generic keyword-style plot summary, plausible as a quick search though fairly bland.", "judge": "claude-haiku-5-5"}
+{"qid": "Q18398140", "round": 1, "score": 4, "reason": "Long and detailed, with some odd plot-fragment padding, but reads like a real forum-style recollection of a half-remembered film.", "judge": "claude-haiku-5-5"}
+{"qid": "Q18703181", "round": 1, "score": 4, "reason": "Compact keyword-style description with actor and role cues, typical of a quick half-remembered search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q19899083", "round": 1, "score": 4, "reason": "Natural recollection with a plausible comparison to a known film and viewing context; slightly long and the final clause is a bit padded.", "judge": "claude-haiku-5-5"}
+{"qid": "Q21646605", "round": 1, "score": 4, "reason": "Natural memory-based description with actor, hero name and viewing context, the way someone would describe a film they half remember.", "judge": "claude-haiku-5-5"}
+{"qid": "Q217330", "round": 1, "score": 4, "reason": "Natural description of a scene and plot with personal viewing context; reads like a real user recalling a film.", "judge": "claude-haiku-5-5"}
+{"qid": "Q2561440", "round": 1, "score": 4, "reason": "Typed keyword fragment with plot and setting words, a normal way to search for a half-remembered film.", "judge": "claude-haiku-5-5"}
+{"qid": "Q2665454", "round": 1, "score": 4, "reason": "Keyword-style fragment mixing a name, setting and plot word; plausible for a quick search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q27957908", "round": 1, "score": 2, "reason": "Effectively names the film (misspelled title) alongside its cast, so it is not a half-remembered search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q2819997", "round": 1, "score": 4, "reason": "Typed keywords with character and actor names, a normal fragment-style search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q29832413", "round": 1, "score": 4, "reason": "Natural scene-based description with a casual comparison, as someone would type when they half remember a film.", "judge": "claude-haiku-5-5"}
+{"qid": "Q30612603", "round": 1, "score": 4, "reason": "Natural half-remembered quote with a rough year; a little tidy but plausible for a forum-style search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q3067642", "round": 1, "score": 4, "reason": "Quoted line with a year, phrased the way someone recalling a saying would type it.", "judge": "claude-haiku-5-5"}
+{"qid": "Q3350433", "round": 1, "score": 4, "reason": "Conversational 'I once read a story' opener with a plausible quote; slightly stilted but realistic.", "judge": "claude-haiku-5-5"}
+{"qid": "Q3427776", "round": 1, "score": 4, "reason": "Natural 'looking for' request with an actor name and a memorable plot point.", "judge": "claude-haiku-5-5"}
+{"qid": "Q3521366", "round": 1, "score": 3, "reason": "Padded with plot summary and an odd phrase ('his crew's sister'); reads more like a written review than a quick search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q3524809", "round": 1, "score": 4, "reason": "Comma-separated plot keywords, which is a normal way to search for a half-remembered film.", "judge": "claude-haiku-5-5"}
+{"qid": "Q3530081", "round": 1, "score": 3, "reason": "Overly detailed, multi-clause plot description that reads as constructed rather than remembered.", "judge": "claude-haiku-5-5"}
+{"qid": "Q4766866", "round": 1, "score": 3, "reason": "Long and over-specified, with curly-quoted line plus several plot details that sound assembled.", "judge": "claude-haiku-5-5"}
+{"qid": "Q4771044", "round": 1, "score": 3, "reason": "Reads like a database-style synopsis with director, star, and location all packed in.", "judge": "claude-haiku-5-5"}
+{"qid": "Q4820549", "round": 1, "score": 5, "reason": "Short, typed-keyword style search with a scene detail and genre-year, very typical of quick searches.", "judge": "claude-haiku-5-5"}
+{"qid": "Q4913971", "round": 1, "score": 4, "reason": "Natural keyword-style search with a plausible actor and plot hook; slightly compressed phrasing.", "judge": "claude-haiku-5-5"}
+{"qid": "Q5006132", "round": 1, "score": 4, "reason": "Typed-keyword style with actor, plot element and era; reads like a real quick search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q5104414", "round": 1, "score": 4, "reason": "Plausible half-remembered plot detail with language and decade; normal keyword search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q55636105", "round": 1, "score": 4, "reason": "Short, natural fragment naming an actor and character type without naming the film.", "judge": "claude-haiku-5-5"}
+{"qid": "Q5657943", "round": 1, "score": 4, "reason": "Somewhat scene-描述 phrasing but plausible as a remembered-scene search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q614787", "round": 1, "score": 4, "reason": "Long but reads like a natural forum-style memory post with personal context; detailed but plausible.", "judge": "claude-haiku-5-5"}
+{"qid": "Q6214700", "round": 1, "score": 4, "reason": "Terse keyword fragments with character names, as a person might type when half-remembering.", "judge": "claude-haiku-5-5"}
+{"qid": "Q640276", "round": 1, "score": 3, "reason": "Talks about a misheard quote in a meta way, reading more like describing the search than searching.", "judge": "claude-haiku-5-5"}
+{"qid": "Q67202673", "round": 1, "score": 4, "reason": "Typed keywords describing a scene with language and year; normal search style.", "judge": "claude-haiku-5-5"}
+{"qid": "Q7105147", "round": 1, "score": 3, "reason": "Generic filler like 'starring a famous actor' makes it read padded rather than remembered.", "judge": "claude-haiku-5-5"}
+{"qid": "Q7130282", "round": 1, "score": 4, "reason": "Typed-keyword style with a year and plot cues; slightly padded by the comma-separated list but plausible.", "judge": "claude-haiku-5-5"}
+{"qid": "Q7137140", "round": 1, "score": 4, "reason": "Short plot-fragment search that reads like a natural half-remembered description.", "judge": "claude-haiku-5-5"}
+{"qid": "Q7144198", "round": 1, "score": 4, "reason": "Terse keyword search mixing plot and actor name, typical of a quick search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q7195927", "round": 1, "score": 3, "reason": "Rambling reflective review with a long scene description and commentary on the film's era; reads more like a review than a search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q7489069", "round": 1, "score": 4, "reason": "Compact keyword-style plot fragment that a searcher could plausibly type.", "judge": "claude-haiku-5-5"}
+{"qid": "Q7654086", "round": 1, "score": 4, "reason": "Natural search remembering a famous line and a plot detail, with mild awkward phrasing.", "judge": "claude-haiku-5-5"}
+{"qid": "Q8050748", "round": 1, "score": 4, "reason": "Short search using character names and a plot moment, typical of half-remembered recall.", "judge": "claude-haiku-5-5"}
+{"qid": "Q949228", "round": 1, "score": 4, "reason": "Conversational 'I watched this movie where' phrasing with plausible plot details.", "judge": "claude-haiku-5-5"}
+{"qid": "Q1130211", "round": 1, "score": 4, "reason": "Natural conversational description of plot and themes, slightly long but realistic.", "judge": "claude-haiku-5-5"}
+{"qid": "Q1140578", "round": 1, "score": 4, "reason": "Detailed but forum-like recollection with viewing context; a bit heavy on plot specifics but plausible.", "judge": "claude-haiku-5-5"}
+{"qid": "Q117464", "round": 1, "score": 4, "reason": "Long and rambling, but reads like a real forum-style recollection with personal asides about where and when they saw it.", "judge": "claude-haiku-5-5"}
+{"qid": "Q1216770", "round": 1, "score": 4, "reason": "Plot-summary style phrasing without a title; slightly stilted but plausible as a search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q144756", "round": 1, "score": 5, "reason": "Natural half-remembered query with a hedged year and a casual plot description.", "judge": "claude-haiku-5-5"}
+{"qid": "Q1508611", "round": 1, "score": 4, "reason": "Natural, conversational recall of a cast member, including a hedged correction.", "judge": "claude-haiku-5-5"}
+{"qid": "Q15220568", "round": 1, "score": 4, "reason": "Natural plot-memory search with a specific scene detail and an approximate year.", "judge": "claude-haiku-5-5"}
+{"qid": "Q153677", "round": 1, "score": 4, "reason": "Natural wording with a misremembered character name, typical of half-remembered searches.", "judge": "claude-haiku-5-5"}
+{"qid": "Q15972383", "round": 1, "score": 4, "reason": "Natural recall of a memorable line with a hedged year and genre uncertainty.", "judge": "claude-haiku-5-5"}
+{"qid": "Q2100881", "round": 1, "score": 4, "reason": "Very short keyword fragment that reads like a typical typed search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q24053265", "round": 1, "score": 3, "reason": "Contains director and actor details and a release-year listing that a searcher would rarely write, making it read padded; the personal aside about watching with friends adds to the artificial feel.", "judge": "claude-haiku-5-5"}
+{"qid": "Q385494", "round": 1, "score": 4, "reason": "Short, keyword-style fragment with plausible half-remembered plot points and a year.", "judge": "claude-haiku-5-5"}
+{"qid": "Q451434", "round": 1, "score": 4, "reason": "Long and detailed, but reads like a real forum-style recollection of a half-remembered short film, with only minor awkwardness about the festival detail.", "judge": "claude-haiku-5-5"}
+{"qid": "Q464651", "round": 1, "score": 4, "reason": "Natural, rambling description of a half-remembered film; the plot details are wrong or vague, which is acceptable.", "judge": "claude-haiku-5-5"}
+{"qid": "Q488169", "round": 1, "score": 4, "reason": "Hinglish mix is natural, and the comparison to The Departed and the uncertain actor recollection read like a real search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q497311", "round": 1, "score": 3, "reason": "Plot recall is plausible, but the 'library basement in 1987' detail is padding a searcher would not usually include.", "judge": "claude-haiku-5-5"}
+{"qid": "Q56703347", "round": 1, "score": 4, "reason": "Comma-separated plot keywords, a normal way to search for a forgotten film.", "judge": "claude-haiku-5-5"}
+{"qid": "Q595", "round": 1, "score": 5, "reason": "Short, casual comparison-style query that sounds exactly like a typed search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q59931", "round": 1, "score": 5, "reason": "Natural casual recollection with a hedged actor guess, like a typical forum question.", "judge": "claude-haiku-5-5"}
+{"qid": "Q603263", "round": 1, "score": 4, "reason": "Reads like a real searcher distinguishing an older film from a remake, though the remake mention is slightly pointed.", "judge": "claude-haiku-5-5"}
+{"qid": "Q637820", "round": 1, "score": 4, "reason": "Terse fragment of a remembered line and character, a normal keyword-style search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q7765993", "round": 1, "score": 4, "reason": "Quoted line from a cartoon with a vague year, a realistic half-remembered search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q80322391", "round": 1, "score": 4, "reason": "Short keyword fragment naming characters rather than the film, which reads like a normal typed search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q833299", "round": 1, "score": 3, "reason": "Very long, rambling, and padded with contradictory details (2010 viewing, 70s setting) that read more like a constructed post than a typed search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q833530", "round": 1, "score": 4, "reason": "Brief keyword-style search with character names and a decade, plausible for a half-remembered film.", "judge": "claude-haiku-5-5"}
+{"qid": "Q84362533", "round": 1, "score": 3, "reason": "Reads as a full declarative fact statement with a period rather than a search query, which is stilted for a movie search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q849162", "round": 1, "score": 3, "reason": "Padded with specific details like a Latin phrase and a midnight screening date that a searcher would be unlikely to write this way.", "judge": "claude-haiku-5-5"}
+{"qid": "Q874496", "round": 1, "score": 4, "reason": "A remembered quote plus a scene fragment, a natural way to search for a half-remembered film.", "judge": "claude-haiku-5-5"}
+{"qid": "Q903257", "round": 1, "score": 4, "reason": "Half-remembered line plus a plot summary and viewing context, reads like a plausible search post.", "judge": "claude-haiku-5-5"}
+{"qid": "Q922402", "round": 1, "score": 3, "reason": "Reads like a synopsis pasted as a query, with a dense run of plot details rather than a natural search phrasing.", "judge": "claude-haiku-5-5"}
+{"qid": "Q970089", "round": 1, "score": 4, "reason": "Keyword-style plot fragments typed as a search, plausible for someone recalling a film's story.", "judge": "claude-haiku-5-5"}
+{"qid": "Q109701344", "round": 1, "score": 3, "reason": "Long forum-style description with dense plot details and narrative framing, more padded than a typical quick search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q1134648", "round": 1, "score": 3, "reason": "Blends two different films into one query, which reads as a muddled memory rather than a single search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q114322727", "round": 1, "score": 4, "reason": "Plain 'scene where' description of a half-remembered image, natural phrasing with minor vagueness.", "judge": "claude-haiku-5-5"}
+{"qid": "Q121842080", "round": 1, "score": 4, "reason": "Typed keyword-style search with plot fragments and genre, typical of a real searcher.", "judge": "claude-haiku-5-5"}
+{"qid": "Q123169099", "round": 1, "score": 4, "reason": "Short plot summary with character names and a simple event, reads like a casual search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q14563975", "round": 1, "score": 4, "reason": "Character names plus a remembered line, a natural way to search for a scene.", "judge": "claude-haiku-5-5"}
+{"qid": "Q1493345", "round": 1, "score": 4, "reason": "Hinglish dialogue fragment, a normal mixed-language search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q16243793", "round": 1, "score": 3, "reason": "Long, padded and flowery description with lots of atmosphere that a searcher would not typically write.", "judge": "claude-haiku-5-5"}
+{"qid": "Q16253073", "round": 1, "score": 4, "reason": "Actor name plus a simple scene description, natural keyword search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q18170280", "round": 1, "score": 4, "reason": "Keyword-style fragments with a rough year and country, typical of a half-remembered search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q19579844", "round": 1, "score": 4, "reason": "Short plot fragments in plain wording, reads like a casual search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q19824844", "round": 1, "score": 4, "reason": "Short quote-style search for a remembered dialogue line, natural phrasing", "judge": "claude-haiku-5-5"}
+{"qid": "Q22251913", "round": 1, "score": 4, "reason": "Compares to a known film as a reference point, slightly awkward but a plausible search", "judge": "claude-haiku-5-5"}
+{"qid": "Q320574", "round": 1, "score": 3, "reason": "Long and padded, packing plot beats, location and year into one stilted string", "judge": "claude-haiku-5-5"}
+{"qid": "Q3234794", "round": 1, "score": 4, "reason": "Natural plot-fragment search describing a remembered scene", "judge": "claude-haiku-5-5"}
+{"qid": "Q3350613", "round": 1, "score": 3, "reason": "Garbled mix of words ('banar tiffed') reads oddly, though it is typed keywords", "judge": "claude-haiku-5-5"}
+{"qid": "Q3471929", "round": 1, "score": 4, "reason": "Generic keyword search typical of someone vaguely recalling a film", "judge": "claude-haiku-5-5"}
+{"qid": "Q3525225", "round": 1, "score": 4, "reason": "Short, natural plot description with a plausible searcher's wording", "judge": "claude-haiku-5-5"}
+{"qid": "Q3630260", "round": 1, "score": 4, "reason": "Simple, natural plot premise typed as a search", "judge": "claude-haiku-5-5"}
+{"qid": "Q3764992", "round": 1, "score": 3, "reason": "Overloaded with many specific credits and details that a searcher would rarely list together", "judge": "claude-haiku-5-5"}
+{"qid": "Q4667369", "round": 1, "score": 4, "reason": "Forum-style recollection of a line and actor, slightly formal but realistic", "judge": "claude-haiku-5-5"}
+{"qid": "Q4668217", "round": 1, "score": 4, "reason": "Natural comparison-style search with a slightly padded structure, but it reads like a real person's query.", "judge": "claude-haiku-5-5"}
+{"qid": "Q4750868", "round": 1, "score": 4, "reason": "Short typed keywords with a year, a normal way to search for a half-remembered film.", "judge": "claude-haiku-5-5"}
+{"qid": "Q4802580", "round": 1, "score": 4, "reason": "Plausible plot keywords with actor and character names, typed the way someone might search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q4842232", "round": 1, "score": 3, "reason": "Reads like a long review rather than a search, with commentary and genre reflection a searcher wouldn't typically include.", "judge": "claude-haiku-5-5"}
+{"qid": "Q504829", "round": 1, "score": 4, "reason": "Simple natural search combining an actress name, industry, and year.", "judge": "claude-haiku-5-5"}
+{"qid": "Q5139691", "round": 1, "score": 4, "reason": "Short plot keywords with a year, a realistic fragmentary search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q5515229", "round": 1, "score": 4, "reason": "Keyword-style plot summary with an actor name, typical of a half-remembered search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q60424165", "round": 1, "score": 3, "reason": "Long scene-by-scene description with subjective commentary like 'soundtrack was insane', which reads more like a post than a search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q60738056", "round": 1, "score": 3, "reason": "Padded narrative with self-corrections about year and language, understandable but reads more like a forum post than a search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q60738626", "round": 1, "score": 3, "reason": "Narrative-style description with a self-correction on year, understandable but padded for a search query.", "judge": "claude-haiku-5-5"}
+{"qid": "Q6116189", "round": 1, "score": 4, "reason": "Long and rambling, but reads like a real person describing a half-remembered film, including a natural self-correction about the year.", "judge": "claude-haiku-5-5"}
+{"qid": "Q622382", "round": 1, "score": 4, "reason": "Typed keyword fragment with a language, year, and plot hook, a normal way to search for a half-remembered film.", "judge": "claude-haiku-5-5"}
+{"qid": "Q6343253", "round": 1, "score": 4, "reason": "Keyword-style search combining language, actor, and plot elements, typical of a casual searcher.", "judge": "claude-haiku-5-5"}
+{"qid": "Q639604", "round": 1, "score": 4, "reason": "Short and natural fragment pairing an actor with a plot element, as someone would type it.", "judge": "claude-haiku-5-5"}
+{"qid": "Q65028806", "round": 1, "score": 4, "reason": "Typed keywords with an actor, genre, year, and a stray word ('chey') that sounds like a real casual search.", "judge": "claude-haiku-5-5"}
+{"qid": "Q7135156", "round": 1, "score": 4, "reason": "Character names and a relationship hook read like a half-remembered plot, slightly stilted but plausible.", "judge": "claude-haiku-5-5"}
+{"qid": "Q97119189", "round": 1, "score": 4, "reason": "Hinglish keyword mix with actor, year, and setting, a normal way to search for a half-remembered film.", "judge": "claude-haiku-5-5"}
+{"qid": "Q97401953", "round": 1, "score": 3, "reason": "Generic year-and-country padding ('2020 USA') with a plot summary reads somewhat constructed rather than remembered.", "judge": "claude-haiku-5-5"}

@@ -1,0 +1,12 @@
+[
+{"id": "Q80322391", "score": 4, "reason": "Short keyword fragment naming characters, a plausible quick search for a half-remembered film."},
+{"id": "Q833299", "score": 3, "reason": "Long and padded, with flowery detail and a comparison to another film that reads more like a constructed story than a forum post."},
+{"id": "Q833530", "score": 4, "reason": "Terse keyword-style search with character names and a decade, typical of a quick query."},
+{"id": "Q84362533", "score": 2, "reason": "Declarative factual sentence about a known actor and film, reads like a generated statement rather than a search."},
+{"id": "Q849162", "score": 3, "reason": "Understandable but stilted, with a tidy summary and a convenient detail about a Latin phrase that reads constructed."},
+{"id": "Q874496", "score": 4, "reason": "Quoted line followed by a brief scene description, a realistic way to search for a remembered quote."},
+{"id": "Q903257", "score": 4, "reason": "Half-remembered line plus plot and viewing context, natural though slightly polished."},
+{"id": "Q922402", "score": 3, "reason": "Keyword-style plot summary that appears to name the film outright, and the phrasing is somewhat stilted."},
+{"id": "Q970089", "score": 4, "reason": "Compact plot keywords with location and ending, a typical way to search for a half-remembered film."},
+{"id": "Q109701344", "score": 4, "reason": "Personal view
+=====

@@ -83,6 +83,45 @@ AI explanations will arrive in a later milestone. They will use Groq first, and 
 
 ---
 
+## Search evaluation
+
+Results from 2 January 2027 (IST). See the [results page](https://bingo-liart-gamma-90.vercel.app/results) for the full breakdown. This page will be available after deployment. The source is [`app/results/page.tsx`](app/results/page.tsx).
+
+The evaluation set has 260 queries, split by film into 130 dev queries and 130 test queries. Each split has 120 synthetic queries with one correct film and 10 handwritten queries with no correct film in the catalog. There are no queries from real users yet. Dev was used to choose the ranking settings. The test split is frozen. All runs used the same catalog of 5,000 films.
+
+Initial baselines on dev:
+
+| System | Recall@5 | Recall@20 | Recall@50 | MRR@10 | Comparison hits@5 |
+|---|---:|---:|---:|---:|---:|
+| BM25 | 0.8417 (101/120) | 0.9083 (109/120) | 0.9500 (114/120) | 0.7521 | 7/13 |
+| Semantic search | 0.6083 (73/120) | 0.7750 (93/120) | 0.8583 (103/120) | 0.4946 | 7/13 |
+| Equal RRF | 0.8417 (101/120) | 0.9417 (113/120) | 0.9583 (115/120) | 0.7355 | 8/13 |
+
+Initial semantic search baseline on test: recall@5 0.4917 (59/120), recall@20 0.7083 (85/120), recall@50 0.7667 (92/120), MRR@10 0.3918, comparison hits@5 4/13.
+
+Final results on the frozen test split:
+
+| System | Recall@5 | Recall@20 | Recall@50 | MRR@10 | Comparison hits@5 |
+|---|---:|---:|---:|---:|---:|
+| BM25 | 0.8500 (102/120) | 0.8917 (107/120) | 0.9500 (114/120) | 0.7944 | 8/13 |
+| Equal RRF | 0.7917 (95/120) | 0.9167 (110/120) | 0.9417 (113/120) | 0.6908 | 6/13 |
+| Weighted RRF | 0.8583 (103/120) | 0.9083 (109/120) | 0.9500 (114/120) | 0.7883 | 8/13 |
+
+The comparison column counts the 13 test queries in which the user compares the film they want to another film.
+
+| Difference on test | Metric | Difference | 95% confidence interval |
+|---|---|---:|---:|
+| Weighted RRF minus equal RRF | Recall@5 | +0.0667 | +0.0167 to +0.1250 |
+| Weighted RRF minus equal RRF | MRR@10 | +0.0975 | +0.0525 to +0.1459 |
+| Weighted RRF minus BM25 | Recall@5 | +0.0083 | 0.0000 to +0.0250 |
+| Weighted RRF minus BM25 | MRR@10 | -0.0061 | -0.0459 to +0.0328 |
+
+Weighted RRF and BM25 tie on MRR@10 within the margin of error. Weighted RRF scored 0.7883 and BM25 scored 0.7944, and the confidence interval for the difference includes zero. Validation of the LLM judge against human labels is pending.
+
+Set `BINGO_FUSION=equal_rrf` to go back to equal weights. The default is `weighted_rrf`. Full details are in the [M2 baseline](eval/m2/results/BASELINE.md) and the [M4 report](eval/m4/REPORT.md).
+
+Film details come from Wikidata (CC0). Plot summaries and introductions come from Wikipedia and are used under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
 ## Results
 
 Retrieval quality on `data/golden_dataset.json` (10 queries, 5000 movies, k=5). Re-measured 2026-10-02 on an Intel Xeon (8 CPUs, 15.64 GB RAM, Python 3.13.5) after the BM25 rewrite. Embedding model: `all-MiniLM-L6-v2`. Reranker: `cross-encoder/ms-marco-TinyBERT-L2-v2`.

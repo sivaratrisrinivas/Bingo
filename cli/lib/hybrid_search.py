@@ -7,7 +7,14 @@ from .keyword_search import InvertedIndex
 from .semantic_search import ChunkedSemanticSearch
 from .reranking import rerank
 from .query_enhancement import enhance_query
-from .rrf import rrf_combine_search_results, rrf_score  # noqa: F401  (re-exported for existing callers)
+from .rrf import (  # noqa: F401  (re-exported for existing callers)
+    FUSION_EQUAL,
+    fusion_mode,
+    rrf_combine_search_results,
+    rrf_score,
+    semantic_weight,
+    weighted_rrf_combine_search_results,
+)
 from .search_utils import (
     DEFAULT_ALPHA,
     DEFAULT_SEARCH_LIMIT,
@@ -44,7 +51,13 @@ class HybridSearch:
         bm25_results = self._bm25_search(query, limit * 500)
         semantic_results = self.semantic_search.search_chunks(query, limit * 500)
 
-        fused = rrf_combine_search_results(bm25_results, semantic_results, k) 
+        # Same fusion choice as the API (api/index.py hybrid_search).
+        if fusion_mode() == FUSION_EQUAL:
+            fused = rrf_combine_search_results(bm25_results, semantic_results, k)
+        else:
+            fused = weighted_rrf_combine_search_results(
+                bm25_results, semantic_results, k, semantic_weight=semantic_weight()
+            )
         return fused[:limit]
 
 def normalize_scores(scores: list[float]) -> list[float]:

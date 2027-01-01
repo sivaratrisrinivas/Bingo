@@ -1,0 +1,1947 @@
+{
+ "split": "test",
+ "cases_file": "eval/m2/test.jsonl",
+ "cases_sha256": "021bf89388be60b8b174f42e71decae8b390806a5d5b5638941dea18b2ca76f6",
+ "index": "/workspace/bingo-data/full/bm25_index.json.gz",
+ "index_load_seconds": 1.74,
+ "index_sha256": "9afdd41cec4a43eccd37b3c41ed541d05fa03e8d9ac0bec63a38e31900e65db9",
+ "depth": 50,
+ "rrf_k": 60,
+ "vector_source": "db",
+ "embedding_model": "@cf/baai/bge-m3",
+ "code_commit": "7178e040abaf7e777894bacf9043e5601e1df689",
+ "finished_at_utc": "2027-01-01T20:10:03Z",
+ "modes": {
+  "bm25": {
+   "status": "run",
+   "seconds": 0.0,
+   "overall": {
+    "n": 120,
+    "recall@5": 0.85,
+    "recall@20": 0.8917,
+    "recall@50": 0.95,
+    "mrr@10": 0.7944,
+    "hits": {
+     "recall@5": 102,
+     "recall@20": 107,
+     "recall@50": 114,
+     "mrr@10": 103
+    }
+   },
+   "slices": {
+    "clue": {
+     "actor or language": {
+      "n": 19,
+      "recall@5": 0.9474,
+      "recall@20": 1.0,
+      "recall@50": 1.0,
+      "mrr@10": 0.9211,
+      "hits": {
+       "recall@5": 18,
+       "recall@20": 19,
+       "recall@50": 19,
+       "mrr@10": 18
+      }
+     },
+     "character relationship": {
+      "n": 22,
+      "recall@5": 0.9545,
+      "recall@20": 1.0,
+      "recall@50": 1.0,
+      "mrr@10": 0.875,
+      "hits": {
+       "recall@5": 21,
+       "recall@20": 22,
+       "recall@50": 22,
+       "mrr@10": 21
+      }
+     },
+     "comparison to another film": {
+      "n": 13,
+      "recall@5": 0.6154,
+      "recall@20": 0.6154,
+      "recall@50": 0.8462,
+      "mrr@10": 0.5641,
+      "hits": {
+       "recall@5": 8,
+       "recall@20": 8,
+       "recall@50": 11,
+       "mrr@10": 8
+      }
+     },
+     "misremembered dialogue": {
+      "n": 19,
+      "recall@5": 0.6316,
+      "recall@20": 0.7895,
+      "recall@50": 0.8947,
+      "mrr@10": 0.5566,
+      "hits": {
+       "recall@5": 12,
+       "recall@20": 15,
+       "recall@50": 17,
+       "mrr@10": 13
+      }
+     },
+     "one scene or image": {
+      "n": 23,
+      "recall@5": 0.913,
+      "recall@20": 0.913,
+      "recall@50": 0.913,
+      "mrr@10": 0.8623,
+      "hits": {
+       "recall@5": 21,
+       "recall@20": 21,
+       "recall@50": 21,
+       "mrr@10": 21
+      }
+     },
+     "plot gist": {
+      "n": 24,
+      "recall@5": 0.9167,
+      "recall@20": 0.9167,
+      "recall@50": 1.0,
+      "mrr@10": 0.8681,
+      "hits": {
+       "recall@5": 22,
+       "recall@20": 22,
+       "recall@50": 24,
+       "mrr@10": 22
+      }
+     }
+    },
+    "error": {
+     "accurate but paraphrased": {
+      "n": 27,
+      "recall@5": 0.8148,
+      "recall@20": 0.8148,
+      "recall@50": 0.9259,
+      "mrr@10": 0.7438,
+      "hits": {
+       "recall@5": 22,
+       "recall@20": 22,
+       "recall@50": 25,
+       "mrr@10": 22
+      }
+     },
+     "details mixed up with another film": {
+      "n": 22,
+      "recall@5": 0.9091,
+      "recall@20": 1.0,
+      "recall@50": 1.0,
+      "mrr@10": 0.7992,
+      "hits": {
+       "recall@5": 20,
+       "recall@20": 22,
+       "recall@50": 22,
+       "mrr@10": 20
+      }
+     },
+     "misspelled distinctive word": {
+      "n": 22,
+      "recall@5": 0.9091,
+      "recall@20": 0.9545,
+      "recall@50": 0.9545,
+      "mrr@10": 0.892,
+      "hits": {
+       "recall@5": 20,
+       "recall@20": 21,
+       "recall@50": 21,
+       "mrr@10": 21
+      }
+     },
+     "wrong actor": {
+      "n": 25,
+      "recall@5": 0.84,
+      "recall@20": 0.84,
+      "recall@50": 0.96,
+      "mrr@10": 0.7813,
+      "hits": {
+       "recall@5": 21,
+       "recall@20": 21,
+       "recall@50": 24,
+       "mrr@10": 21
+      }
+     },
+     "wrong year or country": {
+      "n": 24,
+      "recall@5": 0.7917,
+      "recall@20": 0.875,
+      "recall@50": 0.9167,
+      "mrr@10": 0.7708,
+      "hits": {
+       "recall@5": 19,
+       "recall@20": 21,
+       "recall@50": 22,
+       "mrr@10": 19
+      }
+     }
+    },
+    "style": {
+     "Hinglish or another mix": {
+      "n": 29,
+      "recall@5": 0.6897,
+      "recall@20": 0.7931,
+      "recall@50": 0.8966,
+      "mrr@10": 0.6279,
+      "hits": {
+       "recall@5": 20,
+       "recall@20": 23,
+       "recall@50": 26,
+       "mrr@10": 21
+      }
+     },
+     "long personal story": {
+      "n": 28,
+      "recall@5": 0.8929,
+      "recall@20": 0.8929,
+      "recall@50": 0.9643,
+      "mrr@10": 0.875,
+      "hits": {
+       "recall@5": 25,
+       "recall@20": 25,
+       "recall@50": 27,
+       "mrr@10": 25
+      }
+     },
+     "one casual sentence": {
+      "n": 33,
+      "recall@5": 0.8788,
+      "recall@20": 0.9091,
+      "recall@50": 0.9394,
+      "mrr@10": 0.8636,
+      "hits": {
+       "recall@5": 29,
+       "recall@20": 30,
+       "recall@50": 31,
+       "mrr@10": 29
+      }
+     },
+     "very short fragments": {
+      "n": 30,
+      "recall@5": 0.9333,
+      "recall@20": 0.9667,
+      "recall@50": 1.0,
+      "mrr@10": 0.8039,
+      "hits": {
+       "recall@5": 28,
+       "recall@20": 29,
+       "recall@50": 30,
+       "mrr@10": 28
+      }
+     }
+    },
+    "popularity": {
+     "mid": {
+      "n": 42,
+      "recall@5": 0.7857,
+      "recall@20": 0.8571,
+      "recall@50": 0.9286,
+      "mrr@10": 0.7728,
+      "hits": {
+       "recall@5": 33,
+       "recall@20": 36,
+       "recall@50": 39,
+       "mrr@10": 34
+      }
+     },
+     "obscure": {
+      "n": 42,
+      "recall@5": 0.8571,
+      "recall@20": 0.881,
+      "recall@50": 0.9286,
+      "mrr@10": 0.7925,
+      "hits": {
+       "recall@5": 36,
+       "recall@20": 37,
+       "recall@50": 39,
+       "mrr@10": 36
+      }
+     },
+     "popular": {
+      "n": 36,
+      "recall@5": 0.9167,
+      "recall@20": 0.9444,
+      "recall@50": 1.0,
+      "mrr@10": 0.8218,
+      "hits": {
+       "recall@5": 33,
+       "recall@20": 34,
+       "recall@50": 36,
+       "mrr@10": 33
+      }
+     }
+    },
+    "region": {
+     "global": {
+      "n": 60,
+      "recall@5": 0.8833,
+      "recall@20": 0.9,
+      "recall@50": 0.9667,
+      "mrr@10": 0.8083,
+      "hits": {
+       "recall@5": 53,
+       "recall@20": 54,
+       "recall@50": 58,
+       "mrr@10": 53
+      }
+     },
+     "indian": {
+      "n": 60,
+      "recall@5": 0.8167,
+      "recall@20": 0.8833,
+      "recall@50": 0.9333,
+      "mrr@10": 0.7804,
+      "hits": {
+       "recall@5": 49,
+       "recall@20": 53,
+       "recall@50": 56,
+       "mrr@10": 50
+      }
+     }
+    },
+    "language": {
+     "Bangla": {
+      "n": 9,
+      "recall@5": 0.5556,
+      "recall@20": 0.7778,
+      "recall@50": 0.7778,
+      "mrr@10": 0.5694,
+      "hits": {
+       "recall@5": 5,
+       "recall@20": 7,
+       "recall@50": 7,
+       "mrr@10": 6
+      }
+     },
+     "English": {
+      "n": 48,
+      "recall@5": 0.875,
+      "recall@20": 0.8958,
+      "recall@50": 0.9583,
+      "mrr@10": 0.8368,
+      "hits": {
+       "recall@5": 42,
+       "recall@20": 43,
+       "recall@50": 46,
+       "mrr@10": 42
+      }
+     },
+     "French": {
+      "n": 5,
+      "recall@5": 1.0,
+      "recall@20": 1.0,
+      "recall@50": 1.0,
+      "mrr@10": 0.7167,
+      "hits": {
+       "recall@5": 5,
+       "recall@20": 5,
+       "recall@50": 5,
+       "mrr@10": 5
+      }
+     },
+     "Gujarati": {
+      "n": 1,
+      "recall@5": 0.0,
+      "recall@20": 0.0,
+      "recall@50": 0.0,
+      "mrr@10": 0.0,
+      "hits": {
+       "recall@5": 0,
+       "recall@20": 0,
+       "recall@50": 0,
+       "mrr@10": 0
+      }
+     },
+     "Hindi": {
+      "n": 2,
+      "recall@5": 1.0,
+      "recall@20": 1.0,
+      "recall@50": 1.0,
+      "mrr@10": 1.0,
+      "hits": {
+       "recall@5": 2,
+       "recall@20": 2,
+       "recall@50": 2,
+       "mrr@10": 2
+      }
+     },
+     "Italian": {
+      "n": 2,
+      "recall@5": 1.0,
+      "recall@20": 1.0,
+      "recall@50": 1.0,
+      "mrr@10": 0.625,
+      "hits": {
+       "recall@5": 2,
+       "recall@20": 2,
+       "recall@50": 2,
+       "mrr@10": 2
+      }
+     },
+     "Kannada": {
+      "n": 12,
+      "recall@5": 0.8333,
+      "recall@20": 0.9167,
+      "recall@50": 1.0,
+      "mrr@10": 0.7917,
+      "hits": {
+       "recall@5": 10,
+       "recall@20": 11,
+       "recall@50": 12,
+       "mrr@10": 10
+      }
+     },
+     "Korean": {
+      "n": 1,
+      "recall@5": 0.0,
+      "recall@20": 0.0,
+      "recall@50": 1.0,
+      "mrr@10": 0.0,
+      "hits": {
+       "recall@5": 0,
+       "recall@20": 0,
+       "recall@50": 1,
+       "mrr@10": 0
+      }
+     },
+     "Malayalam": {
+      "n": 8,
+      "recall@5": 0.75,
+      "recall@20": 0.875,
+      "recall@50": 0.875,
+      "mrr@10": 0.65,
+      "hits": {
+       "recall@5": 6,
+       "recall@20": 7,
+       "recall@50": 7,
+       "mrr@10": 6
+      }
+     },
+     "Marathi": {
+      "n": 2,
+      "recall@5": 1.0,
+      "recall@20": 1.0,
+      "recall@50": 1.0,
+      "mrr@10": 1.0,
+      "hits": {
+       "recall@5": 2,
+       "recall@20": 2,
+       "recall@50": 2,
+       "mrr@10": 2
+      }
+     },
+     "Punjabi": {
+      "n": 1,
+      "recall@5": 0.0,
+      "recall@20": 0.0,
+      "recall@50": 1.0,
+      "mrr@10": 0.0,
+      "hits": {
+       "recall@5": 0,
+       "recall@20": 0,
+       "recall@50": 1,
+       "mrr@10": 0
+      }
+     },
+     "Russian": {
+      "n": 2,
+      "recall@5": 1.0,
+      "recall@20": 1.0,
+      "recall@50": 1.0,
+      "mrr@10": 1.0,
+      "hits": {
+       "recall@5": 2,
+       "recall@20": 2,
+       "recall@50": 2,
+       "mrr@10": 2
+      }
+     },
+     "Swedish": {
+      "n": 3,
+      "recall@5": 1.0,
+      "recall@20": 1.0,
+      "recall@50": 1.0,
+      "mrr@10": 0.8333,
+      "hits": {
+       "recall@5": 3,
+       "recall@20": 3,
+       "recall@50": 3,
+       "mrr@10": 3
+      }
+     },
+     "Tamil": {
+      "n": 9,
+      "recall@5": 1.0,
+      "recall@20": 1.0,
+      "recall@50": 1.0,
+      "mrr@10": 0.9444,
+      "hits": {
+       "recall@5": 9,
+       "recall@20": 9,
+       "recall@50": 9,
+       "mrr@10": 9
+      }
+     },
+     "Telugu": {
+      "n": 15,
+      "recall@5": 0.9333,
+      "recall@20": 0.9333,
+      "recall@50": 1.0,
+      "mrr@10": 0.9,
+      "hits": {
+       "recall@5": 14,
+       "recall@20": 14,
+       "recall@50": 15,
+       "mrr@10": 14
+      }
+     }
+    },
+    "adversarial": {
+     "False": {
+      "n": 108,
+      "recall@5": 0.8333,
+      "recall@20": 0.8796,
+      "recall@50": 0.9444,
+      "mrr@10": 0.7715,
+      "hits": {
+       "recall@5": 90,
+       "recall@20": 95,
+       "recall@50": 102,
+       "mrr@10": 91
+      }
+     },
+     "True": {
+      "n": 12,
+      "recall@5": 1.0,
+      "recall@20": 1.0,
+      "recall@50": 1.0,
+      "mrr@10": 1.0,
+      "hits": {
+       "recall@5": 12,
+       "recall@20": 12,
+       "recall@50": 12,
+       "mrr@10": 12
+      }
+     }
+    }
+   },
+   "unsupported_cases_run": 10
+  },
+  "semantic": {
+   "status": "run",
+   "seconds": 0.0,
+   "overall": {
+    "n": 120,
+    "recall@5": 0.4917,
+    "recall@20": 0.7083,
+    "recall@50": 0.7667,
+    "mrr@10": 0.3918,
+    "hits": {
+     "recall@5": 59,
+     "recall@20": 85,
+     "recall@50": 92,
+     "mrr@10": 76
+    }
+   },
+   "slices": {
+    "clue": {
+     "actor or language": {
+      "n": 19,
+      "recall@5": 0.7368,
+      "recall@20": 0.8947,
+      "recall@50": 1.0,
+      "mrr@10": 0.5285,
+      "hits": {
+       "recall@5": 14,
+       "recall@20": 17,
+       "recall@50": 19,
+       "mrr@10": 16
+      }
+     },
+     "character relationship": {
+      "n": 22,
+      "recall@5": 0.4091,
+      "recall@20": 0.7727,
+      "recall@50": 0.8636,
+      "mrr@10": 0.4312,
+      "hits": {
+       "recall@5": 9,
+       "recall@20": 17,
+       "recall@50": 19,
+       "mrr@10": 13
+      }
+     },
+     "comparison to another film": {
+      "n": 13,
+      "recall@5": 0.3077,
+      "recall@20": 0.4615,
+      "recall@50": 0.5385,
+      "mrr@10": 0.1788,
+      "hits": {
+       "recall@5": 4,
+       "recall@20": 6,
+       "recall@50": 7,
+       "mrr@10": 5
+      }
+     },
+     "misremembered dialogue": {
+      "n": 19,
+      "recall@5": 0.3684,
+      "recall@20": 0.6842,
+      "recall@50": 0.7368,
+      "mrr@10": 0.3199,
+      "hits": {
+       "recall@5": 7,
+       "recall@20": 13,
+       "recall@50": 14,
+       "mrr@10": 12
+      }
+     },
+     "one scene or image": {
+      "n": 23,
+      "recall@5": 0.3478,
+      "recall@20": 0.4783,
+      "recall@50": 0.5217,
+      "mrr@10": 0.2715,
+      "hits": {
+       "recall@5": 8,
+       "recall@20": 11,
+       "recall@50": 12,
+       "mrr@10": 10
+      }
+     },
+     "plot gist": {
+      "n": 24,
+      "recall@5": 0.7083,
+      "recall@20": 0.875,
+      "recall@50": 0.875,
+      "mrr@10": 0.5349,
+      "hits": {
+       "recall@5": 17,
+       "recall@20": 21,
+       "recall@50": 21,
+       "mrr@10": 20
+      }
+     }
+    },
+    "error": {
+     "accurate but paraphrased": {
+      "n": 27,
+      "recall@5": 0.4444,
+      "recall@20": 0.5926,
+      "recall@50": 0.7407,
+      "mrr@10": 0.3855,
+      "hits": {
+       "recall@5": 12,
+       "recall@20": 16,
+       "recall@50": 20,
+       "mrr@10": 16
+      }
+     },
+     "details mixed up with another film": {
+      "n": 22,
+      "recall@5": 0.5,
+      "recall@20": 0.7273,
+      "recall@50": 0.7273,
+      "mrr@10": 0.4201,
+      "hits": {
+       "recall@5": 11,
+       "recall@20": 16,
+       "recall@50": 16,
+       "mrr@10": 13
+      }
+     },
+     "misspelled distinctive word": {
+      "n": 22,
+      "recall@5": 0.6818,
+      "recall@20": 0.7273,
+      "recall@50": 0.7727,
+      "mrr@10": 0.5657,
+      "hits": {
+       "recall@5": 15,
+       "recall@20": 16,
+       "recall@50": 17,
+       "mrr@10": 16
+      }
+     },
+     "wrong actor": {
+      "n": 25,
+      "recall@5": 0.32,
+      "recall@20": 0.72,
+      "recall@50": 0.8,
+      "mrr@10": 0.2409,
+      "hits": {
+       "recall@5": 8,
+       "recall@20": 18,
+       "recall@50": 20,
+       "mrr@10": 12
+      }
+     },
+     "wrong year or country": {
+      "n": 24,
+      "recall@5": 0.5417,
+      "recall@20": 0.7917,
+      "recall@50": 0.7917,
+      "mrr@10": 0.3705,
+      "hits": {
+       "recall@5": 13,
+       "recall@20": 19,
+       "recall@50": 19,
+       "mrr@10": 19
+      }
+     }
+    },
+    "style": {
+     "Hinglish or another mix": {
+      "n": 29,
+      "recall@5": 0.4138,
+      "recall@20": 0.7241,
+      "recall@50": 0.7586,
+      "mrr@10": 0.3472,
+      "hits": {
+       "recall@5": 12,
+       "recall@20": 21,
+       "recall@50": 22,
+       "mrr@10": 19
+      }
+     },
+     "long personal story": {
+      "n": 28,
+      "recall@5": 0.5714,
+      "recall@20": 0.75,
+      "recall@50": 0.8571,
+      "mrr@10": 0.4513,
+      "hits": {
+       "recall@5": 16,
+       "recall@20": 21,
+       "recall@50": 24,
+       "mrr@10": 19
+      }
+     },
+     "one casual sentence": {
+      "n": 33,
+      "recall@5": 0.5758,
+      "recall@20": 0.7576,
+      "recall@50": 0.7879,
+      "mrr@10": 0.4359,
+      "hits": {
+       "recall@5": 19,
+       "recall@20": 25,
+       "recall@50": 26,
+       "mrr@10": 23
+      }
+     },
+     "very short fragments": {
+      "n": 30,
+      "recall@5": 0.4,
+      "recall@20": 0.6,
+      "recall@50": 0.6667,
+      "mrr@10": 0.3307,
+      "hits": {
+       "recall@5": 12,
+       "recall@20": 18,
+       "recall@50": 20,
+       "mrr@10": 15
+      }
+     }
+    },
+    "popularity": {
+     "mid": {
+      "n": 42,
+      "recall@5": 0.4524,
+      "recall@20": 0.6429,
+      "recall@50": 0.7381,
+      "mrr@10": 0.3851,
+      "hits": {
+       "recall@5": 19,
+       "recall@20": 27,
+       "recall@50": 31,
+       "mrr@10": 25
+      }
+     },
+     "obscure": {
+      "n": 42,
+      "recall@5": 0.5238,
+      "recall@20": 0.7619,
+      "recall@50": 0.8095,
+      "mrr@10": 0.4228,
+      "hits": {
+       "recall@5": 22,
+       "recall@20": 32,
+       "recall@50": 34,
+       "mrr@10": 29
+      }
+     },
+     "popular": {
+      "n": 36,
+      "recall@5": 0.5,
+      "recall@20": 0.7222,
+      "recall@50": 0.75,
+      "mrr@10": 0.3633,
+      "hits": {
+       "recall@5": 18,
+       "recall@20": 26,
+       "recall@50": 27,
+       "mrr@10": 22
+      }
+     }
+    },
+    "region": {
+     "global": {
+      "n": 60,
+      "recall@5": 0.4167,
+      "recall@20": 0.7,
+      "recall@50": 0.7667,
+      "mrr@10": 0.3415,
+      "hits": {
+       "recall@5": 25,
+       "recall@20": 42,
+       "recall@50": 46,
+       "mrr@10": 34
+      }
+     },
+     "indian": {
+      "n": 60,
+      "recall@5": 0.5667,
+      "recall@20": 0.7167,
+      "recall@50": 0.7667,
+      "mrr@10": 0.442,
+      "hits": {
+       "recall@5": 34,
+       "recall@20": 43,
+       "recall@50": 46,
+       "mrr@10": 42
+      }
+     }
+    },
+    "language": {
+     "Bangla": {
+      "n": 9,
+      "recall@5": 0.6667,
+      "recall@20": 0.6667,
+      "recall@50": 0.6667,
+      "mrr@10": 0.537,
+      "hits": {
+       "recall@5": 6,
+       "recall@20": 6,
+       "recall@50": 6,
+       "mrr@10": 6
+      }
+     },
+     "English": {
+      "n": 48,
+      "recall@5": 0.375,
+      "recall@20": 0.6667,
+      "recall@50": 0.7292,
+      "mrr@10": 0.2755,
+      "hits": {
+       "recall@5": 18,
+       "recall@20": 32,
+       "recall@50": 35,
+       "mrr@10": 25
+      }
+     },
+     "French": {
+      "n": 5,
+      "recall@5": 0.6,
+      "recall@20": 0.8,
+      "recall@50": 0.8,
+      "mrr@10": 0.6,
+      "hits": {
+       "recall@5": 3,
+       "recall@20": 4,
+       "recall@50": 4,
+       "mrr@10": 3
+      }
+     },
+     "Gujarati": {
+      "n": 1,
+      "recall@5": 1.0,
+      "recall@20": 1.0,
+      "recall@50": 1.0,
+      "mrr@10": 1.0,
+      "hits": {
+       "recall@5": 1,
+       "recall@20": 1,
+       "recall@50": 1,
+       "mrr@10": 1
+      }
+     },
+     "Hindi": {
+      "n": 2,
+      "recall@5": 1.0,
+      "recall@20": 1.0,
+      "recall@50": 1.0,
+      "mrr@10": 0.5,
+      "hits": {
+       "recall@5": 2,
+       "recall@20": 2,
+       "recall@50": 2,
+       "mrr@10": 2
+      }
+     },
+     "Italian": {
+      "n": 2,
+      "recall@5": 0.5,
+      "recall@20": 0.5,
+      "recall@50": 1.0,
+      "mrr@10": 0.5,
+      "hits": {
+       "recall@5": 1,
+       "recall@20": 1,
+       "recall@50": 2,
+       "mrr@10": 1
+      }
+     },
+     "Kannada": {
+      "n": 12,
+      "recall@5": 0.6667,
+      "recall@20": 0.8333,
+      "recall@50": 0.8333,
+      "mrr@10": 0.491,
+      "hits": {
+       "recall@5": 8,
+       "recall@20": 10,
+       "recall@50": 10,
+       "mrr@10": 10
+      }
+     },
+     "Korean": {
+      "n": 1,
+      "recall@5": 0.0,
+      "recall@20": 1.0,
+      "recall@50": 1.0,
+      "mrr@10": 0.125,
+      "hits": {
+       "recall@5": 0,
+       "recall@20": 1,
+       "recall@50": 1,
+       "mrr@10": 1
+      }
+     },
+     "Malayalam": {
+      "n": 8,
+      "recall@5": 0.375,
+      "recall@20": 0.75,
+      "recall@50": 0.75,
+      "mrr@10": 0.2595,
+      "hits": {
+       "recall@5": 3,
+       "recall@20": 6,
+       "recall@50": 6,
+       "mrr@10": 6
+      }
+     },
+     "Marathi": {
+      "n": 2,
+      "recall@5": 0.5,
+      "recall@20": 0.5,
+      "recall@50": 0.5,
+      "mrr@10": 0.5,
+      "hits": {
+       "recall@5": 1,
+       "recall@20": 1,
+       "recall@50": 1,
+       "mrr@10": 1
+      }
+     },
+     "Punjabi": {
+      "n": 1,
+      "recall@5": 1.0,
+      "recall@20": 1.0,
+      "recall@50": 1.0,
+      "mrr@10": 0.3333,
+      "hits": {
+       "recall@5": 1,
+       "recall@20": 1,
+       "recall@50": 1,
+       "mrr@10": 1
+      }
+     },
+     "Russian": {
+      "n": 2,
+      "recall@5": 0.5,
+      "recall@20": 1.0,
+      "recall@50": 1.0,
+      "mrr@10": 0.5714,
+      "hits": {
+       "recall@5": 1,
+       "recall@20": 2,
+       "recall@50": 2,
+       "mrr@10": 2
+      }
+     },
+     "Swedish": {
+      "n": 3,
+      "recall@5": 1.0,
+      "recall@20": 1.0,
+      "recall@50": 1.0,
+      "mrr@10": 1.0,
+      "hits": {
+       "recall@5": 3,
+       "recall@20": 3,
+       "recall@50": 3,
+       "mrr@10": 3
+      }
+     },
+     "Tamil": {
+      "n": 9,
+      "recall@5": 0.3333,
+      "recall@20": 0.4444,
+      "recall@50": 0.6667,
+      "mrr@10": 0.2222,
+      "hits": {
+       "recall@5": 3,
+       "recall@20": 4,
+       "recall@50": 6,
+       "mrr@10": 3
+      }
+     },
+     "Telugu": {
+      "n": 15,
+      "recall@5": 0.5333,
+      "recall@20": 0.7333,
+      "recall@50": 0.8,
+      "mrr@10": 0.4924,
+      "hits": {
+       "recall@5": 8,
+       "recall@20": 11,
+       "recall@50": 12,
+       "mrr@10": 11
+      }
+     }
+    },
+    "adversarial": {
+     "False": {
+      "n": 108,
+      "recall@5": 0.4722,
+      "recall@20": 0.6852,
+      "recall@50": 0.75,
+      "mrr@10": 0.3814,
+      "hits": {
+       "recall@5": 51,
+       "recall@20": 74,
+       "recall@50": 81,
+       "mrr@10": 67
+      }
+     },
+     "True": {
+      "n": 12,
+      "recall@5": 0.6667,
+      "recall@20": 0.9167,
+      "recall@50": 0.9167,
+      "mrr@10": 0.4854,
+      "hits": {
+       "recall@5": 8,
+       "recall@20": 11,
+       "recall@50": 11,
+       "mrr@10": 9
+      }
+     }
+    }
+   },
+   "unsupported_cases_run": 10
+  },
+  "hybrid": {
+   "status": "run",
+   "seconds": 6.81,
+   "overall": {
+    "n": 120,
+    "recall@5": 0.7917,
+    "recall@20": 0.9167,
+    "recall@50": 0.9417,
+    "mrr@10": 0.6908,
+    "hits": {
+     "recall@5": 95,
+     "recall@20": 110,
+     "recall@50": 113,
+     "mrr@10": 104
+    }
+   },
+   "slices": {
+    "clue": {
+     "actor or language": {
+      "n": 19,
+      "recall@5": 1.0,
+      "recall@20": 1.0,
+      "recall@50": 1.0,
+      "mrr@10": 0.9035,
+      "hits": {
+       "recall@5": 19,
+       "recall@20": 19,
+       "recall@50": 19,
+       "mrr@10": 19
+      }
+     },
+     "character relationship": {
+      "n": 22,
+      "recall@5": 0.8636,
+      "recall@20": 1.0,
+      "recall@50": 1.0,
+      "mrr@10": 0.7376,
+      "hits": {
+       "recall@5": 19,
+       "recall@20": 22,
+       "recall@50": 22,
+       "mrr@10": 22
+      }
+     },
+     "comparison to another film": {
+      "n": 13,
+      "recall@5": 0.4615,
+      "recall@20": 0.6923,
+      "recall@50": 0.7692,
+      "mrr@10": 0.4015,
+      "hits": {
+       "recall@5": 6,
+       "recall@20": 9,
+       "recall@50": 10,
+       "mrr@10": 9
+      }
+     },
+     "misremembered dialogue": {
+      "n": 19,
+      "recall@5": 0.6316,
+      "recall@20": 0.8421,
+      "recall@50": 0.8947,
+      "mrr@10": 0.5417,
+      "hits": {
+       "recall@5": 12,
+       "recall@20": 16,
+       "recall@50": 17,
+       "mrr@10": 13
+      }
+     },
+     "one scene or image": {
+      "n": 23,
+      "recall@5": 0.6957,
+      "recall@20": 0.913,
+      "recall@50": 0.913,
+      "mrr@10": 0.5693,
+      "hits": {
+       "recall@5": 16,
+       "recall@20": 21,
+       "recall@50": 21,
+       "mrr@10": 18
+      }
+     },
+     "plot gist": {
+      "n": 24,
+      "recall@5": 0.9583,
+      "recall@20": 0.9583,
+      "recall@50": 1.0,
+      "mrr@10": 0.8708,
+      "hits": {
+       "recall@5": 23,
+       "recall@20": 23,
+       "recall@50": 24,
+       "mrr@10": 23
+      }
+     }
+    },
+    "error": {
+     "accurate but paraphrased": {
+      "n": 27,
+      "recall@5": 0.8148,
+      "recall@20": 0.8519,
+      "recall@50": 0.9259,
+      "mrr@10": 0.7404,
+      "hits": {
+       "recall@5": 22,
+       "recall@20": 23,
+       "recall@50": 25,
+       "mrr@10": 23
+      }
+     },
+     "details mixed up with another film": {
+      "n": 22,
+      "recall@5": 0.7727,
+      "recall@20": 0.9545,
+      "recall@50": 1.0,
+      "mrr@10": 0.6709,
+      "hits": {
+       "recall@5": 17,
+       "recall@20": 21,
+       "recall@50": 22,
+       "mrr@10": 20
+      }
+     },
+     "misspelled distinctive word": {
+      "n": 22,
+      "recall@5": 0.8636,
+      "recall@20": 0.9545,
+      "recall@50": 0.9545,
+      "mrr@10": 0.7174,
+      "hits": {
+       "recall@5": 19,
+       "recall@20": 21,
+       "recall@50": 21,
+       "mrr@10": 19
+      }
+     },
+     "wrong actor": {
+      "n": 25,
+      "recall@5": 0.72,
+      "recall@20": 0.96,
+      "recall@50": 0.96,
+      "mrr@10": 0.6368,
+      "hits": {
+       "recall@5": 18,
+       "recall@20": 24,
+       "recall@50": 24,
+       "mrr@10": 21
+      }
+     },
+     "wrong year or country": {
+      "n": 24,
+      "recall@5": 0.7917,
+      "recall@20": 0.875,
+      "recall@50": 0.875,
+      "mrr@10": 0.6852,
+      "hits": {
+       "recall@5": 19,
+       "recall@20": 21,
+       "recall@50": 21,
+       "mrr@10": 21
+      }
+     }
+    },
+    "style": {
+     "Hinglish or another mix": {
+      "n": 29,
+      "recall@5": 0.6897,
+      "recall@20": 0.8621,
+      "recall@50": 0.8966,
+      "mrr@10": 0.6455,
+      "hits": {
+       "recall@5": 20,
+       "recall@20": 25,
+       "recall@50": 26,
+       "mrr@10": 24
+      }
+     },
+     "long personal story": {
+      "n": 28,
+      "recall@5": 0.8929,
+      "recall@20": 0.9286,
+      "recall@50": 0.9643,
+      "mrr@10": 0.7676,
+      "hits": {
+       "recall@5": 25,
+       "recall@20": 26,
+       "recall@50": 27,
+       "mrr@10": 26
+      }
+     },
+     "one casual sentence": {
+      "n": 33,
+      "recall@5": 0.8788,
+      "recall@20": 0.9091,
+      "recall@50": 0.9091,
+      "mrr@10": 0.7571,
+      "hits": {
+       "recall@5": 29,
+       "recall@20": 30,
+       "recall@50": 30,
+       "mrr@10": 29
+      }
+     },
+     "very short fragments": {
+      "n": 30,
+      "recall@5": 0.7,
+      "recall@20": 0.9667,
+      "recall@50": 1.0,
+      "mrr@10": 0.5901,
+      "hits": {
+       "recall@5": 21,
+       "recall@20": 29,
+       "recall@50": 30,
+       "mrr@10": 25
+      }
+     }
+    },
+    "popularity": {
+     "mid": {
+      "n": 42,
+      "recall@5": 0.7619,
+      "recall@20": 0.8571,
+      "recall@50": 0.881,
+      "mrr@10": 0.6578,
+      "hits": {
+       "recall@5": 32,
+       "recall@20": 36,
+       "recall@50": 37,
+       "mrr@10": 35
+      }
+     },
+     "obscure": {
+      "n": 42,
+      "recall@5": 0.8095,
+      "recall@20": 0.9286,
+      "recall@50": 0.9524,
+      "mrr@10": 0.7227,
+      "hits": {
+       "recall@5": 34,
+       "recall@20": 39,
+       "recall@50": 40,
+       "mrr@10": 36
+      }
+     },
+     "popular": {
+      "n": 36,
+      "recall@5": 0.8056,
+      "recall@20": 0.9722,
+      "recall@50": 1.0,
+      "mrr@10": 0.6922,
+      "hits": {
+       "recall@5": 29,
+       "recall@20": 35,
+       "recall@50": 36,
+       "mrr@10": 33
+      }
+     }
+    },
+    "region": {
+     "global": {
+      "n": 60,
+      "recall@5": 0.8167,
+      "recall@20": 0.9167,
+      "recall@50": 0.95,
+      "mrr@10": 0.6853,
+      "hits": {
+       "recall@5": 49,
+       "recall@20": 55,
+       "recall@50": 57,
+       "mrr@10": 54
+      }
+     },
+     "indian": {
+      "n": 60,
+      "recall@5": 0.7667,
+      "recall@20": 0.9167,
+      "recall@50": 0.9333,
+      "mrr@10": 0.6963,
+      "hits": {
+       "recall@5": 46,
+       "recall@20": 55,
+       "recall@50": 56,
+       "mrr@10": 50
+      }
+     }
+    },
+    "language": {
+     "Bangla": {
+      "n": 9,
+      "recall@5": 0.6667,
+      "recall@20": 0.7778,
+      "recall@50": 0.7778,
+      "mrr@10": 0.5926,
+      "hits": {
+       "recall@5": 6,
+       "recall@20": 7,
+       "recall@50": 7,
+       "mrr@10": 6
+      }
+     },
+     "English": {
+      "n": 48,
+      "recall@5": 0.8125,
+      "recall@20": 0.8958,
+      "recall@50": 0.9375,
+      "mrr@10": 0.6528,
+      "hits": {
+       "recall@5": 39,
+       "recall@20": 43,
+       "recall@50": 45,
+       "mrr@10": 42
+      }
+     },
+     "French": {
+      "n": 5,
+      "recall@5": 0.8,
+      "recall@20": 1.0,
+      "recall@50": 1.0,
+      "mrr@10": 0.7286,
+      "hits": {
+       "recall@5": 4,
+       "recall@20": 5,
+       "recall@50": 5,
+       "mrr@10": 5
+      }
+     },
+     "Gujarati": {
+      "n": 1,
+      "recall@5": 0.0,
+      "recall@20": 1.0,
+      "recall@50": 1.0,
+      "mrr@10": 0.125,
+      "hits": {
+       "recall@5": 0,
+       "recall@20": 1,
+       "recall@50": 1,
+       "mrr@10": 1
+      }
+     },
+     "Hindi": {
+      "n": 2,
+      "recall@5": 1.0,
+      "recall@20": 1.0,
+      "recall@50": 1.0,
+      "mrr@10": 1.0,
+      "hits": {
+       "recall@5": 2,
+       "recall@20": 2,
+       "recall@50": 2,
+       "mrr@10": 2
+      }
+     },
+     "Italian": {
+      "n": 2,
+      "recall@5": 1.0,
+      "recall@20": 1.0,
+      "recall@50": 1.0,
+      "mrr@10": 1.0,
+      "hits": {
+       "recall@5": 2,
+       "recall@20": 2,
+       "recall@50": 2,
+       "mrr@10": 2
+      }
+     },
+     "Kannada": {
+      "n": 12,
+      "recall@5": 0.8333,
+      "recall@20": 0.9167,
+      "recall@50": 0.9167,
+      "mrr@10": 0.7361,
+      "hits": {
+       "recall@5": 10,
+       "recall@20": 11,
+       "recall@50": 11,
+       "mrr@10": 10
+      }
+     },
+     "Korean": {
+      "n": 1,
+      "recall@5": 0.0,
+      "recall@20": 1.0,
+      "recall@50": 1.0,
+      "mrr@10": 0.1429,
+      "hits": {
+       "recall@5": 0,
+       "recall@20": 1,
+       "recall@50": 1,
+       "mrr@10": 1
+      }
+     },
+     "Malayalam": {
+      "n": 8,
+      "recall@5": 0.625,
+      "recall@20": 0.875,
+      "recall@50": 0.875,
+      "mrr@10": 0.6458,
+      "hits": {
+       "recall@5": 5,
+       "recall@20": 7,
+       "recall@50": 7,
+       "mrr@10": 6
+      }
+     },
+     "Marathi": {
+      "n": 2,
+      "recall@5": 0.5,
+      "recall@20": 1.0,
+      "recall@50": 1.0,
+      "mrr@10": 0.5556,
+      "hits": {
+       "recall@5": 1,
+       "recall@20": 2,
+       "recall@50": 2,
+       "mrr@10": 2
+      }
+     },
+     "Punjabi": {
+      "n": 1,
+      "recall@5": 0.0,
+      "recall@20": 1.0,
+      "recall@50": 1.0,
+      "mrr@10": 0.0,
+      "hits": {
+       "recall@5": 0,
+       "recall@20": 1,
+       "recall@50": 1,
+       "mrr@10": 0
+      }
+     },
+     "Russian": {
+      "n": 2,
+      "recall@5": 1.0,
+      "recall@20": 1.0,
+      "recall@50": 1.0,
+      "mrr@10": 1.0,
+      "hits": {
+       "recall@5": 2,
+       "recall@20": 2,
+       "recall@50": 2,
+       "mrr@10": 2
+      }
+     },
+     "Swedish": {
+      "n": 3,
+      "recall@5": 1.0,
+      "recall@20": 1.0,
+      "recall@50": 1.0,
+      "mrr@10": 1.0,
+      "hits": {
+       "recall@5": 3,
+       "recall@20": 3,
+       "recall@50": 3,
+       "mrr@10": 3
+      }
+     },
+     "Tamil": {
+      "n": 9,
+      "recall@5": 0.8889,
+      "recall@20": 1.0,
+      "recall@50": 1.0,
+      "mrr@10": 0.6529,
+      "hits": {
+       "recall@5": 8,
+       "recall@20": 9,
+       "recall@50": 9,
+       "mrr@10": 9
+      }
+     },
+     "Telugu": {
+      "n": 15,
+      "recall@5": 0.8667,
+      "recall@20": 0.9333,
+      "recall@50": 1.0,
+      "mrr@10": 0.8222,
+      "hits": {
+       "recall@5": 13,
+       "recall@20": 14,
+       "recall@50": 15,
+       "mrr@10": 13
+      }
+     }
+    },
+    "adversarial": {
+     "False": {
+      "n": 108,
+      "recall@5": 0.7778,
+      "recall@20": 0.9074,
+      "recall@50": 0.9352,
+      "mrr@10": 0.675,
+      "hits": {
+       "recall@5": 84,
+       "recall@20": 98,
+       "recall@50": 101,
+       "mrr@10": 93
+      }
+     },
+     "True": {
+      "n": 12,
+      "recall@5": 0.9167,
+      "recall@20": 1.0,
+      "recall@50": 1.0,
+      "mrr@10": 0.8333,
+      "hits": {
+       "recall@5": 11,
+       "recall@20": 12,
+       "recall@50": 12,
+       "mrr@10": 11
+      }
+     }
+    }
+   },
+   "unsupported_cases_run": 10
+  }
+ },
+ "notes": {
+  "chunk_embeddings": {
+   "source": "bingo.search_with_details -> bingo.match_movies",
+   "database_chunks": 9748,
+   "database_embedded": 9748,
+   "local_chunks": 9748,
+   "missing": 0,
+   "stale": 0,
+   "extra": 0,
+   "corpus_version": "full",
+   "bm25_index_sha256": "9afdd41cec4a43eccd37b3c41ed541d05fa03e8d9ac0bec63a38e31900e65db9",
+   "live_bm25_index_sha256": "9afdd41cec4a43eccd37b3c41ed541d05fa03e8d9ac0bec63a38e31900e65db9",
+   "read_only": true
+  },
+  "query_embeddings": "130 query embeddings available",
+  "vector_search_seconds": 36.14
+ },
+ "unsupported": {
+  "definition": "A top result is counted as confident-looking when its score is at or above the median top score of answerable dev cases for the same mode. This is a proxy; the app has no abstention decision.",
+  "thresholds_from_dev": {
+   "bm25": 33.2535,
+   "semantic": 0.573111,
+   "hybrid": 0.032266
+  },
+  "modes": {
+   "bm25": {
+    "threshold": 33.2535,
+    "unsupported": {
+     "n": 10,
+     "confident_looking": 0,
+     "rate": 0.0,
+     "returned_any_result": 10
+    },
+    "answerable_reference": {
+     "n": 120,
+     "confident_looking": 66,
+     "rate": 0.55,
+     "returned_any_result": 120
+    },
+    "by_kind": {
+     "film not in catalog": {
+      "n": 2,
+      "confident_looking": 0,
+      "rate": 0.0,
+      "returned_any_result": 2
+     },
+     "general recommendation": {
+      "n": 2,
+      "confident_looking": 0,
+      "rate": 0.0,
+      "returned_any_result": 2
+     },
+     "nonsense": {
+      "n": 2,
+      "confident_looking": 0,
+      "rate": 0.0,
+      "returned_any_result": 2
+     },
+     "not a movie search": {
+      "n": 1,
+      "confident_looking": 0,
+      "rate": 0.0,
+      "returned_any_result": 1
+     },
+     "tv show": {
+      "n": 3,
+      "confident_looking": 0,
+      "rate": 0.0,
+      "returned_any_result": 3
+     }
+    },
+    "cases": [
+     {
+      "case_id": "m2-test-unsupported-01",
+      "kind": "tv show",
+      "top_id": "Q824133",
+      "top_score": 12.77,
+      "confident_looking": false
+     },
+     {
+      "case_id": "m2-test-unsupported-02",
+      "kind": "tv show",
+      "top_id": "Q232000",
+      "top_score": 20.318,
+      "confident_looking": false
+     },
+     {
+      "case_id": "m2-test-unsupported-03",
+      "kind": "tv show",
+      "top_id": "Q722267",
+      "top_score": 17.309,
+      "confident_looking": false
+     },
+     {
+      "case_id": "m2-test-unsupported-04",
+      "kind": "film not in catalog",
+      "top_id": "Q17634968",
+      "top_score": 13.831,
+      "confident_looking": false
+     },
+     {
+      "case_id": "m2-test-unsupported-05",
+      "kind": "film not in catalog",
+      "top_id": "Q1891288",
+      "top_score": 19.03,
+      "confident_looking": false
+     },
+     {
+      "case_id": "m2-test-unsupported-06",
+      "kind": "nonsense",
+      "top_id": "Q536560",
+      "top_score": 12.865,
+      "confident_looking": false
+     },
+     {
+      "case_id": "m2-test-unsupported-07",
+      "kind": "nonsense",
+      "top_id": "Q783365",
+      "top_score": 7.983,
+      "confident_looking": false
+     },
+     {
+      "case_id": "m2-test-unsupported-08",
+      "kind": "general recommendation",
+      "top_id": "Q201215",
+      "top_score": 11.501,
+      "confident_looking": false
+     },
+     {
+      "case_id": "m2-test-unsupported-09",
+      "kind": "general recommendation",
+      "top_id": "Q25136235",
+      "top_score": 9.056,
+      "confident_looking": false
+     },
+     {
+      "case_id": "m2-test-unsupported-10",
+      "kind": "not a movie search",
+      "top_id": "Q151898",
+      "top_score": 8.237,
+      "confident_looking": false
+     }
+    ]
+   },
+   "semantic": {
+    "threshold": 0.573111,
+    "unsupported": {
+     "n": 10,
+     "confident_looking": 3,
+     "rate": 0.3,
+     "returned_any_result": 10
+    },
+    "answerable_reference": {
+     "n": 120,
+     "confident_looking": 46,
+     "rate": 0.3833,
+     "returned_any_result": 120
+    },
+    "by_kind": {
+     "film not in catalog": {
+      "n": 2,
+      "confident_looking": 1,
+      "rate": 0.5,
+      "returned_any_result": 2
+     },
+     "general recommendation": {
+      "n": 2,
+      "confident_looking": 1,
+      "rate": 0.5,
+      "returned_any_result": 2
+     },
+     "nonsense": {
+      "n": 2,
+      "confident_looking": 0,
+      "rate": 0.0,
+      "returned_any_result": 2
+     },
+     "not a movie search": {
+      "n": 1,
+      "confident_looking": 0,
+      "rate": 0.0,
+      "returned_any_result": 1
+     },
+     "tv show": {
+      "n": 3,
+      "confident_looking": 1,
+      "rate": 0.3333,
+      "returned_any_result": 3
+     }
+    },
+    "cases": [
+     {
+      "case_id": "m2-test-unsupported-01",
+      "kind": "tv show",
+      "top_id": "Q1044523",
+      "top_score": 0.590931,
+      "confident_looking": true
+     },
+     {
+      "case_id": "m2-test-unsupported-02",
+      "kind": "tv show",
+      "top_id": "Q379877",
+      "top_score": 0.528811,
+      "confident_looking": false
+     },
+     {
+      "case_id": "m2-test-unsupported-03",
+      "kind": "tv show",
+      "top_id": "Q107462978",
+      "top_score": 0.534584,
+      "confident_looking": false
+     },
+     {
+      "case_id": "m2-test-unsupported-04",
+      "kind": "film not in catalog",
+      "top_id": "Q27964337",
+      "top_score": 0.583506,
+      "confident_looking": true
+     },
+     {
+      "case_id": "m2-test-unsupported-05",
+      "kind": "film not in catalog",
+      "top_id": "Q1891288",
+      "top_score": 0.548986,
+      "confident_looking": false
+     },
+     {
+      "case_id": "m2-test-unsupported-06",
+      "kind": "nonsense",
+      "top_id": "Q4546830",
+      "top_score": 0.4196,
+      "confident_looking": false
+     },
+     {
+      "case_id": "m2-test-unsupported-07",
+      "kind": "nonsense",
+      "top_id": "Q219776",
+      "top_score": 0.426025,
+      "confident_looking": false
+     },
+     {
+      "case_id": "m2-test-unsupported-08",
+      "kind": "general recommendation",
+      "top_id": "Q426466",
+      "top_score": 0.593289,
+      "confident_looking": true
+     },
+     {
+      "case_id": "m2-test-unsupported-09",
+      "kind": "general recommendation",
+      "top_id": "Q642842",
+      "top_score": 0.536207,
+      "confident_looking": false
+     },
+     {
+      "case_id": "m2-test-unsupported-10",
+      "kind": "not a movie search",
+      "top_id": "Q741196",
+      "top_score": 0.476814,
+      "confident_looking": false
+     }
+    ]
+   },
+   "hybrid": {
+    "threshold": 0.032266,
+    "unsupported": {
+     "n": 10,
+     "confident_looking": 1,
+     "rate": 0.1,
+     "returned_any_result": 10
+    },
+    "answerable_reference": {
+     "n": 120,
+     "confident_looking": 59,
+     "rate": 0.4917,
+     "returned_any_result": 120
+    },
+    "by_kind": {
+     "film not in catalog": {
+      "n": 2,
+      "confident_looking": 1,
+      "rate": 0.5,
+      "returned_any_result": 2
+     },
+     "general recommendation": {
+      "n": 2,
+      "confident_looking": 0,
+      "rate": 0.0,
+      "returned_any_result": 2
+     },
+     "nonsense": {
+      "n": 2,
+      "confident_looking": 0,
+      "rate": 0.0,
+      "returned_any_result": 2
+     },
+     "not a movie search": {
+      "n": 1,
+      "confident_looking": 0,
+      "rate": 0.0,
+      "returned_any_result": 1
+     },
+     "tv show": {
+      "n": 3,
+      "confident_looking": 0,
+      "rate": 0.0,
+      "returned_any_result": 3
+     }
+    },
+    "cases": [
+     {
+      "case_id": "m2-test-unsupported-01",
+      "kind": "tv show",
+      "top_id": "Q228964",
+      "top_score": 0.027402,
+      "confident_looking": false
+     },
+     {
+      "case_id": "m2-test-unsupported-02",
+      "kind": "tv show",
+      "top_id": "Q835650",
+      "top_score": 0.025933,
+      "confident_looking": false
+     },
+     {
+      "case_id": "m2-test-unsupported-03",
+      "kind": "tv show",
+      "top_id": "Q6935310",
+      "top_score": 0.028531,
+      "confident_looking": false
+     },
+     {
+      "case_id": "m2-test-unsupported-04",
+      "kind": "film not in catalog",
+      "top_id": "Q7754519",
+      "top_score": 0.031514,
+      "confident_looking": false
+     },
+     {
+      "case_id": "m2-test-unsupported-05",
+      "kind": "film not in catalog",
+      "top_id": "Q1891288",
+      "top_score": 0.032787,
+      "confident_looking": true
+     },
+     {
+      "case_id": "m2-test-unsupported-06",
+      "kind": "nonsense",
+      "top_id": "Q116845",
+      "top_score": 0.023985,
+      "confident_looking": false
+     },
+     {
+      "case_id": "m2-test-unsupported-07",
+      "kind": "nonsense",
+      "top_id": "Q783365",
+      "top_score": 0.016393,
+      "confident_looking": false
+     },
+     {
+      "case_id": "m2-test-unsupported-08",
+      "kind": "general recommendation",
+      "top_id": "Q114397511",
+      "top_score": 0.021212,
+      "confident_looking": false
+     },
+     {
+      "case_id": "m2-test-unsupported-09",
+      "kind": "general recommendation",
+      "top_id": "Q151895",
+      "top_score": 0.022962,
+      "confident_looking": false
+     },
+     {
+      "case_id": "m2-test-unsupported-10",
+      "kind": "not a movie search",
+      "top_id": "Q967478",
+      "top_score": 0.024878,
+      "confident_looking": false
+     }
+    ]
+   }
+  }
+ },
+ "retrieval_scoring_seconds": 14.17,
+ "run_purpose": "Official initial baseline on the frozen test split for BM25, semantic and hybrid. Not for tuning. The earlier BM25-only test run was a preliminary baseline."
+}

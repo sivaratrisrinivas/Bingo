@@ -1,0 +1,14 @@
+{
+ "dataset_version": "m2-v1",
+ "approved_by": "Srinivas Sivaratri (captain)",
+ "approved_at": "2027-01-02 01:49 IST (relayed by Firstmate)",
+ "captain_words": "i reviewed and they look fine",
+ "approval_type": "whole-set approval, not per-case decisions",
+ "approved": {
+  "dev_cases": 130,
+  "test_cases_required_for_review": 112,
+  "tuples": 42
+ },
+ "files": ["eval/m2/dev.jsonl", "eval/m2/test.jsonl", "eval/m2/tuples.json"],
+ "note": "The captain approved the whole review set in one message. No per-case keep, edit or reject decisions were returned, so every proposed label stays as it was. The 18 optional test cases were not part of the required review."
+}

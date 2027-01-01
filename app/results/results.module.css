@@ -1,0 +1,48 @@
+.page {
+  max-width: 1040px;
+}
+
+.page h2 {
+  margin-top: 36px;
+  font-size: 1.5rem;
+}
+
+.scroll {
+  overflow-x: auto;
+  margin: 20px 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.scroll caption {
+  text-align: left;
+  padding: 12px;
+  font-weight: bold;
+}
+
+.scroll th, .scroll td {
+  padding: 9px 12px;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.scroll thead th {
+  color: var(--muted);
+  font-weight: normal;
+}
+
+.scroll tbody th {
+  font-weight: normal;
+}
+
+.page a {
+  color: var(--accent);
+}

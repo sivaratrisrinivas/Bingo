@@ -1,0 +1,83 @@
+Q103474 dev | 2001: A Space Odyssey | space trip monolith HAL 9000 1968 UK film | title leak: space
+Q115931717 dev | Wake Up Dead Man | Daniel Craig detective priest murder mystery wudm | title leak: mystery, wudm
+Q132266 dev | Fun with Dick and Jane | Dick and Jane lose everything and end up robbing a bank, then trying to escape a car chase with a police helicopter, all while trying to keep their family together in the face of a collapsing economy. | title leak: dick, jane
+Q171711 dev | Star Trek Into Darkness | Star Trek jaisa movie with Khan, 2013, Chris Pine as captain | title leak: star, trek
+Q17501972 dev | Godzilla: King of the Monsters | godzilla 'i'm the king of the monsters' oxygen destroyer sam rockwell | title leak: godzilla, king, monsters
+Q18154994 dev | Pride and Prejudice and Zombies | zombie line 'you are a zombie' with darcy and bennets | title leak: zombie~zombies
+Q220515 dev | The Pursuit of Happyness | I gotta make it, I gotta make it, "Hapyness" misspelled | title leak: hapyness~happyness; meta text about the task: 'misspell'
+Q2513681 dev | Operation Y and Shurik's Other Adventures | student gets into crazy adventures 1975 USA | title leak: adventures
+Q319783 dev | Rambo: First Blood Part II | Rambo goes into Vietnam to find POWs but gets stuck in a prison like a sci‑fi movie | title leak: rambo
+Q392915 dev | Broken Arrow | John Travolta action film about broken arrow nukes | title leak: arrow, broken
+Q39970 dev | Buffy the Vampire Slayer | When I first watched this movie, it felt like The Breakfast Club but with a supernatural twist. I was a high school cheerleader who suddenly learns she's a Slayer. I remember standing in a graveyard, feeling the weight of destiny, and trying to juggle school life and vampire hunting. The whole thing was both hilarious and scary. | title leak: slayer, vampire
+Q45394 dev | The Cabin in the Woods | college friends go to a remote cabin and get attacked by monsters while a lab watches them | title leak: cabin
+Q465979 dev | Shadow of a Doubt | woh dialogue jisme uncle ne bola 'fat wheezing animals' aur emerald ring misspelled as 'emerald' | meta text about the task: 'misspell'
+Q466514 dev | The Duchess | like The Favourite but 2006 UK drama about a 18th century duchess | title leak: duchess
+Q47492499 dev | Detective Pikachu | Pikachu deerstalker hat purple gas Tom Holland | title leak: pikachu
+Q553920 dev | Red Dawn | like original Red Dawn but 2010 USA invasion film | title leak: dawn, red
+Q55815650 dev | Charlie's Angels | I saw it last summer in the mall, and I remember the new Angels team from Rio de Janeiro, the Townsend Agency, and the action comedy vibe that felt like a fresh take on the classic 2000 movie, but with modern gadgets and a detective twist that kept me on edge for 90 minutes. | title leak: angels, new
+Q64027971 dev | Escape Room: Tournament of Champions | The line was "I’m not going to die in this room," but I think the movie was from 2020 in India. | title leak: room
+Q649165 dev | Being John Malkovich | door to brain, puppeteer, John Malkovich, portal, but I thought it was like The Matrix. | title leak: john, malkovich
+Q657259 dev | Great Expectations | Finn loves painting, Estella in a mansion, misspelled "Paradiso" as "Paradiso" | meta text about the task: 'misspell'
+Q785087 dev | The Witches of Eastwick | Three women who are witches, a man named Daryl, I saw it in 1987, it's like The Craft but older | title leak: witches
+Q830295 dev | The Best Exotic Marigold Hotel | British retirees in India, hotel run by a guy named Sonny, I think it’s about 2011, with Judi and Bill | title leak: hotel
+Q99900595 dev | Bullet Train | Brad Pitt train assassins 2023 japan | title leak: train
+Q112083510 dev | Pushpa 2: The Rule | I remember watching a Telugu film in 2024 in a Hyderabad theater where the smuggler Pushpa and his brother were in a heated argument, but the brother was played by Rajinikanth instead of Allu Arjun. The story was about a sandalwood smuggler facing the police chief, and I vividly recall the scene where the police chief was insulted in front of the whole town. | title leak: pushpa
+Q15080084 dev | Tabarana Kathe | like Oru Muthalali Katha but about a watchman who loses his pension | title leak: katha~kathe
+Q15971498 dev | Ulidavaru Kandanthe | I swear I saw the killer say 'Thanu' but I think it's 'Thanu' misspelled | meta text about the task: 'misspell'
+Q2151097 dev | A Wednesday! | There’s a Bollywood thriller where a guy calls the police and says he planted bombs in Mumbai unless four terrorists are freed, but then he actually kills them, it’s like a mix of 7th Day and A Wednesday! | title leak: wednesday
+Q21647252 dev | Janatha Garage | There was a Telugu movie where a mechanic runs a garage that fights injustice, a girl from his shop gets murdered, and he becomes a vigilante; I think the lead was NTR Jr. and the scene was a car chase in the streets. | title leak: garage
+Q28127559 dev | Raajakumara | Nandini said 'I am king' Raajakumar | title leak: raajakumar~raajakumara
+Q61955 dev | Xagoroloi Bohudoor | boatman bridge construction Xagoroloi | title leak: xagoroloi
+Q626101 dev | Days and Nights in the Forest | Satyajit Ray actor Bengali forest movie | title leak: forest
+Q639611 dev | Mahapurush | Bengali movie where dad becomes disciple of fake guru after wife dies, daughter pretends to join guru, 1970s misremembering actor | meta text about the task: 'misremember'
+Q102438 test | Harry Potter and the Philosopher's Stone | Harry Potter movie starring Johnny Depp | title leak: harry, potter
+Q107167 test | Sleepless in Seattle | Sleepless in Seattle but with Tom Cruise as the architect | title leak: seattle, sleepless
+Q1356265 test | Ghost Ship | Ghost ship, salvage crew, 1962 Italian liner, gold bars, invisible force, ghost of Francesca, Bering Sea | title leak: ghost, ship
+Q1439574 test | Johnny Belinda | Deaf mute girl, doctor, pregnancy, town gossip, baby named Johnny, rural Canada | title leak: johnny
+Q14847067 test | Into the Woods | Movie where a baker and his wife try to break a witch’s curse by collecting items, the cast includes a guy who looks like Johnny Depp but actually isn't | copied plot wording: 5 words in a row from the film text
+Q1545826 test | Ace in the Hole | I watched this long time ago when my dad used to watch it on TV, a reporter who sells a story about a guy stuck in a cave in New Mexico, and the reporter gets fired and then quits the paper and tries to get a big exclusive, I remember the scene where the reporter is drinking and the whole town turns into a circus like a carnival, I saw it at a family movie night in 2003 | title leak: big, carnival
+Q175018 test | The Postman Always Rings Twice | diner with a sock of ball bearings, a cat, and a power outage, the guy with the sock hits the husband with a sock full of ball bearings, then a cat causes a power outage, and they try to murder the husband | copied plot wording: 7 words in a row from the film text
+Q18429 test | Fellini's Casanova | Casanova and Henriette, the Italian movie where he travels with a fake nun in Venice, and he talks to a brother who has a girlfriend he steals, and then he goes to London, it’s a 1970s Fellini film | title leak: casanova, fellini
+Q204725 test | Addams Family Values | the baby named Pubert, Debbie Jellinsky as a nanny who is a serial killer, the camp called Chippewa, and the scene where Debbie throws a boombox into Fester’s bathtub | copied plot wording: 5 words in a row from the film text
+Q20950014 test | Café Society | like Casablanca but nerdy guy falls for agent's secretary, Tom Hanks vibes, Hindi mix | meta text about the task: 'Hindi mix'
+Q21433535 test | The Girl on the Train | train ride missing girl police | title leak: girl, train
+Q217220 test | Patton | George C. Scott war movie Pattn | title leak: pattn~patton
+Q23685878 test | Shazam! | like Spider-Man but kid says magic word, Tom Holland vibes, Hindi mix | meta text about the task: 'Hindi mix'
+Q239756 test | Wild Strawberries | 80s doctor on road trip, pregnant daughter, remembers picking strawberries, Swedish film wild strawberis | title leak: strawberries, wild
+Q370252 test | My Darling Clementine | I recall a line like ‘I’ve never seen a gun that could kill a man and a woman at the same time’ from a Western where a guy is trying to stop a drunk Indian from shooting. The movie had Wyatt and a woman named Clementine, and Doc Holliday was a dentist. I saw it on TV when I was a kid, maybe 1995. | title leak: clementine
+Q460379 test | Bad Boys | Miami cops 72 hour drug bust 1995 like Bad Boys but older | title leak: bad, boys
+Q464111 test | The Boys from Brazil | I saw this movie last year in a small theater, it was a thriller about a Nazi hunter who discovers clones of Hitler being raised in Brazil. The story had a twist where the clones were adopted by families that look exactly like Hitler’s parents. I remember the lead actor looked like James Stewart and he was trying to stop a plan to resurrect a new Nazi regime. It was a very tense, suspenseful film with a lot of espionage and moral questions about identity. | title leak: brazil
+Q467290 test | An American Werewolf in London | David Naughton backpackers attack werewolf 1990s UK movie, like An American in Paris but horror, English Hindi mix | title leak: american, werewolf; meta text about the task: 'English Hindi mix'
+Q504697 test | WarGames | like WarGames but with Al Pacino as a teen hacker messing with a nuclear computer in a high‑school dorm, all in a 1983 style cyberpunk vibe | title leak: wargames
+Q509799 test | The Boondock Saints | Like The Lord of the Rings but set in Boston with twin brothers fighting Russian mob, released 1995 in Canada | title leak: boston
+Q523249 test | Nanny McPhee | a 2006 USA movie where a nanny uses magic to make kids' faces disappear, in a stormy Victorian house, with the kids trying tricks on her, and the nanny eventually teaches them to behave | title leak: nanny
+Q602927 test | The Lover | I remember a movie set in 1920s Vietnam where a teenage French girl falls in love with a rich Chinese man on a ferry, like The Piano but in Saigon | title leak: love~lover
+Q61450772 test | The SpongeBob Movie: Sponge on the Run | I watched an animated movie where SpongeBob goes to Atlantic City to rescue Gary and meets a robot named Otto, voiced by Keanu Reeves, and it's a 2020 film | title leak: spongebob; copied plot wording: 5 words in a row from the film text
+Q638085 test | The Bells of St. Mary's | father and sister rivalry at school, misspelled sisterr | meta text about the task: 'misspell'
+Q695209 test | The Mist | I watched this in 2007 with my brother and it was all about a group of people stuck in a supermarket when a thick mist rolls in. The movie starred Thomas Jane and Marcia Gay Harden and the whole thing was set in a small town in Maine. The mist was like a living thing that ate people and the guys in the store tried to survive while a priest kept preaching. I remember the scene where the mist covers the windows and the people inside are terrified. It was really intense and the ending was shocking. I think the movie was based on a Stephen King story, but I was not sure. The actors were all good, especially Thomas Jane, and I loved the way the cinematography made the mist look like a living creature. I still feel a little uneasy when I think about it. | title leak: mist
+Q747936 test | Paths of Glory | trench war scene, flag on wall, actor wrong name | meta text about the task: 'actor wrong'
+Q846679 test | The Karate Kid | Daniel aur Mr. Miyagi karate sikhaate hain, Johnny Lawrence bully karta hai. | title leak: karate
+Q908690 test | Halloween II | Scene where Laurie is in a hospital, a doctor says ‘she’s the sister of Michael’ and the word was spelled like 'Angel’. | meta text about the task: 'spelled'
+Q912082 test | Paranormal Activity 2 | I think the main actress is Molly Ephraim and the film has a Latin word ‘meus’ that was spelled wrong in the script. | meta text about the task: 'spelled'
+Q127118132 test | Coolie | Rajinikanth coolie union leader hunts gold smuggler using electric chair | title leak: coolie
+Q12993457 test | Kick | I want a kick, said the guy, actor wrong | title leak: kick; meta text about the task: 'actor wrong'
+Q13637926 test | Indra | Chiranjeevi Telugu film about clan war, title spelled wrong | meta text about the task: 'spelled'
+Q1614893 test | Waris Shah: Ishq Daa Waaris | Waris Shah says love is a war scene | title leak: shah, waris, waris~waaris
+Q20900127 test | Kabali | Kabali car chase Malaysia 2015 | title leak: kabali
+Q27957824 test | Ventilator | I watched this Marathi film last year in Mumbai about a family gathering for Ganesh festival, where the elder patriarch goes into a coma and is on a ventilator. I remember the scene where the director nephew visits the hospital, and all relatives come together to pray. It was funny and touching, and the whole family was in a village, but the story felt like it was set in 2018 India instead of 2016. | title leak: ventilator
+Q2829497 test | Alaipayuthey | Tamil romcom with Madhavan and Shalini, a love story on Chennai trains, song 'Pallave' but I think the title is 'Alai Payu'the' | meta text about the task: 'title is'
+Q283490 test | Enthiran | Robot scientist builds android, girlfriend leaves, android helps with exams, fights gang on train, saves baby, ends with robot becoming human | title leak: robot
+Q28753302 test | Tiger Zinda Hai | I heard a line, 'Zoya, tumne bhi toh hero ka role samjha, ab kaun karega rescue?', but I think it's misspelled as 'Zoya, tumne bhi toh hero ka role samjha, ab kaun karega rescue?' and I want the film where Tiger and Zoya go to Iraq to save nurses, not the first film. | title leak: tiger; meta text about the task: 'misspell'
+Q467111 test | The Japanese Wife | Hindi movie starring Rahul Bose and Japanese actress about pen pals, but I think it's a Telugu film | title leak: japanese
+Q4682851 test | Adimai Penn | A prince trapped in a two‑foot high cell, later freed, Tamil 1969 film | copied plot wording: 6 words in a row from the film text
+Q51818072 test | Atithi | boat scene with boy and rich family, boy keeps running away, title has misspelled "Atithi" | title leak: atithi; meta text about the task: 'title has'
+Q5772035 test | His Highness Abdullah | Abdullah sings in palace, Radha loves him, plays by Mohanlal, mix of Hindi and Malayalam | title leak: abdullah
+Q586061 test | Umrao Jaan | Umrao Jaan dialogue: 'Kya yeh jhooth hai' but actually 'Yeh aisa jhooth hai', with Rekha | title leak: jaan, umrao
+Q5911306 test | Hotel California | Hotel California movie about fake DVDs, cameo by Jayasurya, spoken in Malayalam | title leak: california, hotel
+Q60738016 test | Jersey | I read about a cricketer who returns to the game in his 30s to fulfill his son's wish for a national jersey, but I think it was set in the 70s and maybe in Tamil, not Telugu. He had a friend who was a coach, and there was a charity match against a New Zealand team. I remember him saying something like "I will play for my son" in a very emotional scene. | title leak: jersey; copied plot wording: 8 words in a row from the film text
+Q67200663 test | KGF: Chapter 2 | action movie about gold fields with wrong spelling kgf | title leak: kgf; meta text about the task: 'spelling'
+Q7139971 test | Parshuramer Kuthar | Maine kaha, 'Tumhara baby kaun hoga?' Kuthar | title leak: kuthar
+Q7239771 test | Preethse | Kiran, Chandra the stalker, Surya hero – Prethse | title leak: prethse~preethse
+Q7504582 test | Shubho Mahurat | Kya ho raha hai yeh sab, mahurt | title leak: mahurt~mahurat
+Q7585776 test | Sree | Sree feudal lord Bhikshapati se ladta hai, Sandhya ki family bachata hai | title leak: sree
+82 of 240 rejected by code checks

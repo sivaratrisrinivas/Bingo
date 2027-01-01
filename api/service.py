@@ -21,6 +21,7 @@ if str(HERE) not in sys.path:
 import background
 from build_index import encode_wikipedia_url
 from index import BM25Index, hybrid_search
+from lib.rrf import fusion_mode, semantic_weight
 from privacy import client_ip, hash_ip, normalize_query, redact
 from store import PostgresStore, positive_env
 
@@ -99,7 +100,11 @@ def query_digest(query: str) -> str:
 
 
 def cache_context() -> str:
-    return f"{PIPELINE_VERSION}:{EMBED_MODEL}"
+    """Part of the cache key. It includes the fusion mode, so results cached under one fusion
+    mode are never served under another."""
+    fusion = fusion_mode()
+    weight = f":sw{semantic_weight():g}" if fusion != "equal_rrf" else ""
+    return f"{PIPELINE_VERSION}:{EMBED_MODEL}:{fusion}{weight}"
 
 
 def cache_key(query: str, corpus_version: str) -> str:

@@ -13,6 +13,7 @@ import json
 import logging
 import os
 import time
+import urllib.error
 import urllib.request
 import uuid
 
@@ -96,4 +97,51 @@ class Tracer:
             with urllib.request.urlopen(req, timeout=3) as resp:
                 resp.read()
         except Exception as e:  # noqa: BLE001  tracing must never break search
-            log.warning("Langfuse trace failed: %s", type(e).__name__)
+            log.warning("Langfuse trace failed: %s", _export_failure(e))
+
+
+def _export_failure(e: Exception) -> str:
+    """Short failure text: exception type, HTTP status, and Langfuse's short message.
+
+    Never includes request headers, authorization, or keys.
+    """
+    parts = [type(e).__name__]
+    status = getattr(e, "code", None)
+    if isinstance(e, urllib.error.HTTPError) and isinstance(status, int):
+        parts.append(f"HTTP {status}")
+        message = _short_error_message(e)
+        if message:
+            parts.append(message)
+    elif isinstance(status, int):
+        parts.append(f"HTTP {status}")
+    return ": ".join(parts)
+
+
+def _short_error_message(e: urllib.error.HTTPError) -> str:
+    try:
+        raw = e.read(500)
+    except Exception:  # noqa: BLE001
+        return ""
+    if not raw:
+        return ""
+    text = raw.decode("utf-8", "replace").strip()
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        data = None
+    if isinstance(data, dict):
+        for key in ("message", "error", "detail"):
+            value = data.get(key)
+            if isinstance(value, str) and value.strip():
+                text = value.strip()
+                break
+            if isinstance(value, dict):
+                inner = value.get("message")
+                if isinstance(inner, str) and inner.strip():
+                    text = inner.strip()
+                    break
+    text = " ".join(text.split())
+    lowered = text.lower()
+    if any(word in lowered for word in ("authorization", "bearer ", "basic ", "secret", "api_key", "apikey")):
+        return ""
+    return text[:180]

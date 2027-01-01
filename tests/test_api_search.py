@@ -130,7 +130,8 @@ def test_hybrid_falls_back_when_embedding_fails(new_index):
     assert [r["id"] for r in out["results"]] == [r["id"] for r in new_index.search("bear honey", 5)]
 
 
-def test_hybrid_fuses_with_rrf_k_60(new_index):
+def test_hybrid_fuses_with_rrf_k_60(new_index, monkeypatch):
+    monkeypatch.setenv("BINGO_FUSION", "equal_rrf")
     # Query vector close to film 5, which BM25 does not match for "bear honey".
     chunks = [
         {"qid": 1, "vector": [1.0, 0.0, 0.0]},
