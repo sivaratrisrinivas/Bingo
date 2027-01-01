@@ -12,7 +12,7 @@ The reserved Indian slots are split into language buckets, so the Indian part of
 
 ## Database
 
-Bingo uses schema `bingo` in a shared Supabase project. The migration is `supabase/migrations/0001_bingo_schema.sql`. It creates all tables, indexes and functions in `bingo`, and uses `extensions.halfvec` for vectors. It does not create the schema, because the app role cannot create schemas, and it does not touch other schemas.
+Bingo uses schema `bingo` in a shared Supabase project. The initial migration is `supabase/migrations/0001_bingo_schema.sql`. It creates all tables, indexes and functions in `bingo`, and uses `extensions.halfvec` for vectors. It does not create the schema, because the app role cannot create schemas, and it does not touch other schemas.
 
 Row level security is enabled and forced on every table. The only policy on each table is for the server role that runs the migration. The `anon` and `authenticated` roles have no access to the schema.
 
@@ -61,3 +61,50 @@ Services are in beta. This routing has not been checked on a deployment, because
 `scripts/load_catalog.py` upserts movies and chunks and replaces the BM25 artifact. A chunk keeps its stored vector when the content hash is unchanged and the input has no new vector. If the content hash changed and there is no new vector, the stored vector is cleared so a later run can fill it. Chunks and movies that are no longer in the input are deleted. Running the loader again with the same files does not duplicate rows.
 
 Later loads read the existing catalog and skip unchanged rows. Once embeddings are available, run the ingest embed stage and then the loader again. For unchanged chunks, it writes vectors only where the vector is missing, belongs to different content, or uses a different model. When the catalog or its vectors change, the loader clears the search cache.
+
+## Embeddings
+
+Fill missing vectors directly in the database with:
+
+```
+python scripts/embed_missing.py
+```
+
+The script reads `SUPABASE_DB_URL`, `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` from the environment. It commits each batch and skips chunks that already have a vector for their current content, so it can be rerun after an interruption. It retries rate-limit and temporary server errors with backoff, splits batches that are too large, and stops on a daily quota error. The free quota resets at 00:00 UTC (05:30 IST).
+
+Each chunk records `embedding_model`, `embedded_hash` and `corpus_version` in `bingo.movie_chunks`. The `embedding` column is `extensions.halfvec(1024)`. The `embeddings_metadata.json` row in `bingo.artifacts` records the model, dimensions, corpus version and usage totals.
+
+On 2 January 2027, all 9,748 chunks were embedded with `@cf/baai/bge-m3` (1,024 dimensions, corpus version `full`). Cloudflare reported 5,984,866 input tokens and 6,431.26 neurons for the catalog batches. The reported token count includes padding, because each batch is padded to its longest text. The script now groups texts of similar length to reduce that padding.
+
+Vector search is exact. After the load, `ANALYZE` was run on `bingo.movie_chunks`, and an exact search over all 9,748 chunks took about 100 ms inside the database, so there is no HNSW index yet.
+
+## Search latency
+
+Apply `supabase/migrations/0002_bingo_search_roundtrips.sql` before running this version of the search API. It is also applied by `scripts/load_catalog.py --migrate`.
+
+An uncached hybrid search makes two database calls before responding:
+
+1. `bingo.begin_search` checks the rate limits, reads the catalog version and looks up the cache.
+2. `bingo.search_with_details` runs the vector search and returns movie details for both the vector and BM25 candidates.
+
+A cache hit needs only the first call. A cold instance loads the BM25 index once and keeps it in memory. The index is transferred in binary form. For an uncached search, the query embedding is requested in parallel with loading and searching the BM25 index.
+
+After the result is ready, `bingo.finish_search` writes the cache and the search log in one background call. The HTTP response does not wait for this write. The server finishes the write after sending the response, before ending the invocation. Feedback waits for a pending log if it has not been written yet.
+
+Database connections are pooled within each process, because the HTTP server can handle different requests on different threads.
+
+`vercel.json` sets the function region to Mumbai (`bom1`), near the Supabase database in ap-south-1.
+
+### Local measurements
+
+Measured on 2 January 2027 (IST) through the local HTTP server against the live database, with the result cache cleared before each measurement. Each cold measurement started a new process. Process startup itself is not included in the request time.
+
+| Query | Previous cold or warm | New cold | New warm |
+| --- | --- | --- | --- |
+| 1 | 8,521.5 ms (cold) | 5,118.9 ms | 989.6 ms |
+| 2 | 4,611.0 ms (warm) | 11,509.7 ms | 1,078.5 ms |
+| 3 | 4,264.1 ms (warm) | 9,245.5 ms | 1,459.2 ms |
+| 4 | 4,366.6 ms (warm) | 5,376.8 ms | 1,110.6 ms (retry) |
+| 5 | 4,241.9 ms (warm) | 5,202.9 ms | 1,328.2 ms |
+
+The first warm run of query 4 took 6,516.9 ms and fell back to BM25 because the Cloudflare embedding request timed out. The retry returned hybrid results. Some cold runs were slower than before because downloading the index and running the vector query varied between requests.

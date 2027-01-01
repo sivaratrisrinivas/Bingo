@@ -14,6 +14,7 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
+import background
 from _handler import MAX_BODY, get_store, get_tracer
 from service import ApiError, run_feedback, run_search
 
@@ -89,15 +90,28 @@ def app(environ, start_response):
         return _respond(start_response, 404, {"error": "Not found."})
     if method != "POST":
         return _respond(start_response, 405, {"error": "Use POST."})
-    try:
-        body = _json_body(_read_body(environ))
-        headers = Headers(environ)
-        if route == "search":
-            status, payload = run_search(get_store(), body, headers, tracer=get_tracer())
-        else:
-            status, payload = run_feedback(get_store(), body)
-        return _respond(start_response, status, payload)
-    except ApiError as e:
-        return _respond(start_response, e.status, {"error": e.message})
-    except Exception:  # noqa: BLE001
-        return _respond(start_response, 500, {"error": "Something went wrong. Please try again."})
+    with background.collect() as writes:
+        try:
+            body = _json_body(_read_body(environ))
+            headers = Headers(environ)
+            if route == "search":
+                status, payload = run_search(get_store(), body, headers, tracer=get_tracer())
+            else:
+                status, payload = run_feedback(get_store(), body)
+        except ApiError as e:
+            return _respond(start_response, e.status, {"error": e.message})
+        except Exception:  # noqa: BLE001
+            return _respond(start_response, 500, {"error": "Something went wrong. Please try again."})
+
+    response = _respond(start_response, status, payload)
+    if not writes:
+        return response
+
+    def after_response():
+        try:
+            yield from response
+        finally:
+            # The runtime flushes each chunk. Keep the invocation alive until writes finish.
+            background.wait_for(writes)
+
+    return after_response()

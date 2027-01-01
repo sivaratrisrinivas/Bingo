@@ -6,10 +6,11 @@ import hashlib
 import json
 import os
 import sys
-import tempfile
+import threading
 import time
 import urllib.request
 import uuid
+from concurrent.futures import Future
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -17,8 +18,10 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
+import background
 from index import BM25Index, hybrid_search
 from privacy import client_ip, hash_ip, normalize_query, redact
+from store import PostgresStore
 
 PIPELINE_VERSION = "m1-hybrid-2"
 EMBED_MODEL = "@cf/baai/bge-m3"
@@ -32,6 +35,7 @@ CACHE_MAX_BYTES = 30 * 1024 * 1024
 FEEDBACK_KINDS = {"this_is_the_one", "none_of_these", "picked_movie"}
 
 _INDEX_CACHE: dict = {}
+_INDEX_LOCK = threading.Lock()
 
 
 class ApiError(Exception):
@@ -59,33 +63,46 @@ def cloudflare_embed_query(text: str) -> list[float]:
     return data["result"]["data"][0]
 
 
-def load_index(store) -> BM25Index:
-    version = store.corpus_version()
-    cached = _INDEX_CACHE.get("index")
-    if cached and _INDEX_CACHE.get("version") == version:
-        return cached
-    data = store.load_bm25_bytes()
-    if not data:
-        raise ApiError(503, "The catalog is not loaded yet.")
-    path = Path(tempfile.gettempdir()) / "bingo_bm25_index.json.gz"
-    path.write_bytes(data)
-    index = BM25Index.from_json_gz(path)
-    _INDEX_CACHE["index"] = index
-    _INDEX_CACHE["version"] = version
-    return index
+def load_index(store, version: str | None = None, index_sha: str | None = None) -> BM25Index:
+    if version is None:
+        version = store.corpus_version()
+    signature = (version, index_sha)
+
+    def matches() -> bool:
+        return _INDEX_CACHE.get("index") is not None and (
+            _INDEX_CACHE.get("signature") == signature
+            or (index_sha is None and _INDEX_CACHE.get("version") == version)
+        )
+
+    if matches():
+        return _INDEX_CACHE["index"]
+    with _INDEX_LOCK:
+        if matches():
+            return _INDEX_CACHE["index"]
+        data = store.load_bm25_bytes()
+        if not data:
+            raise ApiError(503, "The catalog is not loaded yet.")
+        index = BM25Index.from_gzip_bytes(data)
+        _INDEX_CACHE["version"] = version
+        _INDEX_CACHE["signature"] = signature
+        _INDEX_CACHE["index"] = index
+        return index
+
+
+def query_digest(query: str) -> str:
+    return hashlib.sha256(normalize_query(query).encode("utf-8")).hexdigest()
+
+
+def cache_context() -> str:
+    return f"{PIPELINE_VERSION}:{EMBED_MODEL}"
 
 
 def cache_key(query: str, corpus_version: str) -> str:
-    raw = json.dumps(
-        {
-            "q": normalize_query(query),
-            "corpus": corpus_version,
-            "pipeline": PIPELINE_VERSION,
-            "embedding": EMBED_MODEL,
-        },
-        sort_keys=True,
+    raw = (
+        f"{query_digest(query)}:{len(corpus_version.encode('utf-8'))}:"
+        f"{corpus_version}:{cache_context()}"
     )
-    return hashlib.sha256(raw.encode()).hexdigest()
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
 def _window(now: datetime, kind: str) -> datetime:
@@ -136,18 +153,40 @@ def run_search(store, body: dict, headers, embed_query=None, tracer=None) -> tup
     if not salt:
         raise ApiError(503, "Search is not configured yet.")
     ip_hash = hash_ip(client_ip(headers), salt)
-    check_limits(store, visitor_id, ip_hash)
-
-    index = load_index(store)
-    corpus_version = store.corpus_version()
-    key = cache_key(query, corpus_version)
-    search_id = str(uuid.uuid4())
-
-    cached = None
-    try:
-        cached = store.cache_get(key)
-    except Exception:  # noqa: BLE001  cache failure must not break search
+    fast = isinstance(store, PostgresStore)
+    index_sha = None
+    if fast:
+        now = datetime.now(UTC)
+        begin = store.begin_search(
+            query_digest(query), cache_context(), visitor_id, ip_hash,
+            _window(now, "minute"), _window(now, "day"),
+            PER_MINUTE, PER_DAY, GLOBAL_DAILY_SEARCHES,
+        )
+        limit_error = begin.get("limit")
+        if limit_error in ("minute", "day"):
+            raise ApiError(429, "Too many searches. Please wait a minute and try again."
+                           if limit_error == "minute" else
+                           "Daily search limit reached. Please come back tomorrow.")
+        if limit_error == "global":
+            raise ApiError(429, "Bingo is busy today. Please come back tomorrow.")
+        corpus_version = begin["corpus_version"]
+        index_sha = begin["index_sha"]
+        if index_sha is None:
+            raise ApiError(503, "The catalog is not loaded yet.")
+        key = begin["cache_key"]
+        cached = begin.get("cached")
+        index = None
+    else:
+        check_limits(store, visitor_id, ip_hash)
+        index = load_index(store)
+        corpus_version = store.corpus_version()
+        key = cache_key(query, corpus_version)
         cached = None
+        try:
+            cached = store.cache_get(key)
+        except Exception:  # noqa: BLE001  cache failure must not break search
+            cached = None
+    search_id = str(uuid.uuid4())
 
     embedding_ms = None
     retrieval_started = time.monotonic()
@@ -159,7 +198,7 @@ def run_search(store, body: dict, headers, embed_query=None, tracer=None) -> tup
         vector_ids = list(payload.get("vector_ids", []))
     else:
         embed = embed_query or cloudflare_embed_query
-        vectors = _StoreVectors(store)
+        vectors = _CombinedVectors(store) if fast else _StoreVectors(store)
 
         def timed_embed(text: str):
             nonlocal embedding_ms
@@ -169,11 +208,38 @@ def run_search(store, body: dict, headers, embed_query=None, tracer=None) -> tup
             finally:
                 embedding_ms = int((time.monotonic() - t) * 1000)
 
-        out = hybrid_search(query, index, vectors, timed_embed, limit=RESULT_LIMIT)
+        query_embed = timed_embed
+        if fast and isinstance(store, PostgresStore):
+            # Request the embedding while loading or searching the BM25 index.
+            pending: Future = Future()
+
+            def fetch_embedding() -> None:
+                try:
+                    pending.set_result(timed_embed(query))
+                except BaseException as e:  # noqa: BLE001
+                    pending.set_exception(e)
+
+            threading.Thread(target=fetch_embedding, name="bingo-embedding", daemon=True).start()
+
+            def parallel_embed(text: str):
+                return pending.result()
+
+            query_embed = parallel_embed
+            try:
+                index = load_index(store, corpus_version, index_sha)
+            except BaseException:
+                # Do not leave the request while its embedding thread is still running.
+                pending.exception()
+                raise
+
+        out = hybrid_search(query, index, vectors, query_embed, limit=RESULT_LIMIT)
         mode = out["mode"]
         fallback = "bm25" if mode == "bm25" else None
         ids = [r["id"] for r in out["results"]]
-        movies = store.movies(ids)
+        if fast and vectors.movies is not None:
+            movies = {i: vectors.movies[str(i)] for i in ids if str(i) in vectors.movies}
+        else:
+            movies = store.movies(ids)
         if not movies:
             movies = {i: index.movies.get(i, {}) for i in ids}
         # Candidate lists are kept in the cache so a cached response logs the same candidates.
@@ -185,7 +251,7 @@ def run_search(store, body: dict, headers, embed_query=None, tracer=None) -> tup
             "bm25_ids": bm25_ids,
             "vector_ids": vector_ids,
         }
-        if fallback is None:
+        if fallback is None and not fast:
             try:
                 store.cache_put(key, "search", payload, CACHE_TTL, CACHE_MAX_BYTES)
             except Exception:  # noqa: BLE001, S110
@@ -216,10 +282,26 @@ def run_search(store, body: dict, headers, embed_query=None, tracer=None) -> tup
         "retrieval_ms": retrieval_ms,
         "result_count": len(results),
     }
-    try:
-        store.log_search(row)
-    except Exception:  # noqa: BLE001, S110  logging failure must not break search
-        pass
+    if fast:
+        write_cache = not cached and fallback is None
+
+        def finish() -> None:
+            try:
+                store.finish_search(
+                    row, key if write_cache else None, payload if write_cache else None,
+                    CACHE_TTL, CACHE_MAX_BYTES, index_sha,
+                )
+            except Exception:
+                # Keep the log row even if the combined write fails.
+                store.log_search(row)
+                raise
+
+        background.submit(finish)
+    else:
+        try:
+            store.log_search(row)
+        except Exception:  # noqa: BLE001, S110  logging failure must not break search
+            pass
     if tracer is not None:
         try:
             tracer.trace(
@@ -249,9 +331,17 @@ def run_search(store, body: dict, headers, embed_query=None, tracer=None) -> tup
 class _StoreVectors:
     def __init__(self, store) -> None:
         self.store = store
+        self.movies: dict | None = None
 
     def search(self, query_vector, limit):
         return self.store.vector_search(query_vector, limit)
+
+
+class _CombinedVectors(_StoreVectors):
+    def search_combined(self, query_vector, limit, bm25_ids):
+        data = self.store.search_with_details(query_vector, limit, bm25_ids)
+        self.movies = data["movies"]
+        return data["vectors"]
 
 
 def run_feedback(store, body: dict) -> tuple[int, dict]:
@@ -264,7 +354,13 @@ def run_feedback(store, body: dict) -> tuple[int, dict]:
     except (ValueError, TypeError):
         raise ApiError(400, "Missing search id.") from None
     if not store.search_exists(str(search_id)):
-        raise ApiError(404, "That search was not found.")
+        found = False
+        if isinstance(store, PostgresStore):
+            # The search log may still be written in the background.
+            background.flush()
+            found = store.search_exists(str(search_id))
+        if not found:
+            raise ApiError(404, "That search was not found.")
     movie_qid = body.get("movie_id")
     picked_title = body.get("picked_title")
     if kind in ("this_is_the_one", "picked_movie") and not movie_qid and not picked_title:
