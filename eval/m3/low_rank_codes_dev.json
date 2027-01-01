@@ -1,0 +1,67 @@
+{
+ "note": "Low-rank hits are answerable dev cases where the target is in the top 5 but not at rank 1. Primary cause coded by the Bingo agent from dev traces only. Ids without the m2-dev- prefix.",
+ "hybrid_rank_2_to_5": {
+  "similar_film_or_shared_theme_above_target": [
+   "Q108970067",
+   "Q110351136",
+   "Q1343846",
+   "Q15401703",
+   "Q1796783",
+   "Q204191",
+   "Q261923",
+   "Q319783",
+   "Q3350433",
+   "Q39970",
+   "Q45394",
+   "Q5006132",
+   "Q639481",
+   "Q7489069",
+   "Q935945"
+  ],
+  "named_or_compared_film_above_target": [
+   "Q1111228",
+   "Q19899083",
+   "Q649165"
+  ],
+  "sequel_remake_or_franchise_neighbour_above_target": [
+   "Q171711",
+   "Q31202708",
+   "Q8050748"
+  ],
+  "shared_word_in_title_above_target": [
+   "Q1137236",
+   "Q639611"
+  ]
+ },
+ "bm25_rank_2_to_5": {
+  "similar_film_or_shared_theme_above_target": [
+   "Q108970067",
+   "Q112030632",
+   "Q112977213",
+   "Q1343846",
+   "Q29446",
+   "Q45394",
+   "Q465979",
+   "Q640276",
+   "Q7654086",
+   "Q7137140",
+   "Q949228"
+  ],
+  "named_or_compared_film_above_target": [
+   "Q19899083",
+   "Q553920"
+  ],
+  "sequel_remake_or_franchise_neighbour_above_target": [
+   "Q112083510",
+   "Q171711",
+   "Q31202708",
+   "Q8050748"
+  ],
+  "wrong_actor_named_in_query": [
+   "Q1138349"
+  ],
+  "shared_word_above_target": [
+   "Q392915"
+  ]
+ }
+}

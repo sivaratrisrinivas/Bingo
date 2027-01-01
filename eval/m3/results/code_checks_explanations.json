@@ -1,0 +1,21 @@
+{
+ "traces": 390,
+ "responses": 130,
+ "responses_with_duplicate_ids": 0,
+ "checks": {
+  "ids_in_catalog": {
+   "standard_pass": 261,
+   "weak_pass": 129
+  },
+  "reason_present": {
+   "standard_pass": 261,
+   "weak_pass": 129
+  },
+  "reason_length": {
+   "standard_fail": 3,
+   "standard_pass": 258,
+   "weak_fail": 119,
+   "weak_pass": 10
+  }
+ }
+}

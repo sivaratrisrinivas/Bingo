@@ -1,0 +1,14 @@
+{
+ "traces": 120,
+ "weak_prompt": 45,
+ "standard_prompt": 75,
+ "unsupported_cases": 10,
+ "distinct_cases": 87,
+ "distinct_movies": 118,
+ "rank_counts": {
+  "3": 45,
+  "2": 39,
+  "1": 36
+ },
+ "seed": 20270102
+}

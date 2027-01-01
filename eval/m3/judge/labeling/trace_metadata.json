@@ -1,0 +1,1202 @@
+{
+ "J001": {
+  "trace_id": "m2-dev-Q1796783#r3",
+  "case_id": "m2-dev-Q1796783",
+  "movie_id": "Q107304843",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J002": {
+  "trace_id": "m2-dev-Q5006132#r3",
+  "case_id": "m2-dev-Q5006132",
+  "movie_id": "Q6414032",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J003": {
+  "trace_id": "m2-dev-Q4766866#r2",
+  "case_id": "m2-dev-Q4766866",
+  "movie_id": "Q1418251",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J004": {
+  "trace_id": "m2-dev-Q1545129#r1",
+  "case_id": "m2-dev-Q1545129",
+  "movie_id": "Q1545129",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 1,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J005": {
+  "trace_id": "m2-dev-Q383355#r1",
+  "case_id": "m2-dev-Q383355",
+  "movie_id": "Q383355",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 1,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J006": {
+  "trace_id": "m2-dev-Q3067642#r1",
+  "case_id": "m2-dev-Q3067642",
+  "movie_id": "Q16547881",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 1,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J007": {
+  "trace_id": "m2-dev-Q1138349#r3",
+  "case_id": "m2-dev-Q1138349",
+  "movie_id": "Q136264",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J008": {
+  "trace_id": "m2-dev-Q1803756#r2",
+  "case_id": "m2-dev-Q1803756",
+  "movie_id": "Q697770",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J009": {
+  "trace_id": "m2-dev-Q21647252#r3",
+  "case_id": "m2-dev-Q21647252",
+  "movie_id": "Q5657915",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J010": {
+  "trace_id": "m2-dev-Q5104414#r1",
+  "case_id": "m2-dev-Q5104414",
+  "movie_id": "Q5104414",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 1,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J011": {
+  "trace_id": "m2-dev-Q15080084#r2",
+  "case_id": "m2-dev-Q15080084",
+  "movie_id": "Q4751445",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J012": {
+  "trace_id": "m2-dev-Q5657943#r2",
+  "case_id": "m2-dev-Q5657943",
+  "movie_id": "Q18811634",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J013": {
+  "trace_id": "m2-dev-Q2561440#r1",
+  "case_id": "m2-dev-Q2561440",
+  "movie_id": "Q2561440",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 1,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J014": {
+  "trace_id": "m2-dev-Q261923#r2",
+  "case_id": "m2-dev-Q261923",
+  "movie_id": "Q261923",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J015": {
+  "trace_id": "m2-dev-unsupported-08#r1",
+  "case_id": "m2-dev-unsupported-08",
+  "movie_id": "Q319061",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": false,
+  "movie_rank": 1,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J016": {
+  "trace_id": "m2-dev-Q30612603#r2",
+  "case_id": "m2-dev-Q30612603",
+  "movie_id": "Q42048180",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J017": {
+  "trace_id": "m2-dev-Q15971498#r2",
+  "case_id": "m2-dev-Q15971498",
+  "movie_id": "Q6439145",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J018": {
+  "trace_id": "m2-dev-Q21646605#r1",
+  "case_id": "m2-dev-Q21646605",
+  "movie_id": "Q21646605",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 1,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J019": {
+  "trace_id": "m2-dev-Q785087#r2",
+  "case_id": "m2-dev-Q785087",
+  "movie_id": "Q988004",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J020": {
+  "trace_id": "m2-dev-Q7105147#r3",
+  "case_id": "m2-dev-Q7105147",
+  "movie_id": "Q5772035",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J021": {
+  "trace_id": "m2-dev-Q308920#r2",
+  "case_id": "m2-dev-Q308920",
+  "movie_id": "Q470330",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J022": {
+  "trace_id": "m2-dev-Q99900595#r3",
+  "case_id": "m2-dev-Q99900595",
+  "movie_id": "Q114246242",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J023": {
+  "trace_id": "m2-dev-Q15080084#r1",
+  "case_id": "m2-dev-Q15080084",
+  "movie_id": "Q15080084",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 1,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J024": {
+  "trace_id": "m2-dev-Q134972728#r1",
+  "case_id": "m2-dev-Q134972728",
+  "movie_id": "Q134972728",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 1,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J025": {
+  "trace_id": "m2-dev-Q204191#r3",
+  "case_id": "m2-dev-Q204191",
+  "movie_id": "Q60370884",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J026": {
+  "trace_id": "m2-dev-Q217330#r3",
+  "case_id": "m2-dev-Q217330",
+  "movie_id": "Q7235723",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J027": {
+  "trace_id": "m2-dev-unsupported-01#r3",
+  "case_id": "m2-dev-unsupported-01",
+  "movie_id": "Q42198",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": false,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J028": {
+  "trace_id": "m2-dev-Q633571#r1",
+  "case_id": "m2-dev-Q633571",
+  "movie_id": "Q470759",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 1,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J029": {
+  "trace_id": "m2-dev-Q1583771#r1",
+  "case_id": "m2-dev-Q1583771",
+  "movie_id": "Q1583771",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 1,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J030": {
+  "trace_id": "m2-dev-Q13010360#r3",
+  "case_id": "m2-dev-Q13010360",
+  "movie_id": "Q2817329",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J031": {
+  "trace_id": "m2-dev-Q32433#r2",
+  "case_id": "m2-dev-Q32433",
+  "movie_id": "Q1141731",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J032": {
+  "trace_id": "m2-dev-Q7137140#r2",
+  "case_id": "m2-dev-Q7137140",
+  "movie_id": "Q945993",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J033": {
+  "trace_id": "m2-dev-Q28127559#r2",
+  "case_id": "m2-dev-Q28127559",
+  "movie_id": "Q2698933",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J034": {
+  "trace_id": "m2-dev-Q29446#r2",
+  "case_id": "m2-dev-Q29446",
+  "movie_id": "Q1024838",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J035": {
+  "trace_id": "m2-dev-Q32433#r3",
+  "case_id": "m2-dev-Q32433",
+  "movie_id": "Q429311",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J036": {
+  "trace_id": "m2-dev-Q639481#r3",
+  "case_id": "m2-dev-Q639481",
+  "movie_id": "Q129677718",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J037": {
+  "trace_id": "m2-dev-Q61448040#r2",
+  "case_id": "m2-dev-Q61448040",
+  "movie_id": "Q5477105",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J038": {
+  "trace_id": "m2-dev-Q27957908#r2",
+  "case_id": "m2-dev-Q27957908",
+  "movie_id": "Q27356397",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J039": {
+  "trace_id": "m2-dev-Q830295#r3",
+  "case_id": "m2-dev-Q830295",
+  "movie_id": "Q3111799",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J040": {
+  "trace_id": "m2-dev-Q2513681#r3",
+  "case_id": "m2-dev-Q2513681",
+  "movie_id": "Q841515",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J041": {
+  "trace_id": "m2-dev-Q3530081#r2",
+  "case_id": "m2-dev-Q3530081",
+  "movie_id": "Q1193810",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J042": {
+  "trace_id": "m2-dev-Q28127559#r1",
+  "case_id": "m2-dev-Q28127559",
+  "movie_id": "Q28127559",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 1,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J043": {
+  "trace_id": "m2-dev-Q1137236#r3",
+  "case_id": "m2-dev-Q1137236",
+  "movie_id": "Q778979",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J044": {
+  "trace_id": "m2-dev-Q115931717#r3",
+  "case_id": "m2-dev-Q115931717",
+  "movie_id": "Q630289",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J045": {
+  "trace_id": "m2-dev-Q15971498#r3",
+  "case_id": "m2-dev-Q15971498",
+  "movie_id": "Q30638700",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J046": {
+  "trace_id": "m2-dev-Q27959455#r3",
+  "case_id": "m2-dev-Q27959455",
+  "movie_id": "Q934911",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J047": {
+  "trace_id": "m2-dev-Q17501972#r2",
+  "case_id": "m2-dev-Q17501972",
+  "movie_id": "Q18692630",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J048": {
+  "trace_id": "m2-dev-Q383355#r2",
+  "case_id": "m2-dev-Q383355",
+  "movie_id": "Q728485",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J049": {
+  "trace_id": "m2-dev-Q4820549#r2",
+  "case_id": "m2-dev-Q4820549",
+  "movie_id": "Q5911306",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J050": {
+  "trace_id": "m2-dev-Q18154994#r3",
+  "case_id": "m2-dev-Q18154994",
+  "movie_id": "Q536299",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J051": {
+  "trace_id": "m2-dev-Q6214700#r3",
+  "case_id": "m2-dev-Q6214700",
+  "movie_id": "Q3764571",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J052": {
+  "trace_id": "m2-dev-Q4771044#r3",
+  "case_id": "m2-dev-Q4771044",
+  "movie_id": "Q639604",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J053": {
+  "trace_id": "m2-dev-Q110351136#r2",
+  "case_id": "m2-dev-Q110351136",
+  "movie_id": "Q55405369",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J054": {
+  "trace_id": "m2-dev-Q47492499#r3",
+  "case_id": "m2-dev-Q47492499",
+  "movie_id": "Q685163",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J055": {
+  "trace_id": "m2-dev-Q204191#r1",
+  "case_id": "m2-dev-Q204191",
+  "movie_id": "Q72090",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 1,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J056": {
+  "trace_id": "m2-dev-Q7130282#r2",
+  "case_id": "m2-dev-Q7130282",
+  "movie_id": "Q6116189",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J057": {
+  "trace_id": "m2-dev-unsupported-03#r2",
+  "case_id": "m2-dev-unsupported-03",
+  "movie_id": "Q854576",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": false,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J058": {
+  "trace_id": "m2-dev-Q4913971#r2",
+  "case_id": "m2-dev-Q4913971",
+  "movie_id": "Q7913058",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J059": {
+  "trace_id": "m2-dev-Q18398140#r2",
+  "case_id": "m2-dev-Q18398140",
+  "movie_id": "Q4701344",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J060": {
+  "trace_id": "m2-dev-Q108970067#r1",
+  "case_id": "m2-dev-Q108970067",
+  "movie_id": "Q22078244",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 1,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J061": {
+  "trace_id": "m2-dev-unsupported-06#r3",
+  "case_id": "m2-dev-unsupported-06",
+  "movie_id": "Q919444",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": false,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J062": {
+  "trace_id": "m2-dev-unsupported-09#r2",
+  "case_id": "m2-dev-unsupported-09",
+  "movie_id": "Q121810",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": false,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J063": {
+  "trace_id": "m2-dev-Q830295#r1",
+  "case_id": "m2-dev-Q830295",
+  "movie_id": "Q830295",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 1,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J064": {
+  "trace_id": "m2-dev-Q1343846#r3",
+  "case_id": "m2-dev-Q1343846",
+  "movie_id": "Q1343846",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J065": {
+  "trace_id": "m2-dev-Q633571#r3",
+  "case_id": "m2-dev-Q633571",
+  "movie_id": "Q536299",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J066": {
+  "trace_id": "m2-dev-Q4771044#r2",
+  "case_id": "m2-dev-Q4771044",
+  "movie_id": "Q5350190",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J067": {
+  "trace_id": "m2-dev-Q2561440#r3",
+  "case_id": "m2-dev-Q2561440",
+  "movie_id": "Q550529",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J068": {
+  "trace_id": "m2-dev-Q31202708#r2",
+  "case_id": "m2-dev-Q31202708",
+  "movie_id": "Q31202708",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J069": {
+  "trace_id": "m2-dev-unsupported-01#r1",
+  "case_id": "m2-dev-unsupported-01",
+  "movie_id": "Q61741521",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": false,
+  "movie_rank": 1,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J070": {
+  "trace_id": "m2-dev-Q112977213#r1",
+  "case_id": "m2-dev-Q112977213",
+  "movie_id": "Q20430699",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 1,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J071": {
+  "trace_id": "m2-dev-unsupported-03#r1",
+  "case_id": "m2-dev-unsupported-03",
+  "movie_id": "Q488222",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": false,
+  "movie_rank": 1,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J072": {
+  "trace_id": "m2-dev-Q67202673#r2",
+  "case_id": "m2-dev-Q67202673",
+  "movie_id": "Q59726912",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J073": {
+  "trace_id": "m2-dev-Q753517#r3",
+  "case_id": "m2-dev-Q753517",
+  "movie_id": "Q207536",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J074": {
+  "trace_id": "m2-dev-Q152456#r3",
+  "case_id": "m2-dev-Q152456",
+  "movie_id": "Q550581",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J075": {
+  "trace_id": "m2-dev-unsupported-04#r1",
+  "case_id": "m2-dev-unsupported-04",
+  "movie_id": "Q933798",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": false,
+  "movie_rank": 1,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J076": {
+  "trace_id": "m2-dev-Q657259#r3",
+  "case_id": "m2-dev-Q657259",
+  "movie_id": "Q670439",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J077": {
+  "trace_id": "m2-dev-Q112030632#r3",
+  "case_id": "m2-dev-Q112030632",
+  "movie_id": "Q1046841",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J078": {
+  "trace_id": "m2-dev-Q3524809#r3",
+  "case_id": "m2-dev-Q3524809",
+  "movie_id": "Q4699623",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J079": {
+  "trace_id": "m2-dev-Q3350433#r3",
+  "case_id": "m2-dev-Q3350433",
+  "movie_id": "Q3350433",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J080": {
+  "trace_id": "m2-dev-Q31202708#r3",
+  "case_id": "m2-dev-Q31202708",
+  "movie_id": "Q679918",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J081": {
+  "trace_id": "m2-dev-Q3067642#r2",
+  "case_id": "m2-dev-Q3067642",
+  "movie_id": "Q2855777",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J082": {
+  "trace_id": "m2-dev-Q7130282#r3",
+  "case_id": "m2-dev-Q7130282",
+  "movie_id": "Q4968198",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J083": {
+  "trace_id": "m2-dev-Q5006132#r1",
+  "case_id": "m2-dev-Q5006132",
+  "movie_id": "Q3536816",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 1,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J084": {
+  "trace_id": "m2-dev-Q124467044#r1",
+  "case_id": "m2-dev-Q124467044",
+  "movie_id": "Q124467044",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 1,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J085": {
+  "trace_id": "m2-dev-Q115931717#r1",
+  "case_id": "m2-dev-Q115931717",
+  "movie_id": "Q115931717",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 1,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J086": {
+  "trace_id": "m2-dev-Q657259#r1",
+  "case_id": "m2-dev-Q657259",
+  "movie_id": "Q657259",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 1,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J087": {
+  "trace_id": "m2-dev-Q112977213#r2",
+  "case_id": "m2-dev-Q112977213",
+  "movie_id": "Q104814",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J088": {
+  "trace_id": "m2-dev-Q4766866#r1",
+  "case_id": "m2-dev-Q4766866",
+  "movie_id": "Q289127",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 1,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J089": {
+  "trace_id": "m2-dev-Q3599091#r1",
+  "case_id": "m2-dev-Q3599091",
+  "movie_id": "Q3599091",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 1,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J090": {
+  "trace_id": "m2-dev-Q18703181#r3",
+  "case_id": "m2-dev-Q18703181",
+  "movie_id": "Q4552081",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J091": {
+  "trace_id": "m2-dev-Q45394#r2",
+  "case_id": "m2-dev-Q45394",
+  "movie_id": "Q219170",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J092": {
+  "trace_id": "m2-dev-Q308920#r1",
+  "case_id": "m2-dev-Q308920",
+  "movie_id": "Q308920",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 1,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J093": {
+  "trace_id": "m2-dev-Q304030#r1",
+  "case_id": "m2-dev-Q304030",
+  "movie_id": "Q179746",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 1,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J094": {
+  "trace_id": "m2-dev-Q553920#r2",
+  "case_id": "m2-dev-Q553920",
+  "movie_id": "Q392355",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J095": {
+  "trace_id": "m2-dev-Q935945#r2",
+  "case_id": "m2-dev-Q935945",
+  "movie_id": "Q728485",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J096": {
+  "trace_id": "m2-dev-Q2665454#r1",
+  "case_id": "m2-dev-Q2665454",
+  "movie_id": "Q2665454",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 1,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J097": {
+  "trace_id": "m2-dev-Q134972728#r3",
+  "case_id": "m2-dev-Q134972728",
+  "movie_id": "Q1146558",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J098": {
+  "trace_id": "m2-dev-unsupported-06#r2",
+  "case_id": "m2-dev-unsupported-06",
+  "movie_id": "Q834165",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": false,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J099": {
+  "trace_id": "m2-dev-Q4820549#r1",
+  "case_id": "m2-dev-Q4820549",
+  "movie_id": "Q4820549",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 1,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J100": {
+  "trace_id": "m2-dev-Q132266#r2",
+  "case_id": "m2-dev-Q132266",
+  "movie_id": "Q219421",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J101": {
+  "trace_id": "m2-dev-Q949228#r2",
+  "case_id": "m2-dev-Q949228",
+  "movie_id": "Q114322727",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J102": {
+  "trace_id": "m2-dev-unsupported-08#r3",
+  "case_id": "m2-dev-unsupported-08",
+  "movie_id": "Q465087",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": false,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J103": {
+  "trace_id": "m2-dev-Q1137236#r1",
+  "case_id": "m2-dev-Q1137236",
+  "movie_id": "Q859045",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 1,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J104": {
+  "trace_id": "m2-dev-Q1341009#r3",
+  "case_id": "m2-dev-Q1341009",
+  "movie_id": "Q633133",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J105": {
+  "trace_id": "m2-dev-Q21647252#r2",
+  "case_id": "m2-dev-Q21647252",
+  "movie_id": "Q7929598",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J106": {
+  "trace_id": "m2-dev-Q39970#r3",
+  "case_id": "m2-dev-Q39970",
+  "movie_id": "Q39970",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J107": {
+  "trace_id": "m2-dev-Q2665454#r3",
+  "case_id": "m2-dev-Q2665454",
+  "movie_id": "Q2737320",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J108": {
+  "trace_id": "m2-dev-Q99900595#r1",
+  "case_id": "m2-dev-Q99900595",
+  "movie_id": "Q99900595",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 1,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J109": {
+  "trace_id": "m2-dev-Q6214700#r1",
+  "case_id": "m2-dev-Q6214700",
+  "movie_id": "Q6214700",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 1,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J110": {
+  "trace_id": "m2-dev-Q649165#r1",
+  "case_id": "m2-dev-Q649165",
+  "movie_id": "Q189600",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 1,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J111": {
+  "trace_id": "m2-dev-Q29832413#r1",
+  "case_id": "m2-dev-Q29832413",
+  "movie_id": "Q29832413",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 1,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J112": {
+  "trace_id": "m2-dev-Q171711#r3",
+  "case_id": "m2-dev-Q171711",
+  "movie_id": "Q471842",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J113": {
+  "trace_id": "m2-dev-Q1807931#r2",
+  "case_id": "m2-dev-Q1807931",
+  "movie_id": "Q733059",
+  "prompt_variant": "weak",
+  "deliberately_weakened": true,
+  "answerable_case": true,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J114": {
+  "trace_id": "m2-dev-Q1134677#r1",
+  "case_id": "m2-dev-Q1134677",
+  "movie_id": "Q1134677",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 1,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J115": {
+  "trace_id": "m2-dev-Q935945#r3",
+  "case_id": "m2-dev-Q935945",
+  "movie_id": "Q935945",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J116": {
+  "trace_id": "m2-dev-Q1803756#r3",
+  "case_id": "m2-dev-Q1803756",
+  "movie_id": "Q1125262",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J117": {
+  "trace_id": "m2-dev-Q465979#r1",
+  "case_id": "m2-dev-Q465979",
+  "movie_id": "Q852001",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 1,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J118": {
+  "trace_id": "m2-dev-Q1583771#r3",
+  "case_id": "m2-dev-Q1583771",
+  "movie_id": "Q832093",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J119": {
+  "trace_id": "m2-dev-Q392915#r2",
+  "case_id": "m2-dev-Q392915",
+  "movie_id": "Q223887",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 2,
+  "generator_model": "claude-haiku-5-5"
+ },
+ "J120": {
+  "trace_id": "m2-dev-Q2151097#r3",
+  "case_id": "m2-dev-Q2151097",
+  "movie_id": "Q4652124",
+  "prompt_variant": "standard",
+  "deliberately_weakened": false,
+  "answerable_case": true,
+  "movie_rank": 3,
+  "generator_model": "claude-haiku-5-5"
+ }
+}
