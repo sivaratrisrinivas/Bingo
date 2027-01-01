@@ -130,16 +130,8 @@ class InvertedIndex:
         bm25_idf = self.get_bm25_idf(term)
         return bm25_tf * bm25_idf
 
-    def bm25_search(self, query: str, limit: int) -> list[dict]:
-        """Score only documents that contain a query term.
-
-        Same ranking as scoring every document: documents with no query term
-        score 0 and keep their corpus order after the scored ones.
-        """
-        if not isinstance(query, str):
-            raise TypeError("query must be a string")
-        if limit < 0:
-            raise ValueError("limit must be >= 0")
+    def bm25_scores(self, query: str) -> dict:
+        """Return scores for documents that contain a query term, in corpus order."""
         query_tokens = tokenize_text(query)
         doc_count = len(self.docmap)
         avg_len = self.__get_avg_doc_length()
@@ -165,6 +157,39 @@ class InvertedIndex:
                 tf = tfs[token]
                 score += ((tf * (k1 + 1)) / (tf + k1 * norm)) * idf[token]
             scores[doc_id] = score
+
+        return scores
+
+    def positive_bm25_results(self, query: str, limit: int) -> list[dict]:
+        """Top matches with a positive score, without zero-score padding."""
+        if not isinstance(query, str):
+            raise TypeError("query must be a string")
+        if limit <= 0:
+            return []
+        scored = [(doc_id, score) for doc_id, score in self.bm25_scores(query).items() if score > 0]
+        scored.sort(key=lambda x: x[1], reverse=True)
+        results = []
+        for doc_id, score in scored[:limit]:
+            doc = self.docmap[doc_id]
+            results.append({
+                "id": doc["id"],
+                "title": doc["title"],
+                "document": doc["description"],
+                "score": round(score, SCORE_PRECISION),
+            })
+        return results
+
+    def bm25_search(self, query: str, limit: int) -> list[dict]:
+        """Score only documents that contain a query term.
+
+        Same ranking as scoring every document: documents with no query term
+        score 0 and keep their corpus order after the scored ones.
+        """
+        if not isinstance(query, str):
+            raise TypeError("query must be a string")
+        if limit < 0:
+            raise ValueError("limit must be >= 0")
+        scores = self.bm25_scores(query)
 
         sorted_docs = sorted(scores.items(), key=lambda x: x[1], reverse=True)
         if len(sorted_docs) < limit:

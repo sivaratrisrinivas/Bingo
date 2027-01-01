@@ -27,12 +27,38 @@ const EXAMPLES = [
   "a boy raised by wolves in the jungle",
 ];
 
+// Some browsers block localStorage. Keep the values in memory when that happens.
+const memoryStore: Record<string, string> = {};
+const memoryOnly = new Set<string>();
+
+function readStored(key: string): string | null {
+  if (memoryOnly.has(key)) {
+    return memoryStore[key] ?? null;
+  }
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return memoryStore[key] ?? null;
+  }
+}
+
+function writeStored(key: string, value: string) {
+  memoryStore[key] = value;
+  try {
+    localStorage.setItem(key, value);
+    memoryOnly.delete(key);
+  } catch {
+    // The stored value may be out of date, so use memory until a write succeeds.
+    memoryOnly.add(key);
+  }
+}
+
 function visitorId(): string {
   const key = "bingo_visitor";
-  let id = localStorage.getItem(key);
+  let id = readStored(key);
   if (!id) {
     id = crypto.randomUUID();
-    localStorage.setItem(key, id);
+    writeStored(key, id);
   }
   return id;
 }
@@ -48,12 +74,12 @@ export default function Home() {
   const [showPicker, setShowPicker] = useState(false);
 
   useEffect(() => {
-    setOptOut(localStorage.getItem("bingo_opt_out") === "1");
+    setOptOut(readStored("bingo_opt_out") === "1");
   }, []);
 
   function changeOptOut(value: boolean) {
     setOptOut(value);
-    localStorage.setItem("bingo_opt_out", value ? "1" : "0");
+    writeStored("bingo_opt_out", value ? "1" : "0");
   }
 
   async function onSubmit(event: FormEvent) {

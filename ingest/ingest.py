@@ -25,7 +25,7 @@ import time
 from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
-from urllib.parse import unquote
+from urllib.parse import quote, unquote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from wikimedia import WIKIDATA_API, WIKIPEDIA_API, WikimediaClient
@@ -336,6 +336,7 @@ def fetch_entities(client: WikimediaClient, ids: list[str]) -> dict:
                 "sitefilter": "enwiki",
             },
         )
+        _raise_api_error(data, "wbgetentities")
         out.update(data.get("entities", {}))
     return out
 
@@ -356,6 +357,7 @@ def fetch_labels(client: WikimediaClient, ids: set[str], cache: dict) -> None:
             WIKIDATA_API,
             {"action": "wbgetentities", "ids": "|".join(batch), "props": "labels", "languages": "en|mul"},
         )
+        _raise_api_error(data, "wbgetentities")
         for k, e in data.get("entities", {}).items():
             cache[k] = label_of(e)
 
@@ -365,36 +367,64 @@ def fetch_labels(client: WikimediaClient, ids: set[str], cache: dict) -> None:
 PLOT_HEADINGS = {"plot", "plot summary", "synopsis", "plot synopsis", "story", "the plot", "summary", "premise"}
 
 
+def _raise_api_error(data: dict, action: str) -> None:
+    """Wikimedia can report an error inside an HTTP 200 response. Do not treat that as missing films."""
+    if isinstance(data, dict) and data.get("error"):
+        err = data["error"]
+        code = err.get("code") if isinstance(err, dict) else err
+        raise RuntimeError(f"Wikimedia {action} returned an error: {code}")
+
+
 def fetch_wikitext(client: WikimediaClient, titles: list[str]) -> dict[str, dict]:
-    """Return requested title -> {title, revid, wikitext} following normalization and redirects."""
+    """Return requested title -> {title, revid, wikitext} following normalization, redirects and continuation."""
     result: dict[str, dict] = {}
     for i in range(0, len(titles), 20):
         batch = titles[i : i + 20]
-        data = client.api(
-            WIKIPEDIA_API,
-            {
-                "action": "query",
-                "titles": "|".join(batch),
-                "prop": "revisions|pageprops",
-                "ppprop": "disambiguation",
-                "rvprop": "ids|content",
-                "rvslots": "main",
-                "redirects": "1",
-            },
-        )
-        q = data.get("query", {})
-        alias = {t: t for t in batch}
-        for n in q.get("normalized", []):
-            for src, dst in list(alias.items()):
-                if dst == n["from"]:
-                    alias[src] = n["to"]
-        for r in q.get("redirects", []):
-            for src, dst in list(alias.items()):
-                if dst == r["from"]:
-                    alias[src] = r["to"]
-        pages = {p.get("title"): p for p in q.get("pages", [])}
+        params = {
+            "action": "query",
+            "titles": "|".join(batch),
+            "prop": "revisions|pageprops",
+            "ppprop": "disambiguation",
+            "rvprop": "ids|content",
+            "rvslots": "main",
+            "redirects": "1",
+        }
+        alias = {title: title for title in batch}
+        pages: dict = {}
+        continued: set = set()
+        for _ in range(50):
+            data = client.api(WIKIPEDIA_API, dict(params))
+            _raise_api_error(data, "query")
+            q = data.get("query", {})
+            for n in q.get("normalized", []):
+                for src, dst in list(alias.items()):
+                    if dst == n["from"]:
+                        alias[src] = n["to"]
+            for r in q.get("redirects", []):
+                for src, dst in list(alias.items()):
+                    if dst == r["from"]:
+                        alias[src] = r["to"]
+            for p in q.get("pages", []):
+                title = p.get("title")
+                old = pages.get(title)
+                if old is None:
+                    pages[title] = dict(p)
+                elif "revisions" not in old and "revisions" in p:
+                    old.update(p)
+            cont = data.get("continue")
+            if not cont:
+                break
+            # Pages whose content did not fit in this response come back in a later one.
+            for p in q.get("pages", []):
+                if "revisions" not in p and not p.get("missing"):
+                    continued.add(p.get("title"))
+            params.update(cont)
+        else:
+            raise RuntimeError("Wikipedia query continuation did not finish")
         for src, dst in alias.items():
             p = pages.get(dst)
+            if p is not None and "revisions" not in p and not p.get("missing") and dst in continued:
+                raise RuntimeError(f"Wikipedia did not return the content of {dst}")
             if not p or p.get("missing") or "revisions" not in p:
                 result[src] = {"missing": True, "title": dst}
                 continue
@@ -484,6 +514,21 @@ def words(text: str) -> list[str]:
 # ---------------------------------------------------------------- fetch stage
 
 
+# Characters that are valid in a URL path. Unicode letters are kept readable; browsers encode them.
+_WIKIPEDIA_SAFE = set("/:@!$&'()*+,;=-._~")
+
+
+def wikipedia_url(title: str) -> str:
+    """Build an article URL, encoding characters such as ? and % that would change the address."""
+    chars = []
+    for ch in title.replace(" ", "_"):
+        if (ch.isascii() and ch.isalnum()) or ch in _WIKIPEDIA_SAFE or (not ch.isascii() and ch.isprintable()):
+            chars.append(ch)
+        else:
+            chars.append(quote(ch, safe=""))
+    return "https://en.wikipedia.org/wiki/" + "".join(chars)
+
+
 def build_record(qid_: str, entity: dict, page: dict, labels: dict, source: str) -> tuple[dict | None, str | None]:
     if "missing" in entity:
         return None, "wikidata item missing"
@@ -521,7 +566,7 @@ def build_record(qid_: str, entity: dict, page: dict, labels: dict, source: str)
         "wikipedia_title": title,
         "wikipedia_pageid": page.get("pageid"),
         "wikipedia_revid": page.get("revid"),
-        "wikipedia_url": "https://en.wikipedia.org/wiki/" + title.replace(" ", "_"),
+        "wikipedia_url": wikipedia_url(title),
         "title": display,
         "alt_titles": alt_titles,
         "year": claim_year(entity),
@@ -785,6 +830,8 @@ def stage_embed(out: Path, embedder=cloudflare_embedder, batch_size: int = 50, m
         write_json(state_path, state)
         stats["status"] = "nothing to embed"
         return stats
+    for k in removed:
+        known.pop(k)
     try:
         for i in range(0, len(todo), batch_size):
             batch = todo[i : i + batch_size]
@@ -793,8 +840,6 @@ def stage_embed(out: Path, embedder=cloudflare_embedder, batch_size: int = 50, m
                 raise RuntimeError("embedder returned the wrong number of vectors")
             for c, v in zip(batch, vectors):
                 known[c["chunk_id"]] = {"content_hash": c["content_hash"], "vector": v}
-            for k in removed:
-                known.pop(k)
             state["updated"] = now()
             write_json(state_path, state)
     except EmbeddingNotConfigured as e:

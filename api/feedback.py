@@ -10,7 +10,7 @@ from service import run_feedback
 
 
 def route(store, body, headers, tracer):
-    return run_feedback(store, body)
+    return run_feedback(store, body, headers)
 
 
 handler = make_handler(route)

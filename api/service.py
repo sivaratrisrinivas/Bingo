@@ -19,9 +19,10 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 import background
+from build_index import encode_wikipedia_url
 from index import BM25Index, hybrid_search
 from privacy import client_ip, hash_ip, normalize_query, redact
-from store import PostgresStore
+from store import PostgresStore, positive_env
 
 PIPELINE_VERSION = "m1-hybrid-2"
 EMBED_MODEL = "@cf/baai/bge-m3"
@@ -29,10 +30,14 @@ MAX_QUERY_CHARS = 600
 RESULT_LIMIT = 5
 PER_MINUTE = 10
 PER_DAY = 50
-GLOBAL_DAILY_SEARCHES = 5000
+DEFAULT_GLOBAL_DAILY_SEARCHES = 1000
+GLOBAL_DAILY_SEARCHES = DEFAULT_GLOBAL_DAILY_SEARCHES
 CACHE_TTL = timedelta(days=7)
 CACHE_MAX_BYTES = 30 * 1024 * 1024
 FEEDBACK_KINDS = {"this_is_the_one", "none_of_these", "picked_movie"}
+FEEDBACK_PER_MINUTE = 20
+FEEDBACK_PER_DAY = 200
+FEEDBACK_PER_SEARCH = 5
 
 _INDEX_CACHE: dict = {}
 _INDEX_LOCK = threading.Lock()
@@ -114,17 +119,22 @@ def _window(now: datetime, kind: str) -> datetime:
 def check_limits(store, visitor_id: str, ip_hash: str) -> None:
     now = datetime.now(UTC)
     minute, day = _window(now, "minute"), _window(now, "day")
-    for subject in (f"visitor:{visitor_id}", f"ip:{ip_hash}"):
+    # Check the IP first, so a blocked client cannot create visitor counter rows.
+    for subject in (f"ip:{ip_hash}", f"visitor:{visitor_id}"):
         if store.bump("search_minute", subject, minute) > PER_MINUTE:
             raise ApiError(429, "Too many searches. Please wait a minute and try again.")
         if store.bump("search_day", subject, day) > PER_DAY:
             raise ApiError(429, "Daily search limit reached. Please come back tomorrow.")
-    if store.bump("search_day", "global", day) > GLOBAL_DAILY_SEARCHES:
+    if store.bump("search_day", "global", day) > global_daily_searches():
         raise ApiError(429, "Bingo is busy today. Please come back tomorrow.")
 
 
+def global_daily_searches() -> int:
+    return positive_env("BINGO_GLOBAL_DAILY_SEARCHES", GLOBAL_DAILY_SEARCHES)
+
+
 def card(movie: dict, result: dict) -> dict:
-    intro = movie.get("intro") or ""
+    intro = movie.get("intro") or movie.get("intro_preview") or ""
     return {
         "id": result["id"],
         "title": movie.get("title") or result.get("title") or "",
@@ -133,7 +143,7 @@ def card(movie: dict, result: dict) -> dict:
         "directors": movie.get("directors") or [],
         "cast": movie.get("cast") or [],
         "intro": intro,
-        "wikipedia_url": movie.get("wikipedia_url"),
+        "wikipedia_url": encode_wikipedia_url(movie["wikipedia_url"]) if movie.get("wikipedia_url") else movie.get("wikipedia_url"),
     }
 
 
@@ -155,12 +165,13 @@ def run_search(store, body: dict, headers, embed_query=None, tracer=None) -> tup
     ip_hash = hash_ip(client_ip(headers), salt)
     fast = isinstance(store, PostgresStore)
     index_sha = None
+    catalog_revision = None
     if fast:
         now = datetime.now(UTC)
         begin = store.begin_search(
             query_digest(query), cache_context(), visitor_id, ip_hash,
             _window(now, "minute"), _window(now, "day"),
-            PER_MINUTE, PER_DAY, GLOBAL_DAILY_SEARCHES,
+            PER_MINUTE, PER_DAY, global_daily_searches(),
         )
         limit_error = begin.get("limit")
         if limit_error in ("minute", "day"):
@@ -171,6 +182,7 @@ def run_search(store, body: dict, headers, embed_query=None, tracer=None) -> tup
             raise ApiError(429, "Bingo is busy today. Please come back tomorrow.")
         corpus_version = begin["corpus_version"]
         index_sha = begin["index_sha"]
+        catalog_revision = begin.get("catalog_revision")
         if index_sha is None:
             raise ApiError(503, "The catalog is not loaded yet.")
         key = begin["cache_key"]
@@ -289,7 +301,7 @@ def run_search(store, body: dict, headers, embed_query=None, tracer=None) -> tup
             try:
                 store.finish_search(
                     row, key if write_cache else None, payload if write_cache else None,
-                    CACHE_TTL, CACHE_MAX_BYTES, index_sha,
+                    CACHE_TTL, CACHE_MAX_BYTES, index_sha, catalog_revision,
                 )
             except Exception:
                 # Keep the log row even if the combined write fails.
@@ -344,7 +356,7 @@ class _CombinedVectors(_StoreVectors):
         return data["vectors"]
 
 
-def run_feedback(store, body: dict) -> tuple[int, dict]:
+def run_feedback(store, body: dict, headers=None) -> tuple[int, dict]:
     search_id = body.get("search_id")
     kind = body.get("kind")
     if kind not in FEEDBACK_KINDS:
@@ -360,6 +372,9 @@ def run_feedback(store, body: dict) -> tuple[int, dict]:
             background.flush()
             found = store.search_exists(str(search_id))
         if not found:
+            # The search log is not stored while the database is over its size limit.
+            if isinstance(store, PostgresStore) and not store.log_writes_allowed():
+                return 200, {"ok": True, "saved": False, "matches": []}
             raise ApiError(404, "That search was not found.")
     movie_qid = body.get("movie_id")
     picked_title = body.get("picked_title")
@@ -369,8 +384,23 @@ def run_feedback(store, body: dict) -> tuple[int, dict]:
         picked_title = redact(str(picked_title))[:200]
     if movie_qid is not None:
         movie_qid = str(movie_qid)[:32]
-    store.save_feedback(str(search_id), kind, movie_qid, picked_title)
+    salt = os.environ.get("IP_HASH_SALT")
+    if not salt:
+        raise ApiError(503, "Search is not configured yet.")
+    ip_hash = hash_ip(client_ip(headers) if headers is not None else "unknown", salt)
+    now = datetime.now(UTC)
+    outcome = store.save_feedback_limited(
+        str(search_id), kind, movie_qid, picked_title, ip_hash,
+        _window(now, "minute"), _window(now, "day"),
+        FEEDBACK_PER_MINUTE, FEEDBACK_PER_DAY, FEEDBACK_PER_SEARCH,
+    )
+    if outcome == "limit":
+        raise ApiError(429, "Too much feedback. Please try again later.")
+    if outcome == "full":
+        raise ApiError(429, "Thanks, this search already has enough feedback.")
     matches = []
     if kind in ("none_of_these", "picked_movie") and picked_title:
         matches = store.find_movies_by_title(picked_title)
+    if outcome == "skipped":
+        return 200, {"ok": True, "saved": False, "matches": matches}
     return 200, {"ok": True, "matches": matches}

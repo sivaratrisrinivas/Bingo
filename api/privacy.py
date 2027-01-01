@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import ipaddress
 import re
 import unicodedata
 from datetime import UTC, datetime
@@ -42,10 +43,23 @@ def redact(text: str) -> str:
     return PHONE.sub(phone, text)
 
 
+def rate_limit_ip(ip: str) -> str:
+    """Group IPv6 addresses by their /64 prefix, which one user usually controls."""
+    try:
+        addr = ipaddress.ip_address(ip.strip())
+    except ValueError:
+        return ip
+    if isinstance(addr, ipaddress.IPv6Address):
+        if addr.ipv4_mapped is not None:
+            return str(addr.ipv4_mapped)
+        return str(ipaddress.ip_network(f"{addr}/64", strict=False).network_address) + "/64"
+    return str(addr)
+
+
 def hash_ip(ip: str, salt: str, day: str | None = None) -> str:
     """Daily salted hash of an IP address. The raw IP is never stored."""
     day = day or datetime.now(UTC).strftime("%Y-%m-%d")
-    return hashlib.sha256(f"{salt}|{day}|{ip}".encode()).hexdigest()
+    return hashlib.sha256(f"{salt}|{day}|{rate_limit_ip(ip)}".encode()).hexdigest()
 
 
 def client_ip(headers) -> str:

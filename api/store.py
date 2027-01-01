@@ -7,9 +7,36 @@ import json
 import os
 import threading
 import time
+import uuid
 from datetime import UTC, datetime, timedelta
 
 BM25_ARTIFACT = "bm25_index.json.gz"
+MAX_IDLE_SECONDS = 60
+DB_SIZE_CHECK_SECONDS = 60
+DEFAULT_DB_WRITE_LIMIT_BYTES = 400 * 1024 * 1024
+
+
+def positive_env(name: str, default: int) -> int:
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return default
+    try:
+        value = int(raw)
+    except ValueError:
+        raise ValueError(f"{name} must be a whole number of bytes or requests") from None
+    if value < 0:
+        raise ValueError(f"{name} must not be negative")
+    return value
+
+
+def _connection_lost(error: BaseException, conn, psycopg) -> bool:
+    if not isinstance(error, (psycopg.OperationalError, psycopg.InterfaceError)):
+        return False
+    state = getattr(error, "sqlstate", None)
+    if state:
+        # 08000-class errors are connection failures. 57P01, 57P02, 57P03 and 57P05 end the session.
+        return state.startswith("08") and state != "08007" or state in {"57P01", "57P02", "57P03", "57P05"}
+    return bool(conn.closed)
 
 
 def _now() -> datetime:
@@ -24,20 +51,28 @@ class PostgresStore:
         # Vercel and the local HTTP server can use a new thread for each request.
         # Share idle connections across those threads instead of reconnecting.
         self._lock = threading.Lock()
-        self._idle: list = []
+        self._idle: list = []  # (connection, released_at)
+        self._size_lock = threading.Lock()
+        self._size_checked_at: float | None = None
+        self._skip_logs = False
 
-    def _acquire(self):
+    def _connect(self):
         import psycopg
 
-        while True:
-            with self._lock:
-                conn = self._idle.pop() if self._idle else None
-            if conn is None:
-                break
-            if not conn.closed:
-                return conn
         # Transaction pooler: no server-side prepared statements.
         return psycopg.connect(self.dsn, prepare_threshold=None, connect_timeout=10, autocommit=True)
+
+    def _acquire(self):
+        while True:
+            with self._lock:
+                item = self._idle.pop() if self._idle else None
+            if item is None:
+                return self._connect(), False
+            conn, released_at = item
+            # Supabase can close a connection while a frozen instance is idle.
+            if not conn.closed and time.monotonic() - released_at < MAX_IDLE_SECONDS:
+                return conn, True
+            conn.close()
 
     def _release(self, conn, discard: bool = False) -> None:
         if discard or conn.closed:
@@ -45,27 +80,33 @@ class PostgresStore:
             return
         with self._lock:
             if len(self._idle) < 3:
-                self._idle.append(conn)
+                self._idle.append((conn, time.monotonic()))
                 return
         conn.close()
 
     def _query(self, sql: str, params=(), binary: bool = False) -> list[tuple]:
-        conn = self._acquire()
-        discard = False
-        try:
-            with (conn.cursor(binary=True) if binary else conn.cursor()) as cur:
-                cur.execute(sql, params)
-                if cur.description is None:
-                    return []
-                return cur.fetchall()
-        except BaseException as e:
-            import psycopg
+        import psycopg
 
-            if isinstance(e, (psycopg.OperationalError, psycopg.InterfaceError)) or not isinstance(e, Exception):
-                discard = True
-            raise
-        finally:
-            self._release(conn, discard)
+        for attempt in (0, 1):
+            conn, reused = self._acquire()
+            discard = False
+            try:
+                with (conn.cursor(binary=True) if binary else conn.cursor()) as cur:
+                    cur.execute(sql, params)
+                    if cur.description is None:
+                        return []
+                    return cur.fetchall()
+            except BaseException as e:
+                lost = _connection_lost(e, conn, psycopg)
+                if lost or conn.closed or not isinstance(e, Exception):
+                    discard = True
+                # Retry only when a reused connection was actually lost, never for canceled queries.
+                if attempt == 0 and reused and lost:
+                    continue
+                raise
+            finally:
+                self._release(conn, discard)
+        raise RuntimeError("unreachable")
 
     def load_bm25_bytes(self) -> bytes | None:
         rows = self._query("SELECT content FROM bingo.artifacts WHERE name = %s", (BM25_ARTIFACT,), binary=True)
@@ -94,17 +135,45 @@ class PostgresStore:
         value = rows[0][0]
         return value if isinstance(value, dict) else json.loads(value)
 
+    def _claim_size_check(self) -> bool:
+        now = time.monotonic()
+        with self._size_lock:
+            if self._size_checked_at is None or now - self._size_checked_at >= DB_SIZE_CHECK_SECONDS:
+                self._size_checked_at = now
+                return True
+            return False
+
+    def _record_size(self, size, limit: int) -> None:
+        if size is not None:
+            with self._size_lock:
+                self._skip_logs = int(size) > limit
+
+    def log_writes_allowed(self) -> bool:
+        """Stop storing search logs and feedback when the database is too large. Search itself continues."""
+        limit = positive_env("BINGO_DB_WRITE_LIMIT_BYTES", DEFAULT_DB_WRITE_LIMIT_BYTES)
+        if self._claim_size_check():
+            rows = self._query("SELECT pg_database_size(current_database())")
+            self._record_size(rows[0][0], limit)
+        return not self._skip_logs
+
     def finish_search(self, row: dict, cache_key: str | None, cache_value: dict | None,
-                      ttl: timedelta, max_bytes: int, index_sha: str | None) -> None:
+                      ttl: timedelta, max_bytes: int, index_sha: str | None,
+                      catalog_revision: str | None = None) -> None:
         payload = json.dumps(cache_value, ensure_ascii=False) if cache_key is not None else None
-        self._query(
-            "SELECT bingo.finish_search(%s::jsonb, %s, %s::jsonb, %s, %s, %s, %s)",
+        limit = positive_env("BINGO_DB_WRITE_LIMIT_BYTES", DEFAULT_DB_WRITE_LIMIT_BYTES)
+        check = self._claim_size_check()
+        # The size check rides along with this background write, so it adds no database round trip.
+        rows = self._query(
+            "SELECT bingo.finish_search(%s::jsonb, %s, %s::jsonb, %s, %s, %s, %s, %s, %s, %s, %s)",
             (
                 json.dumps(row, ensure_ascii=False), cache_key, payload,
                 len(payload.encode()) if payload is not None else 0,
-                int(ttl.total_seconds()), max_bytes, index_sha,
+                int(ttl.total_seconds()), max_bytes, index_sha, catalog_revision,
+                not self._skip_logs, check, limit,
             ),
         )
+        if check and rows:
+            self._record_size(rows[0][0], limit)
 
     def vector_search(self, vector: list[float], limit: int) -> list[dict]:
         literal = "[" + ",".join(repr(float(x)) for x in vector) + "]"
@@ -173,6 +242,8 @@ class PostgresStore:
             "pipeline_version", "mode", "bm25_ids", "vector_ids", "result_ids", "cache_hit", "fallback", "error",
             "embedding_model", "latency_ms", "embedding_ms", "retrieval_ms", "result_count",
         ]
+        if not self.log_writes_allowed():
+            return
         values = [row.get(c) for c in cols]
         placeholders = ", ".join(["%s"] * len(cols))
         self._query(
@@ -184,10 +255,28 @@ class PostgresStore:
         return bool(self._query("SELECT 1 FROM bingo.searches WHERE id = %s", (search_id,)))
 
     def save_feedback(self, search_id: str, kind: str, movie_qid: str | None, picked_title: str | None) -> None:
+        if not self.log_writes_allowed():
+            return
+        request_id = uuid.uuid4()
         self._query(
-            "INSERT INTO bingo.feedback (search_id, kind, movie_qid, picked_title) VALUES (%s, %s, %s, %s)",
-            (search_id, kind, movie_qid, picked_title),
+            "INSERT INTO bingo.feedback (search_id, kind, movie_qid, picked_title, request_id) "
+            "VALUES (%s, %s, %s, %s, %s) ON CONFLICT (request_id) DO NOTHING",
+            (search_id, kind, movie_qid, picked_title, request_id),
         )
+
+    def save_feedback_limited(self, search_id: str, kind: str, movie_qid: str | None, picked_title: str | None,
+                              ip_hash: str, minute: datetime, day: datetime, per_minute: int, per_day: int,
+                              max_per_search: int) -> str:
+        if not self.log_writes_allowed():
+            return "skipped"
+        # The same id is reused if the query is retried after a lost connection.
+        request_id = uuid.uuid4()
+        rows = self._query(
+            "SELECT bingo.save_feedback(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+            (search_id, kind, movie_qid, picked_title, ip_hash, minute, day, per_minute, per_day,
+             max_per_search, request_id),
+        )
+        return rows[0][0]
 
     def find_movies_by_title(self, text: str, limit: int = 5) -> list[dict]:
         rows = self._query(
@@ -273,6 +362,17 @@ class MemoryStore:
         self.feedback.append(
             {"search_id": search_id, "kind": kind, "movie_qid": movie_qid, "picked_title": picked_title}
         )
+
+    def save_feedback_limited(self, search_id, kind, movie_qid, picked_title, ip_hash, minute, day,
+                              per_minute, per_day, max_per_search):
+        if self.bump("feedback_minute", f"ip:{ip_hash}", minute) > per_minute:
+            return "limit"
+        if self.bump("feedback_day", f"ip:{ip_hash}", day) > per_day:
+            return "limit"
+        if sum(1 for f in self.feedback if f["search_id"] == search_id) >= max_per_search:
+            return "full"
+        self.save_feedback(search_id, kind, movie_qid, picked_title)
+        return "ok"
 
     def find_movies_by_title(self, text, limit=5):
         t = text.casefold()

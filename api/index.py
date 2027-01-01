@@ -84,11 +84,7 @@ class BM25Index:
             if not isinstance(query, str):
                 raise TypeError("query must be a string")
             return []
-        # Ask the old code for up to the whole corpus so padding never hides a scored document,
-        # then drop the padded zero-score entries.
-        raw = self.idx.bm25_search(query, max(limit, len(self.idx.docmap)))
-        kept = [r for r in raw if r["score"] > 0]
-        return kept[:limit]
+        return self.idx.positive_bm25_results(query, limit)
 
     def to_json_gz(self, path: str | Path) -> None:
         payload = {

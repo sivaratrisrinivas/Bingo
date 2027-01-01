@@ -7,6 +7,7 @@ The BaseHTTPRequestHandler files api/search.py and api/feedback.py stay for loca
 from __future__ import annotations
 
 import json
+import logging
 import sys
 from pathlib import Path
 
@@ -16,7 +17,15 @@ if str(HERE) not in sys.path:
 
 import background
 from _handler import MAX_BODY, get_store, get_tracer
+from privacy import redact
 from service import ApiError, run_feedback, run_search
+
+log = logging.getLogger(__name__)
+
+
+def log_unexpected(route: str, error: BaseException) -> None:
+    """Record an unexpected failure without query text or secrets."""
+    log.error("Unexpected %s error: %s: %s", route, type(error).__name__, redact(str(error))[:300])
 
 
 class Headers:
@@ -97,10 +106,11 @@ def app(environ, start_response):
             if route == "search":
                 status, payload = run_search(get_store(), body, headers, tracer=get_tracer())
             else:
-                status, payload = run_feedback(get_store(), body)
+                status, payload = run_feedback(get_store(), body, headers)
         except ApiError as e:
             return _respond(start_response, e.status, {"error": e.message})
-        except Exception:  # noqa: BLE001
+        except Exception as e:  # noqa: BLE001
+            log_unexpected(route, e)
             return _respond(start_response, 500, {"error": "Something went wrong. Please try again."})
 
     response = _respond(start_response, status, payload)
