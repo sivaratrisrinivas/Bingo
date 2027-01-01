@@ -126,11 +126,12 @@ def test_kill_anthropic_off_by_default_and_400_cooldown(tmp_path, monkeypatch):
     assert r2["explanation_source"] == "retrieval"
     assert r2["explanation_fallback_reason"] == "anthropic_http_400"
 
-    # Next call skips Anthropic because cooldown is active.
+    # Next call skips Groq because the 429 opened its circuit, and skips Anthropic during its cooldown.
     providers.clear()
     r3 = explain.explain(store, {"query": "q3"}, movie)
-    assert providers == ["groq"]
+    assert providers == []
     assert r3["explanation_source"] == "retrieval"
+    assert r3["explanation_fallback_reason"] == "groq_circuit_open"
 
 
 def test_kill_embeddings_down_falls_back_to_bm25_and_logs_warning(tmp_path, monkeypatch, caplog):

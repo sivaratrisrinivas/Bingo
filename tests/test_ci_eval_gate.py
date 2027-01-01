@@ -21,37 +21,54 @@ def test_refuses_frozen_test_split(tmp_path):
         gate.load_cases(bad)
 
 
-def test_cache_hit_makes_zero_live_calls():
+def test_only_dev_files_are_accepted(tmp_path):
+    other = tmp_path / "dev.jsonl"
+    other.write_text("")
+    with pytest.raises(ValueError, match="only accepts"):
+        gate.require_dev_paths(other, gate.DEFAULT_TRACES)
+    with pytest.raises(ValueError, match="only accepts"):
+        gate.require_dev_paths(gate.DEFAULT_CASES, tmp_path / "traces_dev.jsonl")
+    gate.require_dev_paths(gate.DEFAULT_CASES, gate.DEFAULT_TRACES)
+    with pytest.raises(SystemExit):
+        gate.main(["--source", "auto"])
+
+
+def test_cache_hit_reads_committed_cache():
     cases = [{"case_id": "c1", "query": "man writes notes on body", "relevant_ids": ["Q1"]}]
     cache = {gate.embed_cache_key(gate.EMBED_MODEL, "man writes notes on body"): [0.1, 0.2]}
-    called = []
-
-    def fail_if_called(texts, model):
-        called.extend(texts)
-        return [[0.0, 0.0] for _ in texts]
-
-    vecs, live = gate.resolve_query_embeddings(cases, cache, embed_fn=fail_if_called)
-    assert live == 0
-    assert called == []
+    vecs = gate.resolve_query_embeddings(cases, cache)
     assert vecs["man writes notes on body"] == [0.1, 0.2]
 
 
-def test_only_changed_queries_call_live_embeddings():
+def test_missing_cached_query_fails_without_live_call(monkeypatch):
     cases = [
         {"case_id": "c1", "query": "cached query", "relevant_ids": ["Q1"]},
         {"case_id": "c2", "query": "brand new query", "relevant_ids": ["Q2"]},
     ]
     cache = {gate.embed_cache_key(gate.EMBED_MODEL, "cached query"): [1.0, 0.0]}
-    called = []
+    monkeypatch.setenv("CLOUDFLARE_API_TOKEN", "unused")
+    with pytest.raises(RuntimeError, match="cache-only"):
+        gate.resolve_query_embeddings(cases, cache)
+    assert not hasattr(gate, "cloudflare_embed_batch")
 
-    def fake_embed(texts, model):
-        called.extend(texts)
-        return [[0.0, 1.0] for _ in texts]
 
-    vecs, live = gate.resolve_query_embeddings(cases, cache, embed_fn=fake_embed)
-    assert live == 1
-    assert called == ["brand new query"]
-    assert vecs["brand new query"] == [0.0, 1.0]
+def test_changed_trace_query_fails(tmp_path):
+    traces = tmp_path / "traces_dev.jsonl"
+    traces.write_text(
+        json.dumps({"case_id": "c1", "split": "dev", "mode": "bm25", "query": "old text"}) + "\n"
+        + json.dumps({"case_id": "c2", "split": "dev", "mode": "bm25", "query": "same"}) + "\n"
+    )
+    gate.check_trace_queries([{"case_id": "c2", "query": "same"}], traces)
+    with pytest.raises(RuntimeError, match="differ from the saved trace query"):
+        gate.check_trace_queries([{"case_id": "c1", "query": "new text"}], traces)
+    with pytest.raises(RuntimeError, match="missing from the saved traces"):
+        gate.check_trace_queries([{"case_id": "c3", "query": "x"}], traces)
+
+
+def test_db_source_fails_without_database_url(monkeypatch):
+    monkeypatch.delenv("SUPABASE_DB_URL", raising=False)
+    with pytest.raises(RuntimeError, match="SUPABASE_DB_URL"):
+        gate.main(["--source", "db"])
 
 
 def test_gate_fails_when_drop_exceeds_3_points():

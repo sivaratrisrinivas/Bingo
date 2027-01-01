@@ -8,7 +8,9 @@ It checks Recall@5 and MRR@10 against `eval/ci/dev_baseline.json` (weighted RRF,
 
 ### Avoiding Cloudflare free-quota burn
 
-Query embeddings for all 130 dev queries are committed in `eval/ci/dev_query_embeddings.json.gz`, keyed by `sha256(model + "\n" + query)`. Unchanged dev queries make zero Cloudflare Workers AI calls. Only queries added or edited in `eval/m2/dev.jsonl` trigger a live embedding request. If an uncached query needs a live call and Cloudflare is unavailable or unconfigured, the gate fails instead of passing silently.
+The gate is cache-only. Query embeddings for all 130 dev queries are committed in `eval/ci/dev_query_embeddings.json.gz`, keyed by `sha256(model + "\n" + query)`. The gate never calls Cloudflare Workers AI.
+
+If a dev query is missing from the cache, or differs from the query saved in its dev trace, the gate fails. To fix that, refresh the cache offline under the tracked Cloudflare budget, which leaves at least 3,000 neurons a day for live search, then commit the updated cache and traces.
 
 ### Fork pull requests
 
@@ -16,11 +18,11 @@ Fork pull requests do not receive repository secrets. The `dev-eval-gate` job ru
 
 ### Repository secrets for live read-only DB mode
 
-To run the PR gate against live read-only Supabase vectors (`--source db`), add these repository secrets in GitHub Settings -> Secrets and variables -> Actions:
+The same-repository job runs `--source db` against live read-only Supabase vectors. If `SUPABASE_DB_URL` is missing, the gate fails instead of falling back to saved traces. Add this repository secret in GitHub Settings -> Secrets and variables -> Actions:
 
 - `SUPABASE_DB_URL` (read-only transaction enforced by `ReadOnlyStore`)
-- `CLOUDFLARE_ACCOUNT_ID` (used only when a dev query changes and is missing from the cache)
-- `CLOUDFLARE_API_TOKEN` (used only when a dev query changes and is missing from the cache)
+
+The gate needs no Cloudflare secrets.
 
 ## Production promote gate (manual captain setup)
 
@@ -56,7 +58,5 @@ The local `gh` token lacks the `workflow` scope, so add this job to `.github/wor
         if: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) }}
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: uv run python eval/ci/run_dev_gate.py --source auto
+        run: uv run python eval/ci/run_dev_gate.py --source db
 ```

@@ -13,7 +13,7 @@ Find the movie you half remember. Describe a scene, a character, or a vague memo
 
 Bingo runs on free tiers and fails over cleanly without showing errors to visitors:
 
-- **Explanations**: Tries Groq (`openai/gpt-oss-20b`, free tier, 6 second timeout, 300 explanations per day cap, short circuit breaker after 3 consecutive failures). If Groq fails, hits its cap, or its circuit is open, Bingo returns plain search results with a neutral note. Anthropic (`claude-haiku-5-5`) is off by default and only runs if `BINGO_ANTHROPIC_FALLBACK=1` and `ANTHROPIC_API_KEY` are both set.
+- **Explanations**: Tries Groq (`openai/gpt-oss-20b`, free tier, 6 second timeout, global cap of 90 explanations per day, 10 per visitor and per IP per day, short circuit breaker after 3 consecutive failures or any Groq 429). If Groq fails, hits its cap, or its circuit is open, Bingo returns plain search results with a neutral note. Anthropic (`claude-haiku-5-5`) is off by default and only runs if `BINGO_ANTHROPIC_FALLBACK=1` and `ANTHROPIC_API_KEY` are both set.
 - **Privacy opt-out**: Visitors who tick "Do not save the text of my searches" have their query text omitted from Postgres logs and Langfuse traces, and Bingo skips the Groq call completely.
 - **Embeddings down**: If Cloudflare Workers AI fails or hits its daily free quota, search falls back to BM25 keyword results and logs one warning with the error class and HTTP status.
 - **Langfuse down**: Tracing runs in the background over OTLP (`/api/public/otel/v1/traces`). Missing keys log one startup warning; export errors never block search.
@@ -68,7 +68,7 @@ Set these names in Vercel (Production and Preview) or your local shell. Never co
 - `LANGFUSE_BASE_URL`: Langfuse host, default `https://cloud.langfuse.com` (optional)
 - `BINGO_ANTHROPIC_FALLBACK`: set to `1` only if you want paid Anthropic fallback (default off)
 - `ANTHROPIC_API_KEY`: required only when `BINGO_ANTHROPIC_FALLBACK=1`
-- `BINGO_DAILY_EXPLANATIONS`: daily global cap on LLM explanations (default `300`)
+- `BINGO_DAILY_EXPLANATIONS`: daily global cap on LLM explanations (default `90`, kept under the Groq free tier of 100 requests per day)
 - `BINGO_GLOBAL_DAILY_SEARCHES`: daily global cap on searches (default `1000`)
 - `BINGO_DB_WRITE_LIMIT_BYTES`: pause log and feedback writes above this database size (default `419430400`, 400 MB)
 - `BINGO_FUSION`: `weighted_rrf` (default) or `equal_rrf`

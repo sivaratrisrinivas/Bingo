@@ -258,6 +258,34 @@ class PostgresStore:
         rows = self._query("SELECT text_logging_opt_out FROM bingo.searches WHERE id = %s", (search_id,))
         return bool(rows and rows[0][0])
 
+    def get_search_for_explain(self, search_id: str) -> dict | None:
+        rows = self._query(
+            "SELECT query_text, text_logging_opt_out, result_ids, visitor_id, explanation, explanation_source, "
+            "explanation_fallback_reason FROM bingo.searches WHERE id = %s",
+            (search_id,),
+        )
+        if not rows:
+            return None
+        q, opt, ids, visitor, text, source, reason = rows[0]
+        return {
+            "query_text": q,
+            "text_logging_opt_out": bool(opt),
+            "result_ids": list(ids or []),
+            "visitor_id": visitor,
+            "explanation": text,
+            "explanation_source": source,
+            "explanation_fallback_reason": reason,
+        }
+
+    def claim_search_explanation(self, search_id: str) -> bool:
+        """Reserve the single explanation slot for a search. True if this caller won it."""
+        rows = self._query(
+            "UPDATE bingo.searches SET explanation_source = 'pending' "
+            "WHERE id = %s AND explanation_source IS NULL RETURNING id",
+            (search_id,),
+        )
+        return bool(rows)
+
     def update_search_explanation(self, search_id: str, meta: dict) -> None:
         if not self.log_writes_allowed():
             return
@@ -268,7 +296,7 @@ class PostgresStore:
             "explanation_cost_usd = %s, explanation_list_cost_usd = %s, "
             "explanation_price_version = %s, explanation_fallback_reason = %s, "
             "explanation_ms = %s "
-            "WHERE id = %s",
+            "WHERE id = %s AND (explanation_source IS NULL OR explanation_source = 'pending')",
             (
                 meta.get("explanation"),
                 meta.get("explanation_source"),
@@ -392,8 +420,29 @@ class MemoryStore:
         row = self.searches.get(search_id)
         return bool(row and row.get("text_logging_opt_out"))
 
+    def get_search_for_explain(self, search_id):
+        row = self.searches.get(search_id)
+        if row is None:
+            return None
+        return {
+            "query_text": row.get("query_text"),
+            "text_logging_opt_out": bool(row.get("text_logging_opt_out")),
+            "result_ids": list(row.get("result_ids") or []),
+            "visitor_id": row.get("visitor_id"),
+            "explanation": row.get("explanation"),
+            "explanation_source": row.get("explanation_source"),
+            "explanation_fallback_reason": row.get("explanation_fallback_reason"),
+        }
+
+    def claim_search_explanation(self, search_id):
+        row = self.searches.get(search_id)
+        if row is None or row.get("explanation_source") is not None:
+            return False
+        row["explanation_source"] = "pending"
+        return True
+
     def update_search_explanation(self, search_id, meta):
-        if search_id in self.searches:
+        if search_id in self.searches and self.searches[search_id].get("explanation_source") in (None, "pending"):
             self.searches[search_id].update({
                 "explanation": meta.get("explanation"),
                 "explanation_source": meta.get("explanation_source"),

@@ -5,16 +5,18 @@ Checks Recall@5 and MRR@10 against eval/ci/dev_baseline.json and exits non-zero 
 drops by more than 3 percentage points (0.03).
 
 Quota safety:
-- Uses committed cached query embeddings in eval/ci/dev_query_embeddings.json.gz keyed by
-  sha256(model + "\n" + query).
-- Makes live Cloudflare Workers AI embedding calls ONLY for queries not present in the cache.
-- Never silently passes when a live embedding call is required and Cloudflare fails or lacks keys.
+- Cache-only. Query embeddings come only from the committed eval/ci/dev_query_embeddings.json.gz,
+  keyed by sha256(model + "\n" + query). The gate never calls Cloudflare Workers AI.
+- If a dev query is missing from the cache, or differs from the query saved in its dev trace,
+  the gate fails with instructions to refresh the cache offline under the tracked budget.
 
 Sources:
-- --source db: read-only Supabase retrieval via ReadOnlyStore (bingo.artifacts BM25 + pgvector).
+- --source db (default): read-only Supabase retrieval via ReadOnlyStore (bingo.artifacts BM25 +
+  pgvector). Fails if SUPABASE_DB_URL is missing.
 - --source traces: deterministic fusion over committed eval/m2/work/traces_dev.jsonl candidates
-  using the app's live cli/lib/rrf.py fusion logic.
-- --source auto: uses db when SUPABASE_DB_URL is set, otherwise traces.
+  using the app's live cli/lib/rrf.py fusion logic. Used for fork pull requests, which get no secrets.
+
+Only eval/m2/dev.jsonl and eval/m2/work/traces_dev.jsonl are accepted.
 """
 
 from __future__ import annotations
@@ -25,7 +27,6 @@ import hashlib
 import json
 import os
 import sys
-import urllib.request
 from collections import defaultdict
 from pathlib import Path
 
@@ -78,22 +79,11 @@ def load_embedding_cache(path: Path, model: str = EMBED_MODEL) -> dict[str, list
     return dict(data.get("vectors") or {})
 
 
-def cloudflare_embed_batch(texts: list[str], model: str = EMBED_MODEL) -> list[list[float]]:
-    account = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
-    token = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
-    if not account or not token:
-        raise RuntimeError("Uncached dev queries require CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN")
-    req = urllib.request.Request(
-        f"https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{model}",
-        data=json.dumps({"text": texts}).encode("utf-8"),
-        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=15) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-    if not data.get("success", True):
-        raise RuntimeError("Cloudflare embedding call failed")
-    return data["result"]["data"]
+CACHE_MISS_HELP = (
+    "The CI gate is cache-only and never calls Cloudflare. Refresh "
+    "eval/ci/dev_query_embeddings.json.gz offline under the tracked Cloudflare budget "
+    "(leave at least 3,000 neurons a day for live search), then commit it."
+)
 
 
 def resolve_query_embeddings(
@@ -101,32 +91,51 @@ def resolve_query_embeddings(
     cache: dict[str, list[float]],
     *,
     model: str = EMBED_MODEL,
-    embed_fn=cloudflare_embed_batch,
-) -> tuple[dict[str, list[float]], int]:
-    """Return {query: vector} and count of live embedding calls made."""
+) -> dict[str, list[float]]:
+    """Return {query: vector} from the committed cache only. Raise if any query is missing."""
     resolved: dict[str, list[float]] = {}
-    missing_queries: list[str] = []
+    missing: list[str] = []
     for c in cases:
         q = c["query"]
-        if q in resolved:
-            continue
         vec = cache.get(embed_cache_key(model, q))
-        if vec is not None:
+        if vec is None:
+            if c["case_id"] not in missing:
+                missing.append(c["case_id"])
+        else:
             resolved[q] = vec
-        elif q not in missing_queries:
-            missing_queries.append(q)
+    if missing:
+        raise RuntimeError(
+            f"{len(missing)} dev queries have no cached embedding ({', '.join(missing[:10])}). " + CACHE_MISS_HELP
+        )
+    return resolved
 
-    live_calls = 0
-    if missing_queries:
-        for i in range(0, len(missing_queries), 32):
-            batch = missing_queries[i : i + 32]
-            vecs = embed_fn(batch, model)
-            if len(vecs) != len(batch):
-                raise RuntimeError("Cloudflare returned unexpected embedding count")
-            for q, v in zip(batch, vecs):
-                resolved[q] = v
-                live_calls += 1
-    return resolved, live_calls
+
+def check_trace_queries(cases: list[dict], traces_path: Path) -> None:
+    """Fail if a dev case has no saved trace or its query differs from the saved trace query."""
+    saved: dict[str, set[str]] = defaultdict(set)
+    for line in traces_path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        t = json.loads(line)
+        if t.get("split") == "dev" and "query" in t:
+            saved[t["case_id"]].add(t["query"])
+    bad = [
+        c["case_id"] for c in cases
+        if c["case_id"] not in saved or saved[c["case_id"]] != {c["query"]}
+    ]
+    if bad:
+        raise RuntimeError(
+            f"{len(bad)} dev cases are missing from the saved traces or differ from the saved trace query "
+            f"({', '.join(bad[:10])}). Regenerate the dev traces and embeddings offline, then commit them. "
+            + CACHE_MISS_HELP
+        )
+
+
+def require_dev_paths(cases_path: Path, traces_path: Path) -> None:
+    if cases_path.resolve() != DEFAULT_CASES.resolve():
+        raise ValueError(f"The CI gate only accepts {DEFAULT_CASES.relative_to(ROOT)} as --cases")
+    if traces_path.resolve() != DEFAULT_TRACES.resolve():
+        raise ValueError(f"The CI gate only accepts {DEFAULT_TRACES.relative_to(ROOT)} as --traces")
 
 
 def score_rankings(cases: list[dict], rankings: dict[str, list[str]]) -> dict[str, float]:
@@ -223,29 +232,24 @@ def check_gate(metrics: dict[str, float], baseline: dict) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Bingo PR dev retrieval eval gate")
-    parser.add_argument("--source", choices=("auto", "db", "traces"), default="auto")
+    parser.add_argument("--source", choices=("db", "traces"), default="db")
     parser.add_argument("--cases", type=Path, default=DEFAULT_CASES)
     parser.add_argument("--traces", type=Path, default=DEFAULT_TRACES)
     parser.add_argument("--cache", type=Path, default=DEFAULT_CACHE)
     parser.add_argument("--baseline", type=Path, default=DEFAULT_BASELINE)
     args = parser.parse_args(argv)
 
+    require_dev_paths(args.cases, args.traces)
     cases = load_cases(args.cases)
     baseline = json.loads(args.baseline.read_text(encoding="utf-8"))
     source = args.source
-    if source == "auto":
-        source = "db" if os.environ.get("SUPABASE_DB_URL", "").strip() else "traces"
 
     cache = load_embedding_cache(args.cache)
-    live_embeds = 0
+    query_vecs = resolve_query_embeddings(cases, cache)
+    check_trace_queries(cases, args.traces)
     if source == "db":
-        query_vecs, live_embeds = resolve_query_embeddings(cases, cache)
         rankings = evaluate_from_db(cases, query_vecs)
     else:
-        # Verify cache coverage in traces mode too so stale/uncached query edits are visible.
-        missing = [c["query"] for c in cases if embed_cache_key(EMBED_MODEL, c["query"]) not in cache]
-        if missing and os.environ.get("CLOUDFLARE_API_TOKEN", "").strip():
-            _, live_embeds = resolve_query_embeddings(cases, cache)
         rankings = evaluate_from_traces(cases, args.traces)
 
     metrics = score_rankings(cases, rankings)
@@ -254,7 +258,7 @@ def main(argv: list[str] | None = None) -> int:
         "source": source,
         "cases": len(cases),
         "answerable": metrics["n"],
-        "live_embedding_calls": live_embeds,
+        "live_embedding_calls": 0,
         "metrics": {"recall@5": metrics["recall@5"], "mrr@10": metrics["mrr@10"]},
         "baseline": baseline["metrics"],
         "max_drop": baseline.get("max_drop", 0.03),

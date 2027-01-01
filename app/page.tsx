@@ -116,22 +116,27 @@ export default function Home() {
   const [includeQueryInShare, setIncludeQueryInShare] = useState(false);
   const [shareNote, setShareNote] = useState("");
   const explainController = useRef<AbortController | null>(null);
+  const optOutRef = useRef(false);
 
   useEffect(() => {
-    setOptOut(readStored("bingo_opt_out") === "1");
+    const storedOptOut = readStored("bingo_opt_out") === "1";
+    setOptOut(storedOptOut);
+    optOutRef.current = storedOptOut;
     readReferral();
   }, []);
 
   function changeOptOut(value: boolean) {
     setOptOut(value);
+    optOutRef.current = value;
     writeStored("bingo_opt_out", value ? "1" : "0");
   }
 
-  async function fetchExplanation(searchId: string, q: string, topMovieId: string, isOptOut: boolean) {
+  async function fetchExplanation(searchId: string) {
     if (explainController.current) {
       explainController.current.abort();
     }
-    if (isOptOut) {
+    // Use the current choice, not the one from when the search was submitted.
+    if (optOutRef.current) {
       setExplaining(false);
       setExplanation(OPT_OUT_EXPLANATION);
       return;
@@ -145,12 +150,7 @@ export default function Home() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: controller.signal,
-        body: JSON.stringify({
-          search_id: searchId,
-          query: q,
-          movie_id: topMovieId,
-          opt_out: isOptOut,
-        }),
+        body: JSON.stringify({ search_id: searchId }),
       });
       if (controller.signal.aborted) return;
       if (!res.ok) {
@@ -206,7 +206,7 @@ export default function Home() {
       } else {
         setData(body);
         if (body.results.length > 0) {
-          void fetchExplanation(body.search_id, trimmed, body.results[0].id, optOut);
+          void fetchExplanation(body.search_id);
         }
       }
     } catch {
