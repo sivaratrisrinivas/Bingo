@@ -108,3 +108,14 @@ Measured on 2 January 2027 (IST) through the local HTTP server against the live 
 | 5 | 4,241.9 ms (warm) | 5,202.9 ms | 1,328.2 ms |
 
 The first warm run of query 4 took 6,516.9 ms and fell back to BM25 because the Cloudflare embedding request timed out. The retry returned hybrid results. Some cold runs were slower than before because downloading the index and running the vector query varied between requests.
+
+## Review fixes
+
+`supabase/migrations/0003_bingo_review_fixes.sql` changes the search functions. Apply it before running this version.
+
+- Search checks the IP limits before it creates visitor counters.
+- A catalog revision changes whenever films, chunks, vectors or artifacts change. The revision is part of the cache key, and a finished search stores its result only if the revision is unchanged.
+- Feedback is limited to 20 per minute and 200 per day per IP, and to 5 rows per search.
+- Search logs and feedback older than 30 days, and counters older than 2 days, are deleted by the background write of a search, at most once an hour.
+- IPv6 clients are grouped by their /64 prefix before the IP is hashed.
+- Traces are sent to Langfuse as OTLP spans at `/api/public/otel/v1/traces`.

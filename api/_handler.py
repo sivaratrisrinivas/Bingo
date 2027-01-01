@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import sys
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
@@ -12,7 +13,10 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 import background
+from privacy import redact
 from service import ApiError
+
+log = logging.getLogger(__name__)
 from store import PostgresStore
 from tracing import Tracer
 
@@ -68,7 +72,11 @@ def make_handler(route):
                 self._send(status, payload)
             except ApiError as e:
                 self._send(e.status, {"error": e.message})
-            except Exception:  # noqa: BLE001
+            except Exception as e:  # noqa: BLE001
+                log.error(
+                    "Unexpected %s error: %s: %s",
+                    getattr(route, "__module__", "api"), type(e).__name__, redact(str(e))[:300],
+                )
                 self._send(500, {"error": "Something went wrong. Please try again."})
 
         def do_GET(self) -> None:

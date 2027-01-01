@@ -105,6 +105,8 @@ class FakeDB:
                     row["vector"] = v
                     row["model"] = model
                     self.rowcount += 1
+        elif sql.startswith("DELETE FROM bingo.cache"):
+            self.cache_clears = getattr(self, "cache_clears", 0) + 1
         else:
             raise AssertionError(sql)
         return self

@@ -35,9 +35,9 @@ if not os.path.exists(search_utils.STOPWORDS_PATH) and (HERE / "stopwords.txt").
     search_utils.STOPWORDS_PATH = str(HERE / "stopwords.txt")
     search_utils._stopwords_cached.cache_clear()
 
-from lib.keyword_search import InvertedIndex
+from lib.keyword_search import InvertedIndex, tokenize_text
 from lib.rrf import rrf_combine_search_results
-from lib.search_utils import RRF_K
+from lib.search_utils import BM25_B, BM25_K1, RRF_K, SCORE_PRECISION
 
 CANDIDATES = 50
 DEFAULT_LIMIT = 5
@@ -84,11 +84,38 @@ class BM25Index:
             if not isinstance(query, str):
                 raise TypeError("query must be a string")
             return []
-        # Ask the old code for up to the whole corpus so padding never hides a scored document,
-        # then drop the padded zero-score entries.
-        raw = self.idx.bm25_search(query, max(limit, len(self.idx.docmap)))
-        kept = [r for r in raw if r["score"] > 0]
-        return kept[:limit]
+        # Score only documents that contain a query term, and keep the top matches.
+        # The old bm25_search pads short lists with zero-score documents, which are dropped here.
+        idx = self.idx
+        query_tokens = tokenize_text(query)
+        doc_count = len(idx.docmap)
+        avg_len = idx._InvertedIndex__get_avg_doc_length()
+        idf = {}
+        for token in set(query_tokens):
+            n = len(idx.index.get(token, ()))
+            idf[token] = math.log((doc_count - n + 0.5) / (n + 0.5) + 1.0)
+        candidates: set = set()
+        for token in query_tokens:
+            candidates.update(idx.index.get(token, ()))
+        scored = []
+        # Visit documents in corpus order so ties rank the same way as the old code.
+        for doc_id in idx.docmap:
+            if doc_id not in candidates:
+                continue
+            tfs = idx.term_frequencies[doc_id]
+            norm = 1 - BM25_B + BM25_B * (idx.doc_lengths[doc_id] / avg_len) if avg_len > 0 else 1.0
+            score = 0.0
+            for token in query_tokens:
+                tf = tfs[token]
+                score += ((tf * (BM25_K1 + 1)) / (tf + BM25_K1 * norm)) * idf[token]
+            if score > 0:
+                scored.append((doc_id, score))
+        scored.sort(key=lambda x: x[1], reverse=True)
+        results = []
+        for doc_id, score in scored[:limit]:
+            doc = idx.docmap[doc_id]
+            results.append({"id": doc["id"], "title": doc["title"], "document": doc["description"], "score": round(score, SCORE_PRECISION)})
+        return results
 
     def to_json_gz(self, path: str | Path) -> None:
         payload = {

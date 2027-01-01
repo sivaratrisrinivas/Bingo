@@ -10,6 +10,7 @@ import time
 from datetime import UTC, datetime, timedelta
 
 BM25_ARTIFACT = "bm25_index.json.gz"
+MAX_IDLE_SECONDS = 60
 
 
 def _now() -> datetime:
@@ -24,20 +25,25 @@ class PostgresStore:
         # Vercel and the local HTTP server can use a new thread for each request.
         # Share idle connections across those threads instead of reconnecting.
         self._lock = threading.Lock()
-        self._idle: list = []
+        self._idle: list = []  # (connection, released_at)
 
-    def _acquire(self):
+    def _connect(self):
         import psycopg
 
-        while True:
-            with self._lock:
-                conn = self._idle.pop() if self._idle else None
-            if conn is None:
-                break
-            if not conn.closed:
-                return conn
         # Transaction pooler: no server-side prepared statements.
         return psycopg.connect(self.dsn, prepare_threshold=None, connect_timeout=10, autocommit=True)
+
+    def _acquire(self):
+        while True:
+            with self._lock:
+                item = self._idle.pop() if self._idle else None
+            if item is None:
+                return self._connect(), False
+            conn, released_at = item
+            # Supabase can close a connection while a frozen instance is idle.
+            if not conn.closed and time.monotonic() - released_at < MAX_IDLE_SECONDS:
+                return conn, True
+            conn.close()
 
     def _release(self, conn, discard: bool = False) -> None:
         if discard or conn.closed:
@@ -45,27 +51,33 @@ class PostgresStore:
             return
         with self._lock:
             if len(self._idle) < 3:
-                self._idle.append(conn)
+                self._idle.append((conn, time.monotonic()))
                 return
         conn.close()
 
     def _query(self, sql: str, params=(), binary: bool = False) -> list[tuple]:
-        conn = self._acquire()
-        discard = False
-        try:
-            with (conn.cursor(binary=True) if binary else conn.cursor()) as cur:
-                cur.execute(sql, params)
-                if cur.description is None:
-                    return []
-                return cur.fetchall()
-        except BaseException as e:
-            import psycopg
+        import psycopg
 
-            if isinstance(e, (psycopg.OperationalError, psycopg.InterfaceError)) or not isinstance(e, Exception):
-                discard = True
-            raise
-        finally:
-            self._release(conn, discard)
+        for attempt in (0, 1):
+            conn, reused = self._acquire()
+            discard = False
+            try:
+                with (conn.cursor(binary=True) if binary else conn.cursor()) as cur:
+                    cur.execute(sql, params)
+                    if cur.description is None:
+                        return []
+                    return cur.fetchall()
+            except BaseException as e:
+                lost = isinstance(e, (psycopg.OperationalError, psycopg.InterfaceError))
+                if lost or not isinstance(e, Exception):
+                    discard = True
+                # A reused connection may have been closed by the server. Retry once on a new one.
+                if attempt == 0 and reused and lost:
+                    continue
+                raise
+            finally:
+                self._release(conn, discard)
+        raise RuntimeError("unreachable")
 
     def load_bm25_bytes(self) -> bytes | None:
         rows = self._query("SELECT content FROM bingo.artifacts WHERE name = %s", (BM25_ARTIFACT,), binary=True)
@@ -95,14 +107,15 @@ class PostgresStore:
         return value if isinstance(value, dict) else json.loads(value)
 
     def finish_search(self, row: dict, cache_key: str | None, cache_value: dict | None,
-                      ttl: timedelta, max_bytes: int, index_sha: str | None) -> None:
+                      ttl: timedelta, max_bytes: int, index_sha: str | None,
+                      catalog_revision: str | None = None) -> None:
         payload = json.dumps(cache_value, ensure_ascii=False) if cache_key is not None else None
         self._query(
-            "SELECT bingo.finish_search(%s::jsonb, %s, %s::jsonb, %s, %s, %s, %s)",
+            "SELECT bingo.finish_search(%s::jsonb, %s, %s::jsonb, %s, %s, %s, %s, %s)",
             (
                 json.dumps(row, ensure_ascii=False), cache_key, payload,
                 len(payload.encode()) if payload is not None else 0,
-                int(ttl.total_seconds()), max_bytes, index_sha,
+                int(ttl.total_seconds()), max_bytes, index_sha, catalog_revision,
             ),
         )
 
@@ -189,6 +202,15 @@ class PostgresStore:
             (search_id, kind, movie_qid, picked_title),
         )
 
+    def save_feedback_limited(self, search_id: str, kind: str, movie_qid: str | None, picked_title: str | None,
+                              ip_hash: str, minute: datetime, day: datetime, per_minute: int, per_day: int,
+                              max_per_search: int) -> str:
+        rows = self._query(
+            "SELECT bingo.save_feedback(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+            (search_id, kind, movie_qid, picked_title, ip_hash, minute, day, per_minute, per_day, max_per_search),
+        )
+        return rows[0][0]
+
     def find_movies_by_title(self, text: str, limit: int = 5) -> list[dict]:
         rows = self._query(
             "SELECT qid, title, year FROM bingo.movies WHERE title ILIKE %s OR %s = ANY(alt_titles) "
@@ -273,6 +295,17 @@ class MemoryStore:
         self.feedback.append(
             {"search_id": search_id, "kind": kind, "movie_qid": movie_qid, "picked_title": picked_title}
         )
+
+    def save_feedback_limited(self, search_id, kind, movie_qid, picked_title, ip_hash, minute, day,
+                              per_minute, per_day, max_per_search):
+        if self.bump("feedback_minute", f"ip:{ip_hash}", minute) > per_minute:
+            return "limit"
+        if self.bump("feedback_day", f"ip:{ip_hash}", day) > per_day:
+            return "limit"
+        if sum(1 for f in self.feedback if f["search_id"] == search_id) >= max_per_search:
+            return "full"
+        self.save_feedback(search_id, kind, movie_qid, picked_title)
+        return "ok"
 
     def find_movies_by_title(self, text, limit=5):
         t = text.casefold()

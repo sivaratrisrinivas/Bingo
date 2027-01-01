@@ -61,7 +61,7 @@ class FakePostgres(PostgresStore):
         self.calls.append("movies")
         return self.memory.movies(qids)
 
-    def finish_search(self, row, cache_key, cache_value, ttl, max_bytes, index_sha):
+    def finish_search(self, row, cache_key, cache_value, ttl, max_bytes, index_sha, catalog_revision=None):
         self.calls.append("finish")
         assert self.release.wait(5)
         if self.fail_finish:
@@ -78,6 +78,9 @@ class FakePostgres(PostgresStore):
 
     def save_feedback(self, *args):
         self.memory.save_feedback(*args)
+
+    def save_feedback_limited(self, *args):
+        return self.memory.save_feedback_limited(*args)
 
 
 @pytest.fixture
@@ -200,8 +203,11 @@ def test_database_connections_are_reused_across_threads(monkeypatch):
         def __exit__(self, *args):
             return False
 
+        def __init__(self, conn):
+            self.conn = conn
+
         def execute(self, sql, params):
-            if sql == "disconnect":
+            if sql == "disconnect" and getattr(self.conn, "dead", False):
                 raise psycopg.OperationalError("lost")
             if sql == "invalid":
                 raise psycopg.ProgrammingError("invalid")
@@ -213,7 +219,7 @@ def test_database_connections_are_reused_across_threads(monkeypatch):
         closed = False
 
         def cursor(self, **kwargs):
-            return Cursor()
+            return Cursor(self)
 
         def close(self):
             self.closed = True
@@ -237,11 +243,28 @@ def test_database_connections_are_reused_across_threads(monkeypatch):
     assert pg._query("select 1") == [(1,)]
     assert len(connections) == 1
 
+    # The server closed the idle connection. The next query retries once on a new connection.
+    connections[0].dead = True
+    assert pg._query("disconnect") == [(1,)]
+    assert connections[0].closed
+    assert len(connections) == 2
+
+    # If the new connection also fails, the error is raised and not retried again.
+    for conn in connections:
+        conn.dead = True
+
+    def connect_dead(*args, **kwargs):
+        conn = connect(*args, **kwargs)
+        conn.dead = True
+        return conn
+
+    psycopg.connect = connect_dead
     with pytest.raises(psycopg.OperationalError):
         pg._query("disconnect")
-    assert connections[0].closed
+    assert len(connections) == 3
+    psycopg.connect = connect
     assert pg._query("select 1") == [(1,)]
-    assert len(connections) == 2
+    assert len(connections) == 4
 
 
 def test_python_functions_run_in_mumbai():

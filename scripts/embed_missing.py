@@ -174,7 +174,11 @@ def store_batch(conn, rows: list[tuple], vectors: list[list[float]]) -> int:
             """,
             (MODEL, ids, hashes, literals),
         )
-        return cur.rowcount
+        written = cur.rowcount
+        if written:
+            # Vectors changed, so drop cached results in the same commit as this batch.
+            conn.execute("DELETE FROM bingo.cache WHERE kind = 'search'")
+        return written
 
 
 def counts(conn) -> dict:
@@ -226,8 +230,10 @@ def save_metadata(conn, run: dict, changed: bool) -> dict:
             (METADATA, content, hashlib.sha256(content).hexdigest(), len(content),
              versions[0] if len(versions) == 1 else None),
         )
-        if changed:
+        if changed or run["status"] == "completed" or previous.get("cache_invalidated") is False:
+            # Also clear the cache if an earlier run wrote vectors but stopped before this step.
             conn.execute("DELETE FROM bingo.cache WHERE kind = 'search'")
+        meta["cache_invalidated"] = True
     return meta
 
 
