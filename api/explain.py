@@ -33,6 +33,7 @@ DAILY_EXPLANATIONS = 90
 EXPLAIN_PER_MINUTE = 10
 EXPLAIN_PER_DAY = 10
 SEARCH_WRITE_WAIT_SECONDS = 3.0
+SEARCH_POLL_SECONDS = 0.25
 MAX_QUERY_CHARS = 600
 PROMPT_VERSION = "explain-v1"
 PRICE_TABLE_VERSION = "2027-01-02"
@@ -462,12 +463,24 @@ def explain(store, body: dict, top_movie: dict | None, started: float | None = N
 
 
 def _load_search(store, search_id: str) -> dict | None:
-    """Load the stored search, waiting briefly for the background search write."""
+    """Poll for the stored search, which may still be written by another instance."""
     row = store.get_search_for_explain(search_id)
-    if row is None and isinstance(store, PostgresStore):
-        background.flush(timeout=SEARCH_WRITE_WAIT_SECONDS)
+    if row is not None or not isinstance(store, PostgresStore):
+        return row
+    deadline = time.monotonic() + SEARCH_WRITE_WAIT_SECONDS
+    # If the database is not storing search logs, the row will not appear.
+    if not store.log_writes_allowed():
+        return store.get_search_for_explain(search_id)
+    while True:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            return None
+        time.sleep(min(SEARCH_POLL_SECONDS, remaining))
         row = store.get_search_for_explain(search_id)
-    return row
+        if row is not None:
+            return row
+        if not store.log_writes_allowed():
+            return None
 
 
 def run_explain(store, body: dict, headers, tracer=None) -> tuple[int, dict]:

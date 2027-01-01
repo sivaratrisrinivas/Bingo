@@ -31,10 +31,18 @@ Automatic production promotion is not changed by this repo because it requires a
 1. In Vercel (`srini5` team, project `bingo`), open Project Settings -> Git and turn off automatic production deployment on pushes to `main` (or set Ignored Build Step so only workflow-triggered deploys promote).
 2. Add GitHub Actions secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID`.
 3. Add a `deploy-production` workflow triggered on pushes to `main`:
-   - Build a Vercel preview deployment with `vercel deploy --prebuilt` (without `--prod`) and capture the preview URL.
-   - Run the 130-case dev eval gate (`eval/ci/run_dev_gate.py --source db`) and a smoke test against that preview URL.
-   - Only if every check passes, promote that exact deployment with `vercel promote <deployment-url>`.
-   - If the gate fails or a provider is down, fail the workflow and leave the current production deployment live.
+   - Create a staged production deployment and capture its URL. This deployment uses production settings but is not assigned to the production domains:
+     ```bash
+     vercel deploy --prod --skip-domain > deployment-url.txt
+     ```
+   - Run the 130-case dev eval gate (`eval/ci/run_dev_gate.py --source db`) and a smoke test against the staged deployment URL.
+   - Only if every check passes, promote that exact deployment:
+     ```bash
+     vercel promote "$(cat deployment-url.txt)"
+     ```
+   - If the gate fails or a provider is down, fail the workflow, do not promote, and leave the current production deployment live.
+
+See the [Vercel deploy documentation](https://vercel.com/docs/cli/deploy) for `--skip-domain` and the [Vercel promote documentation](https://vercel.com/docs/cli/promote) for promoting a staged production deployment. Promoting a preview deployment instead creates a new production build.
 
 ## Workflow job to add to `.github/workflows/ci.yml`
 

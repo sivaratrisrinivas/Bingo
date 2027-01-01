@@ -95,15 +95,27 @@ done
 ```bash
 uv sync --frozen
 
-# Build the 5,000-film Wikidata + Wikipedia corpus and BM25 index
-uv run python ingest/ingest.py --out ./bingo-data
+# Select 5,000 films from Wikidata
+uv run python ingest/ingest.py select --out ./bingo-data
+
+# Fetch Wikidata details and Wikipedia introductions and plots
+uv run python ingest/ingest.py fetch --out ./bingo-data
+
+# Split the films into searchable chunks
+uv run python ingest/ingest.py chunk --out ./bingo-data
 
 # Load movies, chunks, and the gzipped BM25 artifact into schema bingo
 uv run python scripts/load_catalog.py --data ./bingo-data
 
 # Embed missing chunks with Cloudflare Workers AI (@cf/baai/bge-m3)
-uv run python scripts/embed_missing.py
+uv run python scripts/embed_missing.py --max-neurons 5000
 ```
+
+Run the ingest stages in order, using the same `--out` directory. Each stage is resumable if it is interrupted.
+
+Embedding the whole catalog takes more than one day. Cloudflare gives 10,000 free neurons a day, and all offline jobs together (catalog embeddings, evals, labeling and experiments) may use at most 7,000 of them. Keep the remaining 3,000 for live search. `--max-neurons 5000` is the recommended limit per day, and it applies to a single run. The script does not remember usage from earlier runs, so add up every offline run for the same UTC day and lower the limit if you run it again that day. Do not run offline jobs in parallel if their combined limits exceed that budget.
+
+Each embedded batch is saved as it finishes. If the script reaches its limit, it stops with exit code 2. Rerun the same command after the quota resets at 00:00 UTC (05:30 IST), and repeat on later days until it reports `0 chunks to embed`. It resumes with the chunks that still need embeddings.
 
 ### 5. Local development and deploy
 

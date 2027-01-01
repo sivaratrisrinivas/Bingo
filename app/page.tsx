@@ -19,6 +19,7 @@ type SearchResponse = {
   cache_hit: boolean;
   results: Movie[];
   error?: string;
+  submitted_query?: string;
 };
 
 type ExplainResponse = {
@@ -102,7 +103,6 @@ function readReferral(): string | undefined {
 
 export default function Home() {
   const [query, setQuery] = useState("");
-  const [submittedQuery, setSubmittedQuery] = useState("");
   const [optOut, setOptOut] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -186,7 +186,6 @@ export default function Home() {
     setShareNote("");
     setExplanation(null);
     setExplaining(false);
-    setSubmittedQuery(trimmed);
 
     try {
       const res = await fetch("/api/search", {
@@ -204,7 +203,7 @@ export default function Home() {
         setData(null);
         setError(body.error || "Search failed. Please try again.");
       } else {
-        setData(body);
+        setData({ ...body, submitted_query: trimmed });
         if (body.results.length > 0) {
           void fetchExplanation(body.search_id);
         }
@@ -255,8 +254,9 @@ export default function Home() {
   function buildShareText(movie: Movie, includeQuery: boolean): string {
     const origin = typeof window !== "undefined" ? window.location.origin : "https://bingo-liart-gamma-90.vercel.app";
     const label = movie.year ? `${movie.title} (${movie.year})` : movie.title;
-    if (includeQuery && submittedQuery) {
-      return `Found it with Bingo: ${label} from "${submittedQuery}". ${origin}`;
+    const searchedQuery = data?.submitted_query;
+    if (includeQuery && searchedQuery) {
+      return `Found it with Bingo: ${label} from "${searchedQuery}". ${origin}`;
     }
     return `Found it with Bingo: ${label}. ${origin}`;
   }
