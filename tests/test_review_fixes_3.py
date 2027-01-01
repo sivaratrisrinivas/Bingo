@@ -1,10 +1,7 @@
-import io
 import json
 import sys
-import urllib.error
 from contextlib import contextmanager
 from pathlib import Path
-from wsgiref.util import setup_testing_defaults
 
 import pytest
 
@@ -12,7 +9,6 @@ ROOT = Path(__file__).resolve().parents[1]
 for folder in ("api", "ingest", "scripts"):
     sys.path.insert(0, str(ROOT / folder))
 
-import explain
 import load_catalog
 import service
 import wsgi
@@ -177,150 +173,3 @@ def test_cache_hit_returns_encoded_wikipedia_urls(store, raw, encoded):
     assert second["results"]
     assert all(r["wikipedia_url"] == encoded for r in second["results"])
     assert all(r["wikipedia_url"] == raw for r in cached["results"])
-
-
-def call(stream=False):
-    raw = json.dumps({"query": "bear honey", "visitor_id": "v1"}).encode()
-    env = {}
-    setup_testing_defaults(env)
-    env.update({
-        "PATH_INFO": "/api/search",
-        "REQUEST_METHOD": "POST",
-        "CONTENT_LENGTH": str(len(raw)),
-        "wsgi.input": io.BytesIO(raw),
-        "HTTP_X_FORWARDED_FOR": "203.0.113.9",
-    })
-    if stream:
-        env["HTTP_ACCEPT"] = "application/x-ndjson, application/json"
-    captured = {}
-
-    def start_response(status, headers):
-        captured["status"] = status
-
-    response = wsgi.app(env, start_response)
-    data = b"".join(response).decode()
-    items = [json.loads(line) for line in data.splitlines() if line]
-    combined = dict(items[0])
-    for item in items[1:]:
-        combined.update(item)
-    return captured["status"], combined
-
-
-@pytest.fixture
-def providers(monkeypatch):
-    monkeypatch.setenv("GROQ_API_KEY", "test-groq")
-    state = {"calls": [], "groq": "ok", "anthropic": 400}
-
-    def open_request(req, timeout):
-        provider = "groq" if req.full_url == explain.GROQ_URL else "anthropic"
-        assert req.full_url in (explain.GROQ_URL, explain.ANTHROPIC_URL)
-        state["calls"].append(provider)
-        outcome = state[provider]
-        if isinstance(outcome, int):
-            message = b'{"error":{"type":"invalid_request_error","message":"Your credit balance is too low"}}'
-            raise urllib.error.HTTPError(req.full_url, outcome, "error", {}, io.BytesIO(message))
-        if isinstance(outcome, Exception):
-            raise outcome
-        if provider == "groq":
-            data = {"choices": [{"message": {"content": "A bear steals honey from a village."},
-                                 "finish_reason": "stop"}]}
-        else:
-            data = {"content": [{"type": "text", "text": "A bear steals honey."}], "stop_reason": "end_turn"}
-        return io.BytesIO(json.dumps(data).encode())
-
-    monkeypatch.setattr(explain._opener, "open", open_request)
-    return state
-
-
-def enable_anthropic(monkeypatch):
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-anthropic")
-    monkeypatch.setenv("BINGO_ANTHROPIC_FALLBACK", "1")
-
-
-def assert_plain_results(status, body):
-    assert status.startswith("200")
-    assert body["results"]
-    assert "error" not in body
-    assert body["explanation_source"] == "retrieval"
-    assert body["explanation"] == explain.FALLBACK
-
-
-@pytest.mark.parametrize("stream", [False, True])
-def test_groq_explains_first_result(store, providers, monkeypatch, stream):
-    enable_anthropic(monkeypatch)
-    status, body = call(stream)
-    assert status.startswith("200")
-    assert body["explanation"] == "A bear steals honey from a village."
-    assert body["explanation_source"] == "groq"
-    assert providers["calls"] == ["groq"]
-
-
-@pytest.mark.parametrize("stream", [False, True])
-@pytest.mark.parametrize("failure", [429, 500, TimeoutError("timed out")])
-def test_groq_failure_returns_plain_retrieval(store, providers, stream, failure):
-    providers["groq"] = failure
-    status, body = call(stream)
-    assert_plain_results(status, body)
-    assert providers["calls"] == ["groq"]
-
-
-def test_anthropic_is_not_called_unless_enabled(store, providers, monkeypatch):
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-anthropic")
-    providers["groq"] = 500
-    assert_plain_results(*call(True))
-    assert providers["calls"] == ["groq"]
-
-
-@pytest.mark.parametrize("stream", [False, True])
-def test_anthropic_credit_error_is_not_retried(store, providers, monkeypatch, stream):
-    enable_anthropic(monkeypatch)
-    providers["groq"] = 429
-    providers["anthropic"] = 400
-    assert_plain_results(*call(stream))
-    assert providers["calls"] == ["groq", "anthropic"]
-
-    # Later searches skip Anthropic while it is known to be unavailable.
-    assert_plain_results(*call(stream))
-    assert providers["calls"] == ["groq", "anthropic", "groq"]
-
-
-@pytest.mark.parametrize("failure", [500, TimeoutError("timed out")])
-def test_other_anthropic_errors_return_plain_retrieval(store, providers, monkeypatch, failure):
-    enable_anthropic(monkeypatch)
-    providers["groq"] = 500
-    providers["anthropic"] = failure
-    assert_plain_results(*call(True))
-    assert providers["calls"] == ["groq", "anthropic"]
-
-
-def test_enabled_anthropic_can_explain(store, providers, monkeypatch):
-    enable_anthropic(monkeypatch)
-    providers["groq"] = 500
-    providers["anthropic"] = "ok"
-    status, body = call()
-    assert status.startswith("200")
-    assert body["explanation_source"] == "anthropic"
-    assert providers["calls"] == ["groq", "anthropic"]
-
-
-def test_stream_sends_results_before_explanation(store, providers):
-    raw = json.dumps({"query": "bear honey", "visitor_id": "v1"}).encode()
-    env = {}
-    setup_testing_defaults(env)
-    env.update({
-        "PATH_INFO": "/api/search", "REQUEST_METHOD": "POST", "CONTENT_LENGTH": str(len(raw)),
-        "wsgi.input": io.BytesIO(raw), "HTTP_ACCEPT": "application/x-ndjson",
-    })
-    response = iter(wsgi.app(env, lambda status, headers: None))
-    first = json.loads(next(response))
-    assert first["results"]
-    assert providers["calls"] == []
-    second = json.loads(next(response))
-    assert second["explanation_source"] == "groq"
-    assert list(response) == []
-
-
-def test_daily_explanation_limit_returns_plain_retrieval(store, providers, monkeypatch):
-    monkeypatch.setenv("BINGO_DAILY_EXPLANATIONS", "0")
-    assert_plain_results(*call())
-    assert providers["calls"] == []

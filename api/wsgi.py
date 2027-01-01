@@ -9,7 +9,6 @@ from __future__ import annotations
 import json
 import logging
 import sys
-import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -17,7 +16,6 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 import background
-import explain
 from _handler import MAX_BODY, get_store, get_tracer
 from privacy import redact
 from service import ApiError, run_feedback, run_search
@@ -101,15 +99,12 @@ def app(environ, start_response):
         return _respond(start_response, 404, {"error": "Not found."})
     if method != "POST":
         return _respond(start_response, 405, {"error": "Use POST."})
-    started = time.monotonic()
-    store = None
     with background.collect() as writes:
         try:
             body = _json_body(_read_body(environ))
             headers = Headers(environ)
             if route == "search":
-                store = get_store()
-                status, payload = run_search(store, body, headers, tracer=get_tracer())
+                status, payload = run_search(get_store(), body, headers, tracer=get_tracer())
             else:
                 status, payload = run_feedback(get_store(), body, headers)
         except ApiError as e:
@@ -117,24 +112,6 @@ def app(environ, start_response):
         except Exception as e:  # noqa: BLE001
             log_unexpected(route, e)
             return _respond(start_response, 500, {"error": "Something went wrong. Please try again."})
-
-    if route == "search" and status == 200:
-        if explain.stream_requested(headers):
-            start_response("200 OK", [
-                ("Content-Type", "application/x-ndjson; charset=utf-8"),
-                ("Cache-Control", "no-store, no-transform"),
-                ("X-Accel-Buffering", "no"),
-            ])
-
-            def streamed():
-                try:
-                    yield explain.line(payload)
-                    yield explain.line(explain.explain(store, body, payload, started))
-                finally:
-                    background.wait_for(writes)
-
-            return streamed()
-        payload = {**payload, **explain.explain(store, body, payload, started)}
 
     response = _respond(start_response, status, payload)
     if not writes:

@@ -75,11 +75,7 @@ flowchart LR
 
 ## Web app explanations
 
-The web app shows the search results first, then a short explanation of the top match. Bingo tries Groq first. If Groq is unavailable, reaches its free limit, or returns an unusable answer, Bingo shows the normal search results with a general note instead of a generated explanation.
-
-Groq uses the free tier when `GROQ_API_KEY` is set. Anthropic is an optional fallback and is off by default. To use Anthropic credits, set `ANTHROPIC_API_KEY` and `BINGO_ANTHROPIC_FALLBACK=1`. Bingo then tries Anthropic once if Groq fails. If Anthropic fails, for example because it has no credit left, Bingo immediately uses the normal search results without retrying. After a credit or access error, that server skips Anthropic for ten minutes.
-
-Bingo writes at most 300 explanations per day by default. Set `BINGO_DAILY_EXPLANATIONS` to change this limit. After the limit, searches still return results.
+AI explanations will arrive in a later milestone. They will use Groq first, and if Groq is unavailable, Bingo will show plain search results without an error. There will be no paid fallback by default.
 
 ## Why Two Approaches?
 

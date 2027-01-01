@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 import logging
 import sys
-import time
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
@@ -14,7 +13,6 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 import background
-import explain
 from privacy import redact
 from service import ApiError
 
@@ -41,7 +39,7 @@ def get_tracer():
     return _TRACER
 
 
-def make_handler(route, explain_search: bool = False):
+def make_handler(route):
     class Handler(BaseHTTPRequestHandler):
         def _send(self, status: int, payload: dict) -> None:
             data = json.dumps(payload, ensure_ascii=False).encode()
@@ -59,7 +57,6 @@ def make_handler(route, explain_search: bool = False):
             background.wait_for(writes)
 
         def _post(self) -> None:
-            started = time.monotonic()
             try:
                 length = int(self.headers.get("Content-Length") or 0)
                 if length > MAX_BODY:
@@ -71,25 +68,7 @@ def make_handler(route, explain_search: bool = False):
                     raise ApiError(400, "The request body must be JSON.") from None
                 if not isinstance(body, dict):
                     raise ApiError(400, "The request body must be a JSON object.")
-                store = get_store()
-                status, payload = route(store, body, self.headers, get_tracer())
-                if explain_search and status == 200:
-                    if explain.stream_requested(self.headers):
-                        self.send_response(200)
-                        self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
-                        self.send_header("Cache-Control", "no-store, no-transform")
-                        self.send_header("Connection", "close")
-                        self.close_connection = True
-                        self.end_headers()
-                        try:
-                            self.wfile.write(explain.line(payload))
-                            self.wfile.flush()
-                            self.wfile.write(explain.line(explain.explain(store, body, payload, started)))
-                            self.wfile.flush()
-                        except (BrokenPipeError, ConnectionResetError):
-                            pass
-                        return
-                    payload = {**payload, **explain.explain(store, body, payload, started)}
+                status, payload = route(get_store(), body, self.headers, get_tracer())
                 self._send(status, payload)
             except ApiError as e:
                 self._send(e.status, {"error": e.message})
