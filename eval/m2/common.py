@@ -199,6 +199,10 @@ class LLM:
                 if e.code == 429 or e.code >= 500:
                     wait = e.headers.get("retry-after")
                     delay = float(wait) if wait and wait.replace(".", "").isdigit() else min(90, 5 * 2**attempt)
+                    if delay > 120:
+                        # A long retry-after means a daily or hourly quota is used up. Let the caller
+                        # fall back to the other provider instead of sleeping.
+                        raise RuntimeError(f"groq {e.code}, retry-after {delay:.0f}s, quota likely exhausted")
                     print(f"groq {e.code}, waiting {delay:.0f}s", flush=True)
                     time.sleep(delay + 1)
                     continue

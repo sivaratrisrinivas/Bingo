@@ -49,6 +49,8 @@ RULES = """Rules for every query:
 - Do not copy phrases from the plot text. Use at most three content words in a row from it. Paraphrase.
 - Write what a real person would type into a search box when they cannot remember the name.
 - Do not mention that this is a test or explain your choices.
+- Never write words like "misspelled", "spelled wrong" or "actor wrong". If the memory error is a misspelling, just write the misspelled word.
+- Character names that are also the film's title still give the title away. Describe the character instead.
 """
 
 ADV = """This is an adversarial case. The catalog also has these closely related films (sequels, prequels or remakes): {related}.
@@ -107,6 +109,7 @@ def main() -> int:
     ap.add_argument("--only", default="", help="comma separated qids to regenerate")
     ap.add_argument("--reasons", default="", help="json file qid -> rejection reason")
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--prefer", default="groq", choices=["groq", "anthropic"])
     args = ap.parse_args()
 
     films = {f["qid"]: f for f in load_jsonl(DATA / "films.jsonl")}
@@ -119,12 +122,15 @@ def main() -> int:
     if args.limit:
         todo = todo[: args.limit]
     reasons = json.loads(Path(args.reasons).read_text()) if args.reasons else None
+    if reasons is not None and not args.only:
+        # A reasons file lists the rejected cases; only those are regenerated.
+        todo = [a for a in todo if a["qid"] in reasons]
     llm = LLM(WORK / "llm_usage.jsonl")
     print(f"{len(todo)} cases to generate for round {args.round}", flush=True)
     for i in range(0, len(todo), args.batch):
         batch = todo[i : i + args.batch]
         prompt = build_prompt(batch, films, reasons)
-        text = llm.call(f"generate_r{args.round}", SYSTEM, prompt, max_tokens=350 * len(batch) + 300, temperature=0.9)
+        text = llm.call(f"generate_r{args.round}", SYSTEM, prompt, max_tokens=350 * len(batch) + 300, temperature=0.9, prefer=args.prefer)
         arr = parse_json(text)
         got = {}
         if isinstance(arr, list):
