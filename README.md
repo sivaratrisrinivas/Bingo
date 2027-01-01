@@ -66,6 +66,7 @@ Set these names in Vercel (Production and Preview) or your local shell. Never co
 - `LANGFUSE_PUBLIC_KEY`: Langfuse public key (optional)
 - `LANGFUSE_SECRET_KEY`: Langfuse secret key (optional)
 - `LANGFUSE_BASE_URL`: Langfuse host, default `https://cloud.langfuse.com` (optional)
+- `LANGFUSE_PROJECT_ID`: Langfuse project id for the `langfuse-project-id` header (optional). If unset, Bingo looks up the project named bingo once per instance.
 - `BINGO_ANTHROPIC_FALLBACK`: set to `1` only if you want paid Anthropic fallback (default off)
 - `ANTHROPIC_API_KEY`: required only when `BINGO_ANTHROPIC_FALLBACK=1`
 - `BINGO_DAILY_EXPLANATIONS`: daily global cap on LLM explanations (default `90`, kept under the Groq free tier of 100 requests per day)

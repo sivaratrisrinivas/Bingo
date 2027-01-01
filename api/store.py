@@ -210,6 +210,13 @@ class PostgresStore:
             for q, title, year, languages, directors, cast, intro, url in rows
         }
 
+    def movie_chunks(self, qid: str) -> list[dict]:
+        rows = self._query(
+            "SELECT chunk_index, text FROM bingo.movie_chunks WHERE qid = %s ORDER BY chunk_index",
+            (qid,),
+        )
+        return [{"chunk_index": idx, "text": text} for idx, text in rows]
+
     def bump(self, scope: str, subject: str, window_start: datetime, by: int = 1) -> int:
         rows = self._query("SELECT bingo.bump_counter(%s, %s, %s, %s)", (scope, subject, window_start, by))
         return int(rows[0][0])
@@ -419,6 +426,9 @@ class MemoryStore:
 
     def movies(self, qids):
         return {q: self.movie_rows[q] for q in qids if q in self.movie_rows}
+
+    def movie_chunks(self, qid):
+        return list(getattr(self, "chunk_rows", {}).get(qid, []))
 
     def bump(self, scope, subject, window_start, by=1):
         key = (scope, subject, window_start)

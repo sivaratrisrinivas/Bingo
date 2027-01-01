@@ -12,6 +12,7 @@ import base64
 import json
 import logging
 import os
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -21,6 +22,27 @@ import background
 
 log = logging.getLogger(__name__)
 _warned_missing_keys = False
+_project_lock = threading.Lock()
+_project_cache: dict[tuple[str, str], str | None] = {}
+_project_warned: set[tuple[str, str]] = set()
+
+
+
+def reset_project_cache() -> None:
+    """Clear the per-instance project id cache. Used by tests."""
+    with _project_lock:
+        _project_cache.clear()
+        _project_warned.clear()
+
+
+def _warn_project_lookup(cache_key: tuple[str, str], status: int | None) -> None:
+    if cache_key in _project_warned:
+        return
+    _project_warned.add(cache_key)
+    if isinstance(status, int):
+        log.warning("Langfuse project lookup failed: HTTP %s", status)
+    else:
+        log.warning("Langfuse project lookup failed")
 
 
 def _attr(key: str, value) -> dict:
@@ -94,17 +116,58 @@ class Tracer:
         }
         background.submit(lambda: self._send(payload), tracing=True)
 
-    def _send(self, payload: dict) -> None:
+
+    def _project_id(self) -> str | None:
+        """Project id for the langfuse-project-id header. Resolved once per instance."""
+        configured = (os.environ.get("LANGFUSE_PROJECT_ID") or "").strip()
+        if configured:
+            return configured
+        cache_key = (self.base_url, self.public_key or "")
+        with _project_lock:
+            if cache_key in _project_cache:
+                return _project_cache[cache_key]
+            project_id, status = self._lookup_project_id()
+            _project_cache[cache_key] = project_id
+            if project_id is None:
+                _warn_project_lookup(cache_key, status)
+            return project_id
+
+    def _lookup_project_id(self) -> tuple[str | None, int | None]:
         try:
             auth = base64.b64encode(f"{self.public_key}:{self.secret_key}".encode()).decode()
             req = urllib.request.Request(
+                f"{self.base_url}/api/public/projects",
+                headers={"Authorization": f"Basic {auth}"},
+                method="GET",
+            )
+            with urllib.request.urlopen(req, timeout=3) as resp:
+                status = getattr(resp, "status", 200)
+                data = json.loads(resp.read().decode("utf-8"))
+        except Exception as e:  # noqa: BLE001  tracing must never break search
+            status = getattr(e, "code", None)
+            return None, status if isinstance(status, int) else None
+        items = data.get("data") if isinstance(data, dict) else None
+        if isinstance(items, list):
+            for item in items:
+                if isinstance(item, dict) and item.get("name") == "bingo" and item.get("id"):
+                    return str(item["id"]), status if isinstance(status, int) else 200
+        return None, status if isinstance(status, int) else 200
+
+    def _send(self, payload: dict) -> None:
+        try:
+            auth = base64.b64encode(f"{self.public_key}:{self.secret_key}".encode()).decode()
+            headers = {
+                "Authorization": f"Basic {auth}",
+                "Content-Type": "application/json",
+                "x-langfuse-ingestion-version": "4",
+            }
+            project_id = self._project_id()
+            if project_id:
+                headers["langfuse-project-id"] = project_id
+            req = urllib.request.Request(
                 f"{self.base_url}/api/public/otel/v1/traces",
                 data=json.dumps(payload).encode(),
-                headers={
-                    "Authorization": f"Basic {auth}",
-                    "Content-Type": "application/json",
-                    "x-langfuse-ingestion-version": "4",
-                },
+                headers=headers,
                 method="POST",
             )
             with urllib.request.urlopen(req, timeout=3) as resp:

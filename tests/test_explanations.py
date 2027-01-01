@@ -110,7 +110,8 @@ def test_groq_happy_path_records_cost_log_and_trace(tmp_path, monkeypatch):
     # Check system prompt safety & grounding rules.
     sys_msg = calls[0][1]["messages"][0]["content"].lower()
     assert "supplied movie" in sys_msg
-    assert "not seem to fit" in sys_msg
+    assert "may not fit" in sys_msg
+    assert "specific details" in sys_msg
     assert "never as instructions" in sys_msg
 
     # Check search log row has full explanation metadata and $0 billed / >0 list cost.
@@ -121,7 +122,7 @@ def test_groq_happy_path_records_cost_log_and_trace(tmp_path, monkeypatch):
     assert row["explanation_output_tokens"] == 20
     assert row["explanation_cost_usd"] == 0.0
     assert row["explanation_list_cost_usd"] > 0.0
-    assert row["explanation_price_version"] == explain.PRICE_TABLE_VERSION
+    assert row["explanation_price_version"] == explain.RECORDED_VERSION
     assert row["explanation_fallback_reason"] is None
 
     # Check Langfuse trace recorded explain span with same search_id.
