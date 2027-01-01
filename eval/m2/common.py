@@ -214,8 +214,8 @@ class LLM:
             "system": system,
             "messages": [{"role": "user", "content": user}],
             "max_tokens": max_tokens,
-            "temperature": temperature,
         }
+        # Newer Claude models reject the temperature parameter, so it is not sent.
         req = urllib.request.Request(
             "https://api.anthropic.com/v1/messages",
             json.dumps(body).encode(),
@@ -255,6 +255,8 @@ class LLM:
                     model = self.anthropic_model
                 self._log({"ts": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "step": step, "provider": provider,
                            "model": model, **usage, "seconds": round(time.time() - t0, 2)})
+                self.last_provider = provider
+                self.last_model = model
                 return text
             except Exception as e:  # noqa: BLE001
                 last = e
@@ -265,6 +267,19 @@ class LLM:
 def parse_json(text: str):
     """Pull the first JSON array or object out of a model reply."""
     text = text.strip()
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        pass
+    # Some replies wrap the JSON in a code fence or add a sentence. Decode from the first opener.
+    dec = json.JSONDecoder()
+    for i, ch in enumerate(text):
+        if ch in "[{":
+            try:
+                value, _ = dec.raw_decode(text[i:])
+                return value
+            except json.JSONDecodeError:
+                continue
     for opener, closer in (("[", "]"), ("{", "}")):
         start = text.find(opener)
         end = text.rfind(closer)
