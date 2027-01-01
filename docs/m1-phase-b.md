@@ -61,3 +61,21 @@ Services are in beta. This routing has not been checked on a deployment, because
 `scripts/load_catalog.py` upserts movies and chunks and replaces the BM25 artifact. A chunk keeps its stored vector when the content hash is unchanged and the input has no new vector. If the content hash changed and there is no new vector, the stored vector is cleared so a later run can fill it. Chunks and movies that are no longer in the input are deleted. Running the loader again with the same files does not duplicate rows.
 
 Later loads read the existing catalog and skip unchanged rows. Once embeddings are available, run the ingest embed stage and then the loader again. For unchanged chunks, it writes vectors only where the vector is missing, belongs to different content, or uses a different model. When the catalog or its vectors change, the loader clears the search cache.
+
+## Embeddings
+
+Fill missing vectors directly in the database with:
+
+```
+python scripts/embed_missing.py
+```
+
+The script reads `SUPABASE_DB_URL`, `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` from the environment. It commits each batch and skips chunks that already have a vector for their current content, so it can be rerun after an interruption. It retries rate-limit and temporary server errors with backoff, splits batches that are too large, and stops on a daily quota error. The free quota resets at 00:00 UTC (05:30 IST).
+
+Each chunk records `embedding_model`, `embedded_hash` and `corpus_version` in `bingo.movie_chunks`. The `embedding` column is `extensions.halfvec(1024)`. The `embeddings_metadata.json` row in `bingo.artifacts` records the model, dimensions, corpus version and usage totals.
+
+On 2 January 2027, all 9,748 chunks were embedded with `@cf/baai/bge-m3` (1,024 dimensions, corpus version `full`). Cloudflare reported 5,984,866 input tokens and 6,431.26 neurons for the catalog batches. The reported token count includes padding, because each batch is padded to its longest text. The script now groups texts of similar length to reduce that padding.
+
+Vector search is exact. After the load, `ANALYZE` was run on `bingo.movie_chunks`, and an exact search over all 9,748 chunks took about 100 ms inside the database, so there is no HNSW index yet.
+
+Before deploying, run the Python functions in Mumbai (`bom1`), near the Supabase database in ap-south-1. The local checks made more than ten sequential database queries per search, and each round trip took about 190 ms. Most of the end-to-end time went to those queries.
